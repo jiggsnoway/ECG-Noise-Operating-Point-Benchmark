@@ -1,0 +1,289 @@
+{
+  "ptbxl_n_records": 21799,
+  "ptbxl_n_patients": 18869,
+  "ptbxl_records100_hea_files": 21799,
+  "strat_fold_counts": {
+    "1": 2175,
+    "2": 2181,
+    "3": 2192,
+    "4": 2174,
+    "5": 2174,
+    "6": 2173,
+    "7": 2176,
+    "8": 2173,
+    "9": 2183,
+    "10": 2198
+  },
+  "patient_overlap": {
+    "train_val": 0,
+    "train_test": 0,
+    "val_test": 0
+  },
+  "superclass_counts_all": {
+    "NORM": 9514,
+    "MI": 5469,
+    "STTC": 5235,
+    "CD": 4898,
+    "HYP": 2649
+  },
+  "page_reported_counts": {
+    "NORM": 9514,
+    "MI": 5469,
+    "STTC": 5235,
+    "CD": 4898,
+    "HYP": 2649
+  },
+  "n_without_superclass": 411,
+  "n_labelled": 21388,
+  "split_sizes_labelled": {
+    "train": 17084,
+    "val": 2146,
+    "test": 2158
+  },
+  "label_cardinality_mean": 1.298157845520853,
+  "quality_value_examples": {
+    "static_noise": [
+      " , I-V1,  ",
+      " , I-AVF,  ",
+      " , I-AVR,  ",
+      " , I-AVL,  ",
+      " , alles,  ",
+      " , I-V2,  ",
+      " , V1,  ",
+      " , I,III-AVR,  "
+    ],
+    "burst_noise": [
+      "V5",
+      "I-V1",
+      "I-V2",
+      "V2",
+      "I,III,AVL",
+      "III,AVL",
+      "V4",
+      "I-AVR"
+    ],
+    "baseline_drift": [
+      " , II,III,AVF",
+      " , III,AVR,AVF",
+      " , V1",
+      " , II,AVF",
+      " , II-AVL,AVF",
+      " , V3",
+      " , III",
+      " , V6"
+    ],
+    "electrodes_problems": [
+      "V6",
+      "V4",
+      "V1",
+      "V3",
+      "V5,V6",
+      "V1???",
+      "Kontaktprobleme aVL ???",
+      "V5"
+    ]
+  },
+  "quality_flag_counts_all": {
+    "static_noise": 3260,
+    "burst_noise": 612,
+    "baseline_drift": 1598,
+    "electrodes_problems": 30,
+    "any_quality_flag": 5010
+  },
+  "quality_flag_counts_train_labelled": {
+    "static_noise": 2578,
+    "burst_noise": 495,
+    "baseline_drift": 1122,
+    "electrodes_problems": 22,
+    "any_quality_flag": 3871
+  },
+  "quality_flag_counts_val_labelled": {
+    "static_noise": 321,
+    "burst_noise": 47,
+    "baseline_drift": 226,
+    "electrodes_problems": 4,
+    "any_quality_flag": 528
+  },
+  "quality_flag_counts_test_labelled": {
+    "static_noise": 307,
+    "burst_noise": 38,
+    "baseline_drift": 231,
+    "electrodes_problems": 2,
+    "any_quality_flag": 513
+  },
+  "fold10_labelled_total": 2158,
+  "fold10_flag_combinations": {
+    "none": 1645,
+    "static_noise": 249,
+    "baseline_drift": 175,
+    "static_noise+baseline_drift": 49,
+    "burst_noise": 24,
+    "static_noise+burst_noise": 8,
+    "burst_noise+baseline_drift": 5,
+    "electrodes_problems": 1,
+    "baseline_drift+electrodes_problems": 1,
+    "static_noise+burst_noise+baseline_drift": 1
+  },
+  "fold10_flagged_by_superclass": {
+    "NORM": 225,
+    "MI": 142,
+    "STTC": 111,
+    "CD": 121,
+    "HYP": 55
+  },
+  "extra_beats_nonempty_all": 1949,
+  "pacemaker_nonempty_all": 291,
+  "records100_header_sample": {
+    "fs": [
+      100
+    ],
+    "sig_len": [
+      1000
+    ],
+    "sig_names": [
+      [
+        "I",
+        "II",
+        "III",
+        "AVR",
+        "AVL",
+        "AVF",
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5",
+        "V6"
+      ]
+    ],
+    "units": [
+      [
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV",
+        "mV"
+      ]
+    ]
+  },
+  "nstdb": {
+    "bw": {
+      "fs": 360,
+      "n_sig": 2,
+      "sig_len": 650000,
+      "duration_s": 1805.5555555555557,
+      "sig_name": [
+        "noise1",
+        "noise2"
+      ],
+      "adc_gain": [
+        200.0,
+        200.0
+      ]
+    },
+    "ma": {
+      "fs": 360,
+      "n_sig": 2,
+      "sig_len": 650000,
+      "duration_s": 1805.5555555555557,
+      "sig_name": [
+        "noise1",
+        "noise2"
+      ],
+      "adc_gain": [
+        200.0,
+        200.0
+      ]
+    },
+    "em": {
+      "fs": 360,
+      "n_sig": 2,
+      "sig_len": 650000,
+      "duration_s": 1805.5555555555557,
+      "sig_name": [
+        "noise1",
+        "noise2"
+      ],
+      "adc_gain": [
+        200.0,
+        200.0
+      ]
+    }
+  },
+  "nstdb_partitions": {
+    "bw": {
+      "n_samples": 650000,
+      "fs": 360,
+      "n_channels": 2,
+      "dat_sha256": "15f68280aba8b006f5497c14da44b558e68caaabc2afc5c4b710eea779b7512c",
+      "partitions": {
+        "train": [
+          0,
+          455000
+        ],
+        "val": [
+          465800,
+          552500
+        ],
+        "test": [
+          563300,
+          650000
+        ]
+      }
+    },
+    "ma": {
+      "n_samples": 650000,
+      "fs": 360,
+      "n_channels": 2,
+      "dat_sha256": "40bda613a3e65adb277df1b72f8a41d2c1c2e0131ea4ec1e03cf1e2cd68199c4",
+      "partitions": {
+        "train": [
+          0,
+          455000
+        ],
+        "val": [
+          465800,
+          552500
+        ],
+        "test": [
+          563300,
+          650000
+        ]
+      }
+    },
+    "em": {
+      "n_samples": 650000,
+      "fs": 360,
+      "n_channels": 2,
+      "dat_sha256": "4f9416a04b2bed98081ee3118c1282f9e35321bfd5da96ce48056a3fe147358d",
+      "partitions": {
+        "train": [
+          0,
+          455000
+        ],
+        "val": [
+          465800,
+          552500
+        ],
+        "test": [
+          563300,
+          650000
+        ]
+      }
+    }
+  },
+  "signal_cache_shape": [
+    21799,
+    12,
+    1000
+  ],
+  "signal_cache_nan_free": true,
+  "signal_abs_max_mV_first500_median": 1.8659999370574951
+}

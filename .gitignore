@@ -1,0 +1,28 @@
+# Environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Data (raw downloads and derived arrays are never committed)
+data/raw/
+data/processed/
+data/frozen_test_noise/
+*.npy
+*.npz
+*.h5
+
+# Model weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Run outputs (tables and figures ARE tracked)
+results/runs/
+logs/*.log
+!logs/.gitkeep
+
+# Caches
+.cache/
+*.tmp

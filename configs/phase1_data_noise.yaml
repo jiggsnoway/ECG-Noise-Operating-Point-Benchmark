@@ -1,0 +1,28 @@
+# Phase 1 locked data / noise configuration (see docs/signal_processing_protocol.md).
+# Values here mirror the constants in src/data/noise_injector.py and src/data/ptbxl.py;
+# the training code in Phase 2 will read this file and assert equality with those constants.
+data:
+  ptbxl_version: "1.0.3"
+  sampling_rate_hz: 100
+  window_samples: 1000
+  leads: [I, II, III, aVR, aVL, aVF, V1, V2, V3, V4, V5, V6]
+  superclasses: [NORM, MI, STTC, CD, HYP]
+  label_rule: "any diagnostic SCP statement maps to its diagnostic_class, likelihood ignored"
+  drop_unlabelled: true
+  folds: {train: [1, 2, 3, 4, 5, 6, 7, 8], val: [9], test: [10]}
+noise:
+  nstdb_version: "1.0.0"
+  types: [bw, ma, em]
+  eval_types: [bw, ma, em, mixed]
+  partition: {train_frac: 0.70, val_frac: 0.15, guard_s: 30.0, applied_before_resampling: true}
+  resample: {method: resample_poly, up: 5, down: 18, window: [kaiser, 5.0], edge_trim_s: 1.0}
+  projection: electrode_level_9_sources   # RA, LA, LL, V1..V6 -> Einthoven/Goldberger/WCT
+  electrode_power_equalised: true
+  rho: 0.0
+  snr_definition: "10*log10(P_signal/P_noise), powers averaged over 12 leads x samples, signal mean-removed per lead, single scalar gain"
+  snr_grid_db: [-6, 0, 6, 12, 18, 24]
+  eval_seed: "sha256(record_id|noise_type|snr|base_seed)"
+  base_seed: 0
+preprocessing:
+  normalization: per_record_per_lead_zscore_after_mixing
+  bandpass: none   # classical zero-phase bandpass+notch check is a separate Phase 2/3 ablation
