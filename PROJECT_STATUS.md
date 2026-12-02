@@ -1,0 +1,123 @@
+# PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
+
+Snapshot: 2026-12-02. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+
+**Next phase: Phase 3A-2 — TCN (HPO 10 noise-aware + 4 clean trials, then 6 deterministic final runs).** It needs explicit PI approval before starting; the approval request was pending when this snapshot was written.
+
+---
+
+## 1. Research objective and framing
+- **Question:** under calibrated physiological noise (MIT-BIH NSTDB `bw`/`ma`/`em`), do selective state space models (bidirectional Mamba-2) give a lower false-positive rate at a fixed 95% sensitivity (FAR@95%Sens) than tuned 1D baselines on 12-lead multi-label PTB-XL superclass classification (NORM, MI, STTC, CD, HYP)? Latency and memory are compared as well.
+- **Benchmark framing (D-11):** Mamba is one candidate, not a presumed winner. A null result is a valid result. Contributions C1–C5 (leak-free noise protocol, Fold-9-locked operating points with drift, fair architecture comparison, native-noise check, efficiency) are listed in `docs/research_gap_analysis.md`.
+- **Hypotheses:** `docs/research_hypotheses.md`. H1 is the primary endpoint: macro FAR@95 over MI/STTC/CD/HYP, noise-aware BiMamba-2 vs the best baseline. H2–H6 cover non-inferiority, unseen noise type, threshold drift, loss and efficiency.
+- **Target venue:** IEEE JBHI.
+
+## 2. Locked protocol (details in `docs/experimental_protocol.md`, `docs/signal_processing_protocol.md`, `docs/decision_log.md`)
+| Item | Locked choice | Decision |
+|---|---|---|
+| Input | Full 10 s window, 1,000 samples at **100 Hz**, single pass; **no 2.5 s crops** | D-05, D-39 |
+| Splits | PTB-XL `strat_fold` 1–8 train / 9 val / **10 test (sealed)** | Phase 0 |
+| Labels | Diagnostic SCP statement → `diagnostic_class`, likelihood ignored (matches `example_physionet.py`); records without a superclass dropped | D-13 |
+| Noise split | NSTDB contiguous 70/15/15 time split with 30 s guards at 360 Hz **before** resampling; each partition resampled separately with `resample_poly(5, 18)` | D-02 |
+| 12-lead noise | 9 electrode sources (RA, LA, LL, V1–V6), unit-std each, projected via Einthoven / Goldberger / Wilson central terminal | D-03, D-15 |
+| SNR | Record-level 12-lead power SNR, one gain per record; grid {−6, 0, 6, 12, 18, 24} dB. Per-lead effective SNR is uneven (limb leads 3–6 dB lower, V2–V5 2–4 dB higher) | D-01, §3.4 |
+| Mixed-SNR Fold 9 | `mixed` (equal-power bw+ma+em) at SNR = grid[i mod 6], sha256-seeded | D-22 |
+| Classical filter | Zero-phase Butterworth 0.5–40 Hz (SOS + `sosfiltfilt`) at inference; **no notch at 100 Hz** | D-16 |
+| Threshold policies (Fold 9) | `clean_fold9`, `mixed_snr_fold9`, `clean_fold9_bp` (band-passed conditions); τ = largest threshold with sensitivity ≥ 0.95 | D-25, D-30 |
+| Seeds / CIs | 3 seeds **42, 123, 456**; 1,000-resample **patient-level** bootstrap | D-21 |
+| HPO | 15-epoch trials, **cosine** schedule, `cudnn.benchmark=True`, median pruning (epochs 1–5 protected), 10 noise-aware trials + 4-trial clean regularisation check | D-20, D-31, D-33 |
+| Final runs | Deterministic cuDNN, warmup + **ReduceLROnPlateau** (Fold-9 selection macro-AUROC, factor 0.5, patience 3, threshold 1e-4 rel, min_lr 1e-6), early stopping patience 9, max 40 epochs | D-38 |
+| Selection set | Clean regime → clean Fold 9; noise-aware → mixed-SNR Fold 9 | D-23 |
+| Architectures | ResNet18-1D, Bi-LSTM, TCN, 1D-Transformer, **S4D** (added), **BiMamba-2** (Mamba arm). BiMamba-1 only for the Phase 7 kernel comparison | D-07, D-19 |
+| Reporting | Per-class sensitivity next to every FAR@95 | D-40 |
+| Provenance | Commit before final runs; `env_meta.json` must show `dirty: false` | D-41 |
+
+Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN LSTM inter-layer dropout; Bi-LSTM uses stacked single-layer LSTMs + `nn.Dropout`), D-27 (Fold-10 seal mechanism), D-42 (archived cosine runs).
+
+## 3. Completed phases
+| Phase | Content | Commit(s) | Report |
+|---|---|---|---|
+| 0 | Literature review, gap analysis, protocol, feasibility | `0f5b551` | `docs/PHASE_0_FINAL_REPORT.md` |
+| 1 | Environment, data download + SHA256, noise pipeline, model skeletons, timing | `0f5b551` | `docs/PHASE_1_REPORT.md` |
+| 2 | Metrics / thresholds / bootstrap / seal / run store / trainer; exit-crash root cause | `eab321b` | `docs/PHASE_2_REPORT.md` |
+| 3A-1 | `clean_fold9_bp`, `--hpo-trial`, HPO runner; ResNet18 HPO + 6 cosine final runs (superseded) | `9f1d8b5` | `docs/PHASE_3A1_REPORT.md` |
+| 3A-1b | ReduceLROnPlateau final schedule; ResNet18 6 final runs re-run (all `cca6961`, `dirty: false`) | `cca6961` (code), `3127818` (results) | `docs/PHASE_3A1b_REPORT.md` |
+
+## 4. Data, preprocessing, seal status
+- **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
+- **NSTDB v1.0.0** (`data/raw/nstdb/`, ODC-By): bw/ma/em, 2 channels, 360 Hz, 650,000 samples. Partitions: `data/splits/nstdb_partitions.json`.
+- Signal cache: `data/processed/ptbxl_100hz.npy` (21,799 × 12 × 1,000, float32, mV). Normalisation is a per-record, per-lead z-score after noise mixing.
+- Native-noisy Fold-9 subset: 528 quality-flagged records (D-36). Fold 10 has 513 flagged records.
+- **Fold 10 seal: intact.** `logs/test_unlock_audit.log` does **not** exist (no unlock ever recorded). Access requires `--allow-sealed-test` and is forbidden until Phase 6.
+
+## 5. Verified Fold-9 headline results — ResNet18-1D (protocol D-38)
+Source: `results/tables/phase3a1_val_resnet18.csv`, `phase3a1_sens_resnet18.csv`, `phase3a1_train_resnet18.csv`. Mean ± SD over seeds 42/123/456. FAR@95 is macro over MI/STTC/CD/HYP at `clean_fold9` thresholds unless stated. Fold-9 values are partly in-sample (thresholds locked on Fold 9) and are **not test estimates**.
+
+| Metric | Clean-trained | Noise-aware |
+|---|---|---|
+| Clean AUROC | 0.9056 ± 0.0008 | 0.9062 ± 0.0012 |
+| 0 dB AUROC | 0.8556 ± 0.0024 | 0.8958 ± 0.0027 |
+| −6 dB AUROC | 0.7770 ± 0.0097 | 0.8780 ± 0.0011 |
+| Clean FAR@95 | 0.4148 ± 0.0045 | 0.4010 ± 0.0149 |
+| 0 dB FAR@95 | 0.6762 ± 0.0456 | 0.4485 ± 0.0060 |
+| −6 dB FAR@95 | 0.8522 ± 0.1000 | 0.5634 ± 0.0233 |
+| Band-passed 0 dB / −6 dB FAR@95 (`clean_fold9_bp`) | 0.6519 ± 0.0206 / 0.8159 ± 0.0531 | 0.4626 ± 0.0111 / 0.6012 ± 0.0305 |
+| Clean calibration slope / ECE | 0.7725 ± 0.0475 / 0.0448 ± 0.0030 | 0.8338 ± 0.0228 / 0.0430 ± 0.0067 |
+| −6 dB ECE | 0.1735 ± 0.0263 | 0.0487 ± 0.0020 |
+| Native-noisy AUROC / FAR@95 | 0.9032 ± 0.0020 / 0.4205 ± 0.0026 | 0.9060 ± 0.0031 / 0.3992 ± 0.0134 |
+
+Per-class sensitivity at clean-locked thresholds:
+
+| Regime | Condition | NORM | MI | STTC | CD | HYP |
+|---|---|---|---|---|---|---|
+| Clean-trained | 0 dB | 0.8422 ± 0.0224 | 0.9833 ± 0.0074 | 0.9943 ± 0.0050 | 0.9832 ± 0.0143 | 0.8458 ± 0.1083 |
+| Clean-trained | −6 dB | **0.4827 ± 0.0659** | 0.9951 ± 0.0053 | 0.9968 ± 0.0055 | 0.9993 ± 0.0012 | **0.7388 ± 0.2641** |
+| Noise-aware | 0 dB | 0.9634 ± 0.0086 | 0.9438 ± 0.0053 | 0.9741 ± 0.0079 | 0.9434 ± 0.0088 | 0.9291 ± 0.0135 |
+| Noise-aware | −6 dB | 0.9546 ± 0.0181 | 0.9580 ± 0.0123 | 0.9893 ± 0.0048 | 0.9488 ± 0.0117 | 0.9428 ± 0.0290 |
+
+**Clean-trained collapse at −6 dB:** per-seed (42/123/456) HYP sensitivity is 0.854 / 0.437 / 0.925 and NORM 0.556 / 0.464 / 0.428, while MI/STTC/CD are flagged almost always. Noise-aware training removes this.
+
+Training (all six runs: commit `cca6961`, `dirty: false`): best epochs 12–15, 21–24 epochs run, ≥ 2 LR reductions per run, 7.0–8.4 min per run, peak VRAM 0.12 GB.
+
+## 6. Important paths
+| What | Path |
+|---|---|
+| Decision log (D-01…D-42) | `docs/decision_log.md` |
+| Phase reports | `docs/PHASE_*_REPORT.md` |
+| Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
+| Tuned configs (frozen) | `configs/tuned/resnet18_clean.yaml`, `configs/tuned/resnet18_noise_aware.yaml` |
+| Frozen data/noise config | `configs/phase1_data_noise.yaml`, `data/splits/nstdb_partitions.json` |
+| HPO logs | `results/hpo/resnet1d18_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
+| Active final runs | `results/runs/final_<model>_<regime>_bce_s<seed>/` (6 files each; git-ignored) |
+| Archived cosine runs (superseded, D-42) | `results/runs/_archive_cosine_resnet18/`; tables `results/tables/phase3a1_cosine_*`; logs `logs/_archive_cosine_resnet18/` |
+| Superseded dirty run (kept) | `results/runs/_superseded_dirty/final_resnet1d18_clean_bce_s42/` |
+| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a1b_before_after_resnet18.md` |
+| Phase 1 benchmark (epoch time / VRAM, all models) | `results/tables/phase1_epoch_benchmark.json`, `docs/computational_feasibility.md` |
+| Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
+| Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
+| Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/inspect_run.py` |
+
+## 7. Known limitations (to report)
+1. Clean Fold-9 AUROC ≈ 0.906 vs published ≈ 0.928–0.930 (Strodthoff et al. 2021, Fold 10, 2.5 s crops + multi-crop test). Not directly comparable (D-39); not an LR artefact (3A-1b).
+2. 100 Hz removes EMG energy above 50 Hz, so the `ma` stress is milder (500 Hz check planned for Phase 7).
+3. Synthetic NSTDB noise only. PTB-XL native noise is mild (flagged ≈ unflagged AUROC). No prospective or wearable data.
+4. Per-lead effective SNR is uneven under the single-gain definition.
+5. Small NSTDB test pool (~239 s per channel and type). HYP thresholds are unstable (bootstrap CI widths up to ~108% of the threshold in Phase 2 smoke runs).
+6. Pure-PyTorch SSM implementations; official `mamba-ssm` kernels are Linux-only (D-09).
+7. Laptop timing varies up to ~2× (thermal state, background apps).
+
+## 8. Roadmap
+Approved or explicitly scheduled by the PI:
+- **3A-2:** TCN — HPO (10 + 4) + 6 final runs. **NEXT.**
+- **3B:** 1D-Transformer, Bi-LSTM (same pipeline).
+- **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
+- **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
+- **7:** BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.
+
+Implied by the protocol but **not yet scheduled by the PI** (phase numbers to be confirmed):
+- S4D and BiMamba-2 HPO + final runs (presumably Phase 4).
+- FA-aware asymmetric loss arm (protocol grid: 2 losses).
+- Ablations (held-out `em`, ρ = 0.5 correlated noise, per-lead/QRS SNR, denoise-then-classify).
+- Efficiency profiling.
+- Statistical testing (Holm-corrected paired patient bootstrap).
+- Manuscript (Phases 8–9).
