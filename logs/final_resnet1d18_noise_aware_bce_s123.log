@@ -1,0 +1,30 @@
+run dir: C:\Users\jiggs\Projects\Medical ECG Classification\results\runs\final_resnet1d18_noise_aware_bce_s123
+epoch 1: train_loss 0.3789 val_auroc[mixed_snr] 0.8536 clean_far95 0.5743 train 31.1s total 31.6s
+epoch 2: train_loss 0.3311 val_auroc[mixed_snr] 0.8700 clean_far95 0.5029 train 12.1s total 12.4s
+epoch 3: train_loss 0.3140 val_auroc[mixed_snr] 0.8740 clean_far95 0.4988 train 12.1s total 12.4s
+epoch 4: train_loss 0.3042 val_auroc[mixed_snr] 0.8817 clean_far95 0.4698 train 11.9s total 12.2s
+epoch 5: train_loss 0.2990 val_auroc[mixed_snr] 0.8814 clean_far95 0.4561 train 11.7s total 12.1s
+epoch 6: train_loss 0.2930 val_auroc[mixed_snr] 0.8902 clean_far95 0.4313 train 12.0s total 12.4s
+epoch 7: train_loss 0.2881 val_auroc[mixed_snr] 0.8876 clean_far95 0.4507 train 11.7s total 12.0s
+epoch 8: train_loss 0.2838 val_auroc[mixed_snr] 0.8913 clean_far95 0.4595 train 12.0s total 12.3s
+epoch 9: train_loss 0.2785 val_auroc[mixed_snr] 0.8943 clean_far95 0.4278 train 11.7s total 12.0s
+epoch 10: train_loss 0.2747 val_auroc[mixed_snr] 0.8955 clean_far95 0.4306 train 12.0s total 12.3s
+epoch 11: train_loss 0.2713 val_auroc[mixed_snr] 0.8916 clean_far95 0.4304 train 11.7s total 12.0s
+epoch 12: train_loss 0.2681 val_auroc[mixed_snr] 0.8925 clean_far95 0.4364 train 11.8s total 12.2s
+epoch 13: train_loss 0.2653 val_auroc[mixed_snr] 0.8977 clean_far95 0.4088 train 11.7s total 12.0s
+epoch 14: train_loss 0.2596 val_auroc[mixed_snr] 0.8947 clean_far95 0.4289 train 11.8s total 12.1s
+epoch 15: train_loss 0.2559 val_auroc[mixed_snr] 0.8977 clean_far95 0.4209 train 11.6s total 11.9s
+epoch 16: train_loss 0.2518 val_auroc[mixed_snr] 0.8909 clean_far95 0.4599 train 12.4s total 12.7s
+epoch 17: train_loss 0.2478 val_auroc[mixed_snr] 0.8956 clean_far95 0.4289 train 11.5s total 11.8s
+epoch 18: train_loss 0.2473 val_auroc[mixed_snr] 0.8913 clean_far95 0.4511 train 12.3s total 12.6s
+epoch 19: train_loss 0.2402 val_auroc[mixed_snr] 0.8978 clean_far95 0.4168 train 11.7s total 12.0s
+epoch 20: train_loss 0.2332 val_auroc[mixed_snr] 0.8916 clean_far95 0.4852 train 12.1s total 12.5s
+epoch 21: train_loss 0.2305 val_auroc[mixed_snr] 0.8937 clean_far95 0.4525 train 11.7s total 12.0s
+epoch 22: train_loss 0.2260 val_auroc[mixed_snr] 0.8953 clean_far95 0.4200 train 11.8s total 12.2s
+epoch 23: train_loss 0.2179 val_auroc[mixed_snr] 0.8915 clean_far95 0.4801 train 11.4s total 11.8s
+epoch 24: train_loss 0.2093 val_auroc[mixed_snr] 0.8884 clean_far95 0.4557 train 12.2s total 12.5s
+epoch 25: train_loss 0.2067 val_auroc[mixed_snr] 0.8912 clean_far95 0.4514 train 11.7s total 12.0s
+epoch 26: train_loss 0.1962 val_auroc[mixed_snr] 0.8869 clean_far95 0.4778 train 12.4s total 12.7s
+epoch 27: train_loss 0.1895 val_auroc[mixed_snr] 0.8838 clean_far95 0.4710 train 11.9s total 12.2s
+early stop at epoch 27 (best 19)
+done: {'best_epoch': 19, 'best_val_macro_auroc': 0.8977543796438363, 'epochs_run': 27, 'wall_s': 544.2720516000009, 'peak_vram_gb': 0.12076807022094727, 'gpu_temp_max_c': 51.0, 'gpu_temp_mean_c': 48.629629629629626} | FutureWarnings=0 | warnings=0

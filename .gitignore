@@ -26,3 +26,6 @@ logs/*.log
 # Caches
 .cache/
 *.tmp
+
+# Optuna storage (trial CSV logs are tracked instead)
+results/hpo/*.db

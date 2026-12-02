@@ -16,7 +16,9 @@ from src.data.ptbxl import SUPERCLASSES
 from .bootstrap import N_BOOT, PatientBootstrap
 
 TARGET_SENS = 0.95
-POLICIES = ("clean_fold9", "mixed_snr_fold9")
+# clean_fold9: locked on clean Fold 9 | mixed_snr_fold9: locked on mixed-SNR Fold 9 |
+# clean_fold9_bp: locked on 0.5-40 Hz band-passed clean Fold 9 (fair operating point for filtered input)
+POLICIES = ("clean_fold9", "mixed_snr_fold9", "clean_fold9_bp")
 
 
 def threshold_at_sensitivity(y: np.ndarray, p: np.ndarray, target: float = TARGET_SENS) -> float:

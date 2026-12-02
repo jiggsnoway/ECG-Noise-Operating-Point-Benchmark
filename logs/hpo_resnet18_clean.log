@@ -1,0 +1,59 @@
+﻿[resnet1d18/clean] done 0/4; running 4 trial(s)
+epoch 1: train_loss 0.3632 val_auroc[clean] 0.8703 clean_far95 0.5415 train 41.8s total 64.8s
+epoch 2: train_loss 0.3147 val_auroc[clean] 0.8803 clean_far95 0.5160 train 10.7s total 11.0s
+epoch 3: train_loss 0.2983 val_auroc[clean] 0.8886 clean_far95 0.4830 train 11.5s total 11.8s
+epoch 4: train_loss 0.2886 val_auroc[clean] 0.8952 clean_far95 0.4539 train 11.1s total 11.4s
+epoch 5: train_loss 0.2791 val_auroc[clean] 0.8944 clean_far95 0.4926 train 11.8s total 12.1s
+epoch 6: train_loss 0.2723 val_auroc[clean] 0.9031 clean_far95 0.4369 train 10.7s total 11.0s
+epoch 7: train_loss 0.2640 val_auroc[clean] 0.9031 clean_far95 0.4307 train 10.4s total 10.7s
+epoch 8: train_loss 0.2553 val_auroc[clean] 0.9052 clean_far95 0.4185 train 10.6s total 11.0s
+epoch 9: train_loss 0.2454 val_auroc[clean] 0.9037 clean_far95 0.4160 train 10.2s total 10.6s
+epoch 10: train_loss 0.2361 val_auroc[clean] 0.9056 clean_far95 0.4249 train 10.4s total 10.7s
+epoch 11: train_loss 0.2248 val_auroc[clean] 0.9058 clean_far95 0.4076 train 10.7s total 11.1s
+epoch 12: train_loss 0.2117 val_auroc[clean] 0.9060 clean_far95 0.4243 train 10.7s total 11.0s
+epoch 13: train_loss 0.2002 val_auroc[clean] 0.9050 clean_far95 0.4190 train 10.2s total 10.6s
+epoch 14: train_loss 0.1921 val_auroc[clean] 0.9040 clean_far95 0.4273 train 10.2s total 10.5s
+epoch 15: train_loss 0.1846 val_auroc[clean] 0.9045 clean_far95 0.4209 train 10.1s total 10.4s
+  trial 0: COMPLETE auroc=0.9060 params={'weight_decay': 0.0002578399901094516, 'dropout': 0.21681305342402257}
+epoch 1: train_loss 0.3644 val_auroc[clean] 0.8750 clean_far95 0.5225 train 30.7s total 31.0s
+epoch 2: train_loss 0.3146 val_auroc[clean] 0.8788 clean_far95 0.5259 train 10.3s total 10.6s
+epoch 3: train_loss 0.2977 val_auroc[clean] 0.8882 clean_far95 0.4923 train 10.3s total 10.6s
+epoch 4: train_loss 0.2880 val_auroc[clean] 0.8935 clean_far95 0.4714 train 11.0s total 11.4s
+epoch 5: train_loss 0.2790 val_auroc[clean] 0.8954 clean_far95 0.4704 train 10.1s total 10.4s
+epoch 6: train_loss 0.2720 val_auroc[clean] 0.9009 clean_far95 0.4507 train 10.3s total 10.6s
+epoch 7: train_loss 0.2638 val_auroc[clean] 0.9030 clean_far95 0.4261 train 10.4s total 10.8s
+epoch 8: train_loss 0.2546 val_auroc[clean] 0.9023 clean_far95 0.4443 train 10.4s total 10.7s
+epoch 9: train_loss 0.2451 val_auroc[clean] 0.9031 clean_far95 0.4161 train 10.1s total 10.5s
+epoch 10: train_loss 0.2360 val_auroc[clean] 0.9055 clean_far95 0.4200 train 10.6s total 10.9s
+epoch 11: train_loss 0.2237 val_auroc[clean] 0.9036 clean_far95 0.4204 train 10.1s total 10.5s
+epoch 12: train_loss 0.2108 val_auroc[clean] 0.9052 clean_far95 0.4143 train 10.4s total 10.7s
+epoch 13: train_loss 0.1986 val_auroc[clean] 0.9033 clean_far95 0.4378 train 10.9s total 11.3s
+epoch 14: train_loss 0.1893 val_auroc[clean] 0.9025 clean_far95 0.4371 train 10.9s total 11.2s
+epoch 15: train_loss 0.1819 val_auroc[clean] 0.9024 clean_far95 0.4287 train 10.2s total 10.5s
+  trial 1: COMPLETE auroc=0.9055 params={'weight_decay': 0.0015676677195506068, 'dropout': 0.21455680991172585}
+epoch 1: train_loss 0.3633 val_auroc[clean] 0.8644 clean_far95 0.5535 train 28.7s total 29.1s
+epoch 2: train_loss 0.3154 val_auroc[clean] 0.8830 clean_far95 0.5236 train 11.0s total 11.3s
+epoch 3: train_loss 0.2982 val_auroc[clean] 0.8904 clean_far95 0.4954 train 10.7s total 11.0s
+epoch 4: train_loss 0.2884 val_auroc[clean] 0.8935 clean_far95 0.4749 train 10.6s total 11.0s
+epoch 5: train_loss 0.2790 val_auroc[clean] 0.8931 clean_far95 0.4684 train 10.4s total 10.7s
+epoch 6: train_loss 0.2717 val_auroc[clean] 0.8929 clean_far95 0.4682 train 10.6s total 10.9s
+epoch 7: train_loss 0.2639 val_auroc[clean] 0.9008 clean_far95 0.4479 train 10.4s total 10.7s
+epoch 8: train_loss 0.2550 val_auroc[clean] 0.9029 clean_far95 0.4346 train 10.5s total 10.9s
+epoch 9: train_loss 0.2445 val_auroc[clean] 0.9028 clean_far95 0.4304 train 10.4s total 10.7s
+epoch 10: train_loss 0.2365 val_auroc[clean] 0.9040 clean_far95 0.4310 train 11.3s total 11.7s
+epoch 11: train_loss 0.2248 val_auroc[clean] 0.9034 clean_far95 0.4261 train 11.9s total 12.3s
+epoch 12: train_loss 0.2124 val_auroc[clean] 0.9060 clean_far95 0.4291 train 12.2s total 12.6s
+epoch 13: train_loss 0.2020 val_auroc[clean] 0.9043 clean_far95 0.4355 train 11.9s total 12.2s
+epoch 14: train_loss 0.1938 val_auroc[clean] 0.9030 clean_far95 0.4321 train 12.4s total 12.8s
+epoch 15: train_loss 0.1861 val_auroc[clean] 0.9029 clean_far95 0.4384 train 12.3s total 12.7s
+  trial 2: COMPLETE auroc=0.9060 params={'weight_decay': 0.0025766385746135885, 'dropout': 0.16346495489906906}
+epoch 1: train_loss 0.3631 val_auroc[clean] 0.8743 clean_far95 0.5427 train 37.5s total 37.9s
+epoch 2: train_loss 0.3153 val_auroc[clean] 0.8807 clean_far95 0.5014 train 13.2s total 13.6s
+epoch 3: train_loss 0.2984 val_auroc[clean] 0.8878 clean_far95 0.5013 train 10.6s total 10.9s
+epoch 4: train_loss 0.2888 val_auroc[clean] 0.8957 clean_far95 0.4424 train 10.6s total 10.9s
+epoch 5: train_loss 0.2797 val_auroc[clean] 0.8933 clean_far95 0.4811 train 10.7s total 11.1s
+epoch 6: train_loss 0.2719 val_auroc[clean] 0.9005 clean_far95 0.4411 train 10.9s total 11.3s
+  trial 3: PRUNED at epoch 6
+[resnet1d18/clean] stage wall-clock this session: 744 s
+[resnet1d18/clean] best auroc=0.9060 params={'lr': 0.0013623750926860345, 'min_lr_ratio': 0.005726031168092311, 'warmup_epochs': 0, 'weight_decay': 0.0025766385746135885, 'dropout': 0.16346495489906906} -> C:\Users\jiggs\Projects\Medical ECG Classification\configs\tuned\resnet18_clean.yaml
+[resnet1d18] projected deterministic epoch ~19.9 s; per run expected ~12.1 min (~20 epochs) / max 22.1 min; 6 runs expected ~1.21 h, max 2.21 h

@@ -51,16 +51,39 @@ def git_info() -> dict:
         return {"commit": "unknown", "dirty": None}
 
 
-def make_exp_id(model: str, regime: str, loss: str, seed: int, smoke: bool = False) -> str:
-    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    base = f"{model}_{regime}_{loss}_s{seed}_{stamp}"
-    return f"smoke_{base}" if smoke else base
+def make_exp_id(model: str, regime: str, loss: str, seed: int, smoke: bool = False, prefix: str | None = None,
+                stamp: bool = True) -> str:
+    base = f"{model}_{regime}_{loss}_s{seed}"
+    if stamp:
+        base += "_" + dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    if smoke:
+        return f"smoke_{base}"
+    return f"{prefix}_{base}" if prefix else base
 
 
-def run_dir(exp_id: str) -> Path:
-    d = RUNS / exp_id
+def run_dir(exp_id: str, root: Path | None = None) -> Path:
+    d = (root or RUNS) / exp_id
     d.mkdir(parents=True, exist_ok=False)
     return d
+
+
+def is_run_verified(d: Path) -> bool:
+    """A run is verified when all 6 files exist, are non-empty and val_metrics.json parses with conditions."""
+    d = Path(d)
+    if not d.exists() or not all(check_run_complete(d).values()):
+        return False
+    try:
+        return bool(read_json(d / "val_metrics.json").get("conditions"))
+    except Exception:
+        return False
+
+
+def quarantine_incomplete(d: Path) -> Path:
+    """Move an interrupted run directory aside (never delete) so it can be re-run cleanly."""
+    dest = RUNS / "_incomplete" / f"{Path(d).name}__{dt.datetime.now().strftime('%Y%m%d-%H%M%S')}"
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(d), str(dest))
+    return dest
 
 
 def _jsonable(o):
@@ -116,10 +139,14 @@ class HistoryWriter:
 
 
 def save_val_preds(d: Path, record_ids: np.ndarray, patient_ids: np.ndarray, targets: np.ndarray,
-                   preds: dict[str, dict[str, np.ndarray]]) -> None:
-    """preds: {condition: {"probs": (N,C), "logits": (N,C)}}; all conditions share record order."""
+                   preds: dict[str, dict[str, np.ndarray]], subsets: dict[str, np.ndarray] | None = None) -> None:
+    """preds: {condition: {"probs": (N,C), "logits": (N,C)}}; all conditions share record order.
+    subsets: optional boolean record masks, e.g. {"native_noisy": PTB-XL quality-flagged records}."""
+    subsets = subsets or {}
     arrays = {"record_ids": record_ids, "patient_ids": patient_ids, "targets": targets,
-              "conditions": np.array(list(preds))}
+              "conditions": np.array(list(preds)), "subset_names": np.array(list(subsets), dtype=str)}
+    for name, mask in subsets.items():
+        arrays[f"mask__{name}"] = np.asarray(mask, dtype=bool)
     for cond, dct in preds.items():
         arrays[f"probs__{cond}"] = dct["probs"].astype(np.float32)
         arrays[f"logits__{cond}"] = dct["logits"].astype(np.float32)
@@ -129,8 +156,10 @@ def save_val_preds(d: Path, record_ids: np.ndarray, patient_ids: np.ndarray, tar
 def load_val_preds(d: Path) -> dict:
     z = np.load(Path(d) / "val_preds.npz", allow_pickle=False)
     conds = [str(c) for c in z["conditions"]]
+    subs = [str(s) for s in z["subset_names"]] if "subset_names" in z.files else []
     return {"record_ids": z["record_ids"], "patient_ids": z["patient_ids"], "targets": z["targets"],
-            "preds": {c: {"probs": z[f"probs__{c}"], "logits": z[f"logits__{c}"]} for c in conds}}
+            "preds": {c: {"probs": z[f"probs__{c}"], "logits": z[f"logits__{c}"]} for c in conds},
+            "subsets": {s: z[f"mask__{s}"] for s in subs}}
 
 
 def check_run_complete(d: Path) -> dict[str, bool]:

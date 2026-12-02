@@ -1,0 +1,24 @@
+run dir: C:\Users\jiggs\Projects\Medical ECG Classification\results\runs\final_resnet1d18_clean_bce_s123
+epoch 1: train_loss 0.3582 val_auroc[clean] 0.8743 clean_far95 0.5131 train 30.6s total 31.0s
+epoch 2: train_loss 0.3146 val_auroc[clean] 0.8840 clean_far95 0.4930 train 10.7s total 11.0s
+epoch 3: train_loss 0.2960 val_auroc[clean] 0.8902 clean_far95 0.4873 train 10.8s total 11.1s
+epoch 4: train_loss 0.2861 val_auroc[clean] 0.8996 clean_far95 0.4646 train 10.7s total 11.0s
+epoch 5: train_loss 0.2794 val_auroc[clean] 0.8952 clean_far95 0.4354 train 11.0s total 11.3s
+epoch 6: train_loss 0.2735 val_auroc[clean] 0.9003 clean_far95 0.4145 train 10.5s total 10.9s
+epoch 7: train_loss 0.2673 val_auroc[clean] 0.9020 clean_far95 0.4376 train 10.7s total 11.1s
+epoch 8: train_loss 0.2607 val_auroc[clean] 0.9017 clean_far95 0.4397 train 10.5s total 10.8s
+epoch 9: train_loss 0.2557 val_auroc[clean] 0.9039 clean_far95 0.4346 train 11.0s total 11.4s
+epoch 10: train_loss 0.2497 val_auroc[clean] 0.9013 clean_far95 0.4338 train 10.5s total 10.9s
+epoch 11: train_loss 0.2429 val_auroc[clean] 0.9058 clean_far95 0.3923 train 10.9s total 11.2s
+epoch 12: train_loss 0.2373 val_auroc[clean] 0.9012 clean_far95 0.4309 train 10.3s total 10.6s
+epoch 13: train_loss 0.2315 val_auroc[clean] 0.9076 clean_far95 0.4063 train 10.2s total 10.5s
+epoch 14: train_loss 0.2228 val_auroc[clean] 0.9065 clean_far95 0.4114 train 10.6s total 11.0s
+epoch 15: train_loss 0.2131 val_auroc[clean] 0.9017 clean_far95 0.4319 train 10.4s total 10.7s
+epoch 16: train_loss 0.2026 val_auroc[clean] 0.9004 clean_far95 0.4509 train 10.3s total 10.6s
+epoch 17: train_loss 0.1912 val_auroc[clean] 0.8990 clean_far95 0.4648 train 11.1s total 11.4s
+epoch 18: train_loss 0.1796 val_auroc[clean] 0.8973 clean_far95 0.4637 train 10.6s total 11.0s
+epoch 19: train_loss 0.1605 val_auroc[clean] 0.8937 clean_far95 0.4829 train 10.4s total 10.8s
+epoch 20: train_loss 0.1419 val_auroc[clean] 0.8903 clean_far95 0.4761 train 10.3s total 10.6s
+epoch 21: train_loss 0.1236 val_auroc[clean] 0.8897 clean_far95 0.5166 train 10.5s total 10.8s
+early stop at epoch 21 (best 13)
+done: {'best_epoch': 13, 'best_val_macro_auroc': 0.9076325446255866, 'epochs_run': 21, 'wall_s': 456.46317420000196, 'peak_vram_gb': 0.12076807022094727, 'gpu_temp_max_c': 51.0, 'gpu_temp_mean_c': 48.142857142857146} | FutureWarnings=0 | warnings=0

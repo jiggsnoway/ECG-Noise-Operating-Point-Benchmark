@@ -272,16 +272,27 @@ def test_run_io_round_trip(tmp_path):
     assert "HYP" in thr["mixed_snr_fold9"]["bootstrap"]
 
 
+def _current_engine_runs():
+    import yaml
+    out = []
+    for r in sorted(list(Path(run_io.RUNS).glob("smoke_*")) + list(Path(run_io.RUNS).glob("final_*"))):
+        if not all(run_io.check_run_complete(r).values()):
+            continue
+        cfg = yaml.safe_load((r / "config.yaml").read_text(encoding="utf-8"))
+        if int(cfg.get("engine_version", 0)) >= 3:   # runs written by the current evaluation engine
+            out.append((r, cfg))
+    return out
+
+
 def test_smoke_runs_round_trip_if_present():
-    runs = sorted(Path(run_io.RUNS).glob("smoke_*"))
-    runs = [r for r in runs if all(run_io.check_run_complete(r).values())]
+    runs = _current_engine_runs()
     if not runs:
-        pytest.skip("no completed smoke run yet")
-    r = runs[-1]
-    cfg = __import__("yaml").safe_load((r / "config.yaml").read_text(encoding="utf-8"))
+        pytest.skip("no completed run from the current engine yet")
+    r, cfg = runs[-1]
     ev = cfg["eval"]
     thr2, vm2 = recompute_from_run(r, n_boot=ev["n_boot"], seed=ev["bootstrap_seed"],
-                                   ci_conditions=tuple(ev["ci_conditions"]))
+                                   ci_conditions=tuple(ev["ci_conditions"]),
+                                   subset_conditions=tuple(ev.get("subset_conditions", ["clean"])))
     _assert_json_close(run_io.read_json(r / "val_metrics.json"), json.loads(json.dumps(run_io._jsonable(vm2))))
     _assert_json_close(run_io.read_json(r / "thresholds_fold9.json"), json.loads(json.dumps(run_io._jsonable(thr2))))
 

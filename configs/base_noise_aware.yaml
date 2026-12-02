@@ -32,14 +32,15 @@ loss_params:
   fa_asymmetric: {gamma_pos: 0.0, gamma_neg: 2.0, margin: 0.05}
 eval:
   snr_grid: [-6, 0, 6, 12, 18, 24]
-  bandpass_conditions: [clean, mixed_snr, "mixed_+0dB", "mixed_-6dB"]
+  bandpass_conditions: [clean, mixed_snr, "mixed_-6dB", "mixed_+0dB", "mixed_+6dB", "mixed_+12dB", "mixed_+18dB", "mixed_+24dB"]
+  subset_conditions: [clean, mixed_snr]   # native_noisy (PTB-XL quality-flagged) subset views
   n_boot: 1000
   bootstrap_seed: 0
   ci_conditions: [clean, mixed_snr]
 deterministic: true
 save_checkpoint: true
 models:
-  resnet1d18: {base: 40, kernel: 5}
+  resnet1d18: {base: 40, kernel: 5, dropout: 0.0}
   bilstm: {d_stem: 128, hidden: 192, layers: 2, dropout: 0.1, total_stride: 4}
   tcn: {channels: 128, kernel: 7, dilations: [1, 2, 4, 8, 16, 32], dropout: 0.1, causal: true, input_stride: 2}
   transformer1d: {d_model: 160, n_layers: 6, n_heads: 4, ff_mult: 4, patch: 10, dropout: 0.1}

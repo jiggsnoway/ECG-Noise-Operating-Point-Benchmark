@@ -1,0 +1,20 @@
+﻿[run ] final_resnet1d18_clean_bce_s42 -> final_resnet1d18_clean_bce_s42.log
+[done] final_resnet1d18_clean_bce_s42 exit=0 6.9 min
+[run ] final_resnet1d18_clean_bce_s123 -> final_resnet1d18_clean_bce_s123.log
+[done] final_resnet1d18_clean_bce_s123 exit=0 7.7 min
+[run ] final_resnet1d18_clean_bce_s456 -> final_resnet1d18_clean_bce_s456.log
+[done] final_resnet1d18_clean_bce_s456 exit=0 7.7 min
+[run ] final_resnet1d18_noise_aware_bce_s42 -> final_resnet1d18_noise_aware_bce_s42.log
+[done] final_resnet1d18_noise_aware_bce_s42 exit=0 8.1 min
+[run ] final_resnet1d18_noise_aware_bce_s123 -> final_resnet1d18_noise_aware_bce_s123.log
+[done] final_resnet1d18_noise_aware_bce_s123 exit=0 9.3 min
+[run ] final_resnet1d18_noise_aware_bce_s456 -> final_resnet1d18_noise_aware_bce_s456.log
+[done] final_resnet1d18_noise_aware_bce_s456 exit=0 8.2 min
+
+SUMMARY
+  final_resnet1d18_clean_bce_s42                ok       exit=0    6.9 min
+  final_resnet1d18_clean_bce_s123               ok       exit=0    7.7 min
+  final_resnet1d18_clean_bce_s456               ok       exit=0    7.7 min
+  final_resnet1d18_noise_aware_bce_s42          ok       exit=0    8.1 min
+  final_resnet1d18_noise_aware_bce_s123         ok       exit=0    9.3 min
+  final_resnet1d18_noise_aware_bce_s456         ok       exit=0    8.2 min

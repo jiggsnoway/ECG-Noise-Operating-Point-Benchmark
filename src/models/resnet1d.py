@@ -26,7 +26,8 @@ class BasicBlock1d(nn.Module):
 
 
 class ResNet1d18(nn.Module):
-    def __init__(self, n_leads: int = 12, n_classes: int = 5, base: int = 40, kernel: int = 5):
+    def __init__(self, n_leads: int = 12, n_classes: int = 5, base: int = 40, kernel: int = 5,
+                 dropout: float = 0.0):
         super().__init__()
         w = [base, base * 2, base * 4, base * 8]
         self.stem = nn.Sequential(
@@ -39,8 +40,9 @@ class ResNet1d18(nn.Module):
             layers += [BasicBlock1d(cin, c, s, kernel), BasicBlock1d(c, c, 1, kernel)]
             cin = c
         self.layers = nn.Sequential(*layers)
+        self.drop = nn.Dropout(dropout)
         self.head = nn.Linear(w[-1], n_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.layers(self.stem(x))
-        return self.head(h.mean(-1))
+        return self.head(self.drop(h.mean(-1)))

@@ -18,7 +18,8 @@ from torch.utils.data import DataLoader
 
 from src.data.dataset import PTBXLNoiseDataset, worker_init_fn
 from src.data.noise_injector import SNR_GRID_DB, NoiseBank
-from src.data.ptbxl import PROCESSED, LazyMemmap, load_metadata, load_scp_statements, superclass_labels
+from src.data.ptbxl import (PROCESSED, LazyMemmap, load_metadata, load_scp_statements, quality_flags,
+                            superclass_labels)
 from src.evaluation.metrics import auroc, fpr_sens_at
 from src.evaluation.report import build_thresholds, build_val_metrics
 from src.evaluation.thresholding import threshold_at_sensitivity
@@ -34,6 +35,20 @@ def snr_tag(s: float) -> str:
     return f"mixed_{int(s):+d}dB"
 
 
+HPO_MAX_EPOCHS = 15
+
+
+def gpu_temperature_c() -> float | None:
+    """Current GPU temperature via nvidia-smi (None if unavailable)."""
+    import subprocess
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=10).stdout.strip().splitlines()
+        return float(out[0]) if out else None
+    except Exception:
+        return None
+
+
 def shutdown_loader(dl: DataLoader | None) -> None:
     """Explicitly stop persistent DataLoader workers (and the pin-memory thread) before interpreter
     exit, instead of relying on __del__ ordering during shutdown."""
@@ -46,14 +61,23 @@ def shutdown_loader(dl: DataLoader | None) -> None:
 
 
 class Trainer:
-    def __init__(self, cfg: dict, out_dir: Path):
+    def __init__(self, cfg: dict, out_dir: Path, epoch_callback=None):
+        """epoch_callback(epoch, selection_macro_auroc) is called after every epoch (HPO pruning hook;
+        it may raise to abort the run - loaders are still shut down)."""
         self.cfg = cfg
         self.out = Path(out_dir)
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.seed = int(cfg["experiment"]["seed"])
         self.regime = cfg["experiment"]["regime"]
+        self.hpo_trial = bool(cfg.get("hpo_trial", False))
+        if self.hpo_trial:  # D-31: fast non-deterministic cuDNN, <= 15 epochs, no final eval
+            cfg["deterministic"] = False
+            cfg["save_checkpoint"] = False
+            cfg["optim"]["epochs"] = min(int(cfg["optim"]["epochs"]), HPO_MAX_EPOCHS)
         self.gen = seed_everything(self.seed, cfg.get("deterministic", True))
         self.train_dl: DataLoader | None = None
+        self.epoch_callback = epoch_callback
+        self.gpu_temps: list[float] = []
 
     # ------------------------------------------------------------------ data
     def _load_common(self):
@@ -94,6 +118,7 @@ class Trainer:
         v_clean = self._val_ds()
         v_mixed = self._val_ds("mixed", "cycle")
         self.val_ids, self.val_pids = v_clean.ids, v_clean.patient_ids
+        self.val_native_noisy = quality_flags(self.meta).loc[self.val_ids, "any_quality_flag"].values.astype(bool)
         self.val_sets = {"clean": self._materialise(v_clean), "mixed_snr": self._materialise(v_mixed)}
         self.selection = "mixed_snr" if noise_aware else "clean"
         self.n_train = len(train_ds)
@@ -186,9 +211,14 @@ class Trainer:
                    "val_macro_auroc": round(sel["macro_auroc"], 6), "val_clean_far95": round(v["clean_far95"], 6),
                    "lr": self.opt.param_groups[0]["lr"], "epoch_sec": round(time.perf_counter() - t0, 2)}
             hist.append(row)
+            temp = gpu_temperature_c()
+            if temp is not None:
+                self.gpu_temps.append(temp)
             print(f"epoch {epoch}: train_loss {row['train_loss']:.4f} val_auroc[{self.selection}] "
                   f"{row['val_macro_auroc']:.4f} clean_far95 {row['val_clean_far95']:.4f} "
                   f"train {train_sec:.1f}s total {row['epoch_sec']:.1f}s", flush=True)
+            if self.epoch_callback is not None:
+                self.epoch_callback(epoch, sel["macro_auroc"])
             if sel["macro_auroc"] > best:
                 best, best_epoch, bad = sel["macro_auroc"], epoch, 0
                 best_state = copy.deepcopy({k: t.detach().cpu() for k, t in self.model.state_dict().items()})
@@ -225,13 +255,16 @@ class Trainer:
             y_ref = y.numpy() if y_ref is None else y_ref
             assert np.array_equal(y_ref, y.numpy())
             timings[name] = round(time.perf_counter() - t0, 2)
-        save_val_preds(self.out, self.val_ids, self.val_pids, y_ref, preds)
+        save_val_preds(self.out, self.val_ids, self.val_pids, y_ref, preds,
+                       subsets={"native_noisy": self.val_native_noisy})
         from src.utils.run_io import load_val_preds
         vp = load_val_preds(self.out)  # metrics are computed from the stored file (single source of truth)
         n_boot, bseed = int(ev.get("n_boot", 1000)), int(ev.get("bootstrap_seed", 0))
         thr = build_thresholds(vp, n_boot=n_boot, seed=bseed)
         write_json(self.out / "thresholds_fold9.json", thr)
-        vm = build_val_metrics(vp, thr, n_boot=n_boot, seed=bseed, ci_conditions=tuple(ev.get("ci_conditions", ["clean", "mixed_snr"])))
+        vm = build_val_metrics(vp, thr, n_boot=n_boot, seed=bseed,
+                               ci_conditions=tuple(ev.get("ci_conditions", ["clean", "mixed_snr"])),
+                               subset_conditions=tuple(ev.get("subset_conditions", ["clean"])))
         write_json(self.out / "val_metrics.json", vm)
         return {"eval_seconds": timings}
 
@@ -252,7 +285,14 @@ class Trainer:
             shutdown_loader(self.train_dl)
             self.train_dl = None
             gc.collect()
+        thermal = {"gpu_temp_max_c": max(self.gpu_temps) if self.gpu_temps else None,
+                   "gpu_temp_mean_c": float(np.mean(self.gpu_temps)) if self.gpu_temps else None}
+        if self.hpo_trial:
+            wall = time.perf_counter() - t0
+            res = {**fit, "wall_s": round(wall, 2), "peak_vram_gb": self.peak_vram, **thermal, "hpo_trial": True}
+            write_json(self.out / "hpo_result.json", res)
+            return res
         ev = self.evaluate_fold9()
         wall = time.perf_counter() - t0
-        write_json(self.out / "env_meta.json", env_meta(self.seed, wall, self.peak_vram, {**fit, **ev}))
-        return {**fit, "wall_s": wall, "peak_vram_gb": self.peak_vram}
+        write_json(self.out / "env_meta.json", env_meta(self.seed, wall, self.peak_vram, {**fit, **ev, **thermal}))
+        return {**fit, "wall_s": wall, "peak_vram_gb": self.peak_vram, **thermal}
