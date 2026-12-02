@@ -1,7 +1,0 @@
-run,regime,seed,epochs_run,best_epoch,best_val_macro_auroc,wall_clock_s,train_s,median_epoch_s,peak_vram_gb,gpu_temp_max_c,commit,dirty,final_train_loss,best_epoch_train_loss,best_epoch_val_loss,final_val_loss
-final_resnet1d18_clean_bce_s123,clean,123,21,13,0.9076,456.4600,249.6800,10.9300,0.1208,51.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.1236,0.2315,0.3117,0.4713
-final_resnet1d18_clean_bce_s42,clean,42,17,9,0.9049,401.2700,208.7200,11.0800,0.1208,50.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.2024,0.2570,0.2984,0.3166
-final_resnet1d18_clean_bce_s456,clean,456,23,15,0.9045,451.6000,259.5900,10.3700,0.1208,51.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.1272,0.2278,0.3202,0.4187
-final_resnet1d18_noise_aware_bce_s123,noise_aware,123,27,19,0.8978,544.2700,349.0300,12.1750,0.1208,51.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.1895,0.2402,0.3143,0.3599
-final_resnet1d18_noise_aware_bce_s42,noise_aware,42,22,14,0.8964,477.8400,281.6300,11.8300,0.1208,51.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.2247,0.2629,0.3239,0.3169
-final_resnet1d18_noise_aware_bce_s456,noise_aware,456,23,15,0.8988,479.1000,293.3000,11.9650,0.1208,52.0000,eab321bc2e7108e17a99f11f94d3c9c7d528d729,True,0.2151,0.2557,0.3128,0.3333

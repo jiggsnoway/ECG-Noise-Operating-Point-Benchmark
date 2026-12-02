@@ -20,13 +20,15 @@ noise:
 optim:
   lr: 0.001
   weight_decay: 0.01
-  epochs: 50
+  epochs: 40                   # max_epochs for final runs (HPO trials are capped at 15 with cosine)
+  scheduler: reduce_on_plateau # final runs; --hpo-trial forces cosine (D-38)
+  plateau: {factor: 0.5, patience: 3, threshold: 0.0001, threshold_mode: rel, min_lr: 0.000001}
   warmup_epochs: 2
   min_lr_ratio: 0.01
   grad_clip: 1.0
 early_stopping:
   monitor: val_macro_auroc     # on the selection set: mixed_snr Fold 9 (noise_aware) / clean Fold 9 (clean)
-  patience: 8
+  patience: 9
 loss_params:
   bce: {}
   fa_asymmetric: {gamma_pos: 0.0, gamma_neg: 2.0, margin: 0.05}

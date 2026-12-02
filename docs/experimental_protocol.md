@@ -46,7 +46,7 @@ Hyperparameters γ₊ ∈ {0, 1}, γ₋ ∈ {1, 2, 4}, m ∈ {0, 0.05} tuned on 
 
 - Optuna TPE, **same number of trials for every architecture** (default 20 per architecture per regime with BCE; loss hyperparameters tuned in a second stage with 10 trials).
 - Objective: Fold 9 macro-AUROC (clean regime) / Fold 9 mixed-noise macro-AUROC (noise-aware regime). FPR@95 is **not** the tuning objective, to avoid overfitting the primary endpoint.
-- Tuning uses 1 seed; final configs then run with 3 seeds (42, 123, 456) — D-21. HPO: 15-epoch trials, median pruning, equal trial budget, plus a 4-trial clean regularisation check — D-20.
+- Tuning uses 1 seed (15-epoch cosine trials); final configs then run with 3 seeds (42, 123, 456) — D-21 — using warmup + ReduceLROnPlateau (factor 0.5, patience 3, min_lr 1e-6), early stopping patience 9, max 40 epochs — D-38. Input = full 10 s window, single pass, no crops — D-39. HPO: 15-epoch trials, median pruning, equal trial budget, plus a 4-trial clean regularisation check — D-20.
 - Fold 10 is never loaded by tuning code (enforced: the test loader requires an explicit `--unlock-test` flag and logs every unlock).
 
 ## 6. Experiment grid

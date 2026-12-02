@@ -6,8 +6,8 @@
 | Clean FAR@95 (clean thr) | 0.4128 ± 0.0058 | 0.4050 ± 0.0109 |
 | 0 dB FAR@95 (clean thr) | 0.6681 ± 0.0418 | 0.4949 ± 0.0259 |
 | −6 dB FAR@95 (clean thr) | 0.8541 ± 0.0755 | 0.6419 ± 0.0483 |
-| 0 dB sens at clean thr | 0.9553 ± 0.0211 | 0.9619 ± 0.0016 |
-| −6 dB sens at clean thr | 0.9428 ± 0.0507 | 0.9735 ± 0.0060 |
+| 0 dB macro sens at clean thr (see per-class table) | 0.9553 ± 0.0211 | 0.9619 ± 0.0016 |
+| −6 dB macro sens at clean thr (see per-class table) | 0.9428 ± 0.0507 | 0.9735 ± 0.0060 |
 | BP 0 dB AUROC | 0.8598 ± 0.0072 | 0.8955 ± 0.0024 |
 | BP −6 dB AUROC | 0.7914 ± 0.0153 | 0.8757 ± 0.0046 |
 | BP 0 dB FAR@95 (bp thr) | 0.6545 ± 0.0462 | 0.4856 ± 0.0316 |

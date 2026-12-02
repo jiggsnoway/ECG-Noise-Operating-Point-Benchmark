@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import copy
 import gc
-import math
 import time
 from pathlib import Path
 
@@ -29,6 +28,7 @@ from src.utils.run_io import HistoryWriter, env_meta, save_val_preds, write_conf
 from src.utils.seed import seed_everything
 
 from .losses import build_loss
+from .schedule import EarlyStopper, LRController
 
 
 def snr_tag(s: float) -> str:
@@ -74,6 +74,7 @@ class Trainer:
             cfg["deterministic"] = False
             cfg["save_checkpoint"] = False
             cfg["optim"]["epochs"] = min(int(cfg["optim"]["epochs"]), HPO_MAX_EPOCHS)
+            cfg["optim"]["scheduler"] = "cosine"   # D-38: cosine anneals fully inside the 15-epoch trial
         self.gen = seed_everything(self.seed, cfg.get("deterministic", True))
         self.train_dl: DataLoader | None = None
         self.epoch_callback = epoch_callback
@@ -134,17 +135,7 @@ class Trainer:
         if self.cfg["data"].get("max_train_batches"):
             steps_per_epoch = min(steps_per_epoch, int(self.cfg["data"]["max_train_batches"]))
         self.steps_per_epoch = steps_per_epoch
-        total = steps_per_epoch * int(o["epochs"])
-        warm = steps_per_epoch * float(o["warmup_epochs"])
-        floor = float(o.get("min_lr_ratio", 0.01))
-
-        def lr_lambda(step: int) -> float:
-            if warm > 0 and step < warm:
-                return (step + 1) / warm
-            prog = min(1.0, (step - warm) / max(1.0, total - warm))
-            return floor + (1 - floor) * 0.5 * (1 + math.cos(math.pi * prog))
-
-        self.sched = torch.optim.lr_scheduler.LambdaLR(self.opt, lr_lambda)
+        self.lr_ctl = LRController(self.opt, o, steps_per_epoch)
         lname = self.cfg["experiment"]["loss"]
         self.loss_fn = build_loss(lname, self.cfg.get("loss_params", {}).get(lname, {}))
         self.n_params = count_params(self.model)
@@ -182,7 +173,8 @@ class Trainer:
     def fit(self) -> dict:
         o, es = self.cfg["optim"], self.cfg["early_stopping"]
         hist = HistoryWriter(self.out)
-        best, best_state, best_epoch, bad = -np.inf, None, 0, 0
+        stopper = EarlyStopper(int(es["patience"]))
+        best_state = None
         clip = float(o.get("grad_clip", 1.0))
         max_b = self.cfg["data"].get("max_train_batches")
         torch.cuda.reset_peak_memory_stats() if self.device.type == "cuda" else None
@@ -200,16 +192,17 @@ class Trainer:
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
                 self.opt.step()
-                self.sched.step()
+                self.lr_ctl.on_step()
                 tot += float(loss.detach()); nb += 1
                 if max_b and nb >= int(max_b):
                     break
             train_sec = time.perf_counter() - t0
+            lr_epoch = self.lr_ctl.lr   # LR in effect at the end of this epoch's training steps
             v = self._val_epoch()
             sel = v[self.selection]
             row = {"epoch": epoch, "train_loss": round(tot / nb, 6), "val_loss": round(sel["loss"], 6),
                    "val_macro_auroc": round(sel["macro_auroc"], 6), "val_clean_far95": round(v["clean_far95"], 6),
-                   "lr": self.opt.param_groups[0]["lr"], "epoch_sec": round(time.perf_counter() - t0, 2)}
+                   "lr": lr_epoch, "epoch_sec": round(time.perf_counter() - t0, 2)}
             hist.append(row)
             temp = gpu_temperature_c()
             if temp is not None:
@@ -219,19 +212,24 @@ class Trainer:
                   f"train {train_sec:.1f}s total {row['epoch_sec']:.1f}s", flush=True)
             if self.epoch_callback is not None:
                 self.epoch_callback(epoch, sel["macro_auroc"])
-            if sel["macro_auroc"] > best:
-                best, best_epoch, bad = sel["macro_auroc"], epoch, 0
+            improved, stop = stopper.update(epoch, sel["macro_auroc"])
+            if improved:
                 best_state = copy.deepcopy({k: t.detach().cpu() for k, t in self.model.state_dict().items()})
-            else:
-                bad += 1
-                if bad >= int(es["patience"]):
-                    print(f"early stop at epoch {epoch} (best {best_epoch})", flush=True)
-                    break
+            n_red = len(self.lr_ctl.reductions)
+            self.lr_ctl.on_epoch_end(epoch, sel["macro_auroc"])
+            if len(self.lr_ctl.reductions) > n_red:
+                print(f"  lr reduced -> {self.lr_ctl.lr:.3g} after epoch {epoch}", flush=True)
+            if stop:
+                print(f"early stop at epoch {epoch} (best {stopper.best_epoch})", flush=True)
+                break
+        best, best_epoch = stopper.best, stopper.best_epoch
         self.model.load_state_dict(best_state)
         if self.cfg.get("save_checkpoint", True):
             torch.save(best_state, self.out / "best.pt")
         self.peak_vram = torch.cuda.max_memory_allocated() / 2**30 if self.device.type == "cuda" else None
-        return {"best_epoch": best_epoch, "best_val_macro_auroc": float(best), "epochs_run": epoch}
+        return {"best_epoch": best_epoch, "best_val_macro_auroc": float(best), "epochs_run": epoch,
+                "scheduler": self.lr_ctl.kind, "lr_reduction_epochs": list(self.lr_ctl.reductions),
+                "final_lr": self.lr_ctl.lr, "stopped_early": bool(stop)}
 
     # ------------------------------------------------------------------ final Fold 9 evaluation
     def evaluate_fold9(self) -> dict:

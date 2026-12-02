@@ -24,13 +24,20 @@ noise:
 optim:
   lr: 0.0013623750926860345
   weight_decay: 0.0025766385746135885
-  epochs: 50
+  epochs: 40
   warmup_epochs: 0
   min_lr_ratio: 0.005726031168092311
   grad_clip: 1.0
+  scheduler: reduce_on_plateau
+  plateau:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    threshold_mode: rel
+    min_lr: 1.0e-06
 early_stopping:
   monitor: val_macro_auroc
-  patience: 8
+  patience: 9
 loss_params:
   bce: {}
   fa_asymmetric:
@@ -127,5 +134,7 @@ tuning:
   best_fold9_selection_macro_auroc: 0.9060259707669003
   hpo_csv: results/hpo/resnet1d18_hpo.csv
   hpo_seed: 42
-  note: HPO trials ran <= 15 epochs (cudnn.benchmark); final runs use optim.epochs
-    with early stopping, deterministic cuDNN.
+  note: HPO trials ran <= 15 epochs with cosine annealing (cudnn.benchmark); final
+    runs use warmup + ReduceLROnPlateau on the Fold-9 selection macro-AUROC (factor
+    0.5, patience 3, min_lr 1e-6), early stopping patience 9, max 40 epochs, deterministic
+    cuDNN (D-38). min_lr_ratio is used only by cosine.
