@@ -1,0 +1,29 @@
+Phase 2 - Windows exit crash ("exit code 9") investigation, 2026-12-02
+Python exit code recorded via PowerShell $LASTEXITCODE. -1073740791 = 0xC0000409 (STATUS_STACK_BUFFER_OVERRUN);
+0xC0000409 & 0xFF = 9 -> reported as "exit code 9" by the background job runner.
+
+BEFORE FIX (BiLSTM = nn.LSTM(num_layers=2, dropout=0.1))
+  benchmark_epoch, 6 models (loader timing on)             : -1073740791  (3 of 3 runs; one with explicit loader shutdown)
+  benchmark_epoch, 6 models, -X faulthandler, no timing    : -1073740791  (no Python traceback -> native fail-fast)
+  benchmark_epoch, resnet1d18                               : 0
+  benchmark_epoch, resnet1d18 + tcn (foreground + background): 0, 0
+  benchmark_epoch, s4d (workers 4 / workers 0)              : 0, 0
+  benchmark_epoch, bimamba2                                 : 0
+  benchmark_epoch, s4d + bimamba2                           : 0
+  benchmark_epoch, resnet + bilstm + tcn + transformer      : -1073740791
+  benchmark_epoch, bilstm (workers 4)                       : -1073740791
+  benchmark_epoch, bilstm (workers 0)                       : -1073740791   -> DataLoader not involved
+  probe_model_exit bilstm (random data, no DataLoader)      : -1073740791 ; --no-train (eval only): 0 ; --fp32: -1073740791
+  probe_model_exit bilstm dropout=0.0 / 0.1                 : 0 / crash
+  probe_lstm_exit bare nn.LSTM dropout=0.0 (train/eval)     : 0 / 0
+  probe_lstm_exit bare nn.LSTM dropout=0.1 (train / train-mode inference): -1073740791 / -1073740791
+  probe_lstm_exit bare nn.LSTM dropout=0.1, cuDNN disabled  : 0
+  probe_lstm_exit bare nn.LSTM dropout=0.1 + del/empty_cache: -1073740791
+ROOT CAUSE: cuDNN RNN dropout state (inter-layer LSTM dropout > 0) -> crash at interpreter shutdown.
+
+AFTER FIX (two single-layer cuDNN LSTMs + explicit nn.Dropout; params unchanged 1,512,197)
+  probe_model_exit bilstm (train + eval)                    : 0
+  pytest test_bilstm_process_exits_cleanly (subprocess)     : pass (exit 0)
+  benchmark_epoch, 6 models, loader timing on (exact failing command): 0
+  experiments.train resnet1d18 smoke (2 epochs)             : 0
+  experiments.train bimamba2 smoke (1 epoch)                : 0

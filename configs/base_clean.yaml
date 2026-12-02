@@ -1,0 +1,49 @@
+﻿# Base configuration: CLEAN regime. Select the architecture with --model.
+# Hyperparameters here are Phase 2 defaults (pre-HPO); Phase 3 HPO overrides optim/models entries.
+experiment:
+  regime: clean                # clean | noise_aware
+  loss: bce                    # bce | fa_asymmetric
+  seed: 42                     # core seeds: 42, 123, 456
+model:
+  name: resnet1d18
+data:
+  batch_size: 64
+  num_workers: 4
+  bandpass_train: false        # classical 0.5-40 Hz filter applied to training inputs
+  max_train_batches: null      # debugging only
+noise:
+  train_noise_prob: 0.0        # clean regime: no training noise
+  train_types: [bw, ma, em, mixed]
+  train_snr_range: [-6.0, 24.0]
+  rho: 0.0
+  base_seed: 0                 # seed for deterministic Fold 9 noise (shared by all models)
+optim:
+  lr: 0.001
+  weight_decay: 0.01
+  epochs: 50
+  warmup_epochs: 2
+  min_lr_ratio: 0.01
+  grad_clip: 1.0
+early_stopping:
+  monitor: val_macro_auroc     # on the selection set: mixed_snr Fold 9 (noise_aware) / clean Fold 9 (clean)
+  patience: 8
+loss_params:
+  bce: {}
+  fa_asymmetric: {gamma_pos: 0.0, gamma_neg: 2.0, margin: 0.05}
+eval:
+  snr_grid: [-6, 0, 6, 12, 18, 24]
+  bandpass_conditions: [clean, mixed_snr, "mixed_+0dB", "mixed_-6dB"]
+  n_boot: 1000
+  bootstrap_seed: 0
+  ci_conditions: [clean, mixed_snr]
+deterministic: true
+save_checkpoint: true
+models:
+  resnet1d18: {base: 40, kernel: 5}
+  bilstm: {d_stem: 128, hidden: 192, layers: 2, dropout: 0.1, total_stride: 4}
+  tcn: {channels: 128, kernel: 7, dilations: [1, 2, 4, 8, 16, 32], dropout: 0.1, causal: true, input_stride: 2}
+  transformer1d: {d_model: 160, n_layers: 6, n_heads: 4, ff_mult: 4, patch: 10, dropout: 0.1}
+  s4d: {d_model: 256, n_layers: 6, d_state: 64, dropout: 0.1, total_stride: 4}
+  bimamba2: {d_model: 160, n_layers: 4, d_state: 64, expand: 2, headdim: 32, dropout: 0.1, total_stride: 4}
+  bimamba: {d_model: 160, n_layers: 4, d_state: 16, expand: 2, dropout: 0.1, total_stride: 4}   # Phase 7 kernel comparison only
+

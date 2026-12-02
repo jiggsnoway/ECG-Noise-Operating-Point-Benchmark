@@ -160,3 +160,18 @@ With BiMamba-1 instead of BiMamba-2, the Mamba runs alone would cost ~2,393 s ×
 ## 7. Verdict
 
 **Feasible with conditions:** (1) pure-PyTorch scan with stride-4 stem locally; (2) official-kernel runs on Linux cloud for equivalence and latency; (3) install git and a project venv; (4) measure real epoch times early in Phase 1 and resize the grid if needed.
+
+## 8. Phase 2 trainer timings (2026-12-02)
+
+Measured with `experiments/train.py` (deterministic cuDNN: `benchmark=False`, `deterministic=True`; bf16 autocast; batch 64; 4 persistent workers):
+
+| Item | ResNet18-1D | BiMamba-2 |
+|---|---|---|
+| Epoch, steady (train + 2 Fold-9 val sets) | 12.2 s | ~172 s (1 epoch only; includes start-up) |
+| Fold-9 final evaluation (12 conditions) | 66 s | 130 s |
+| Thresholds + metrics with 1,000-resample patient bootstraps | ~90 s (CPU) | ~90 s (CPU) |
+
+Notes:
+- Deterministic cuDNN roughly doubles ResNet18 epoch time versus the Phase 1 benchmark mode (6.4 s → ~12 s). For S4D/BiMamba-2 (non-cuDNN kernels) the effect is small.
+- Repeated benchmark runs on this laptop varied by up to ~2× for the fast models (thermal state and background apps); the Phase 2 projections keep the Phase 1 numbers for S4D/BiMamba-2, which dominate cost and were stable (70–71 s and 138–142 s across 4 runs).
+- Fixed per-run overhead ≈ 2.5–4 min (final evaluation + bootstraps). This is negligible for the 72 final runs (~4 h total) but must be **skipped in HPO trials**: trials need only the selection metric.

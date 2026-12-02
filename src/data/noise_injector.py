@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -67,7 +68,9 @@ def write_partition_file(nstdb_dir: Path = NSTDB_DIR, out: Path = PARTITION_FILE
     info = {"fs_original": FS_NSTDB, "guard_s": GUARD_S, "train_frac": TRAIN_FRAC,
             "val_frac": VAL_FRAC, "records": {}}
     for nt in NOISE_TYPES:
-        hdr = wfdb.rdheader(str(nstdb_dir / nt))
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="rdheader is deprecated", category=DeprecationWarning)
+            hdr = wfdb.rdheader(str(nstdb_dir / nt))
         info["records"][nt] = {
             "n_samples": int(hdr.sig_len),
             "fs": int(hdr.fs),
@@ -111,7 +114,9 @@ class NoiseBank:
             if _sha256(nstdb_dir / f"{nt}.dat") != rec_info["dat_sha256"]:
                 raise RuntimeError(f"{nt}.dat hash differs from partition file")
             # Gain is 0 in the NSTDB noise headers (uncalibrated) -> use raw ADC units.
-            rec = wfdb.rdrecord(str(nstdb_dir / nt), physical=False)
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", message="rdrecord is deprecated", category=DeprecationWarning)
+                rec = wfdb.rdrecord(str(nstdb_dir / nt), physical=False)
             raw = rec.d_signal.astype(np.float32)
             data[nt] = {}
             for split in SPLITS:

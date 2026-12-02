@@ -113,6 +113,7 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--append", action="store_true", help="merge into existing results file")
+    ap.add_argument("--tag", default="phase1_epoch_benchmark", help="output basename in results/tables (use a new tag for new runs)")
     ap.add_argument("--skip-loader-timing", action="store_true")
     args = ap.parse_args()
     device = torch.device("cuda")
@@ -127,6 +128,13 @@ def main() -> None:
         r["params"] = count_params(build_model(name))
         print(json.dumps(r))
         rows.append(r)
+    # Explicit teardown of persistent workers + pin-memory threads before interpreter exit (hygiene;
+    # the 0xC0000409 exit crash itself was caused by cuDNN LSTM dropout state, fixed in bilstm.py).
+    from src.training.trainer import shutdown_loader
+    shutdown_loader(train_dl)
+    shutdown_loader(val_dl)
+    del train_dl, val_dl
+    torch.cuda.synchronize()
     free, total = torch.cuda.mem_get_info()
     env = {
         "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "cuda": torch.version.cuda,
@@ -136,12 +144,12 @@ def main() -> None:
         "gpu_total_GB": round(total / 2**30, 2),
     }
     OUT.mkdir(parents=True, exist_ok=True)
-    jpath = OUT / "phase1_epoch_benchmark.json"
+    jpath = OUT / f"{args.tag}.json"
     if args.append and jpath.exists():
         old = json.loads(jpath.read_text())["results"]
         names = {r["model"] for r in rows}
         rows = [r for r in old if r["model"] not in names] + rows
-    pd.DataFrame(rows).to_csv(OUT / "phase1_epoch_benchmark.csv", index=False)
+    pd.DataFrame(rows).to_csv(OUT / f"{args.tag}.csv", index=False)
     jpath.write_text(json.dumps({"env": env, "results": rows}, indent=2))
     print(json.dumps(env, indent=2))
 

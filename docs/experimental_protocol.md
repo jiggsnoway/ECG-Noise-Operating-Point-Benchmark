@@ -46,18 +46,18 @@ Hyperparameters γ₊ ∈ {0, 1}, γ₋ ∈ {1, 2, 4}, m ∈ {0, 0.05} tuned on 
 
 - Optuna TPE, **same number of trials for every architecture** (default 20 per architecture per regime with BCE; loss hyperparameters tuned in a second stage with 10 trials).
 - Objective: Fold 9 macro-AUROC (clean regime) / Fold 9 mixed-noise macro-AUROC (noise-aware regime). FPR@95 is **not** the tuning objective, to avoid overfitting the primary endpoint.
-- Tuning uses 1 seed; final configs then run with 5 seeds.
+- Tuning uses 1 seed; final configs then run with 3 seeds (42, 123, 456) — D-21. HPO: 15-epoch trials, median pruning, equal trial budget, plus a 4-trial clean regularisation check — D-20.
 - Fold 10 is never loaded by tuning code (enforced: the test loader requires an explicit `--unlock-test` flag and logs every unlock).
 
 ## 6. Experiment grid
 
 | Factor | Levels |
 |---|---|
-| Architecture | B1, B2, B3, B4, B5, M (6) |
+| Architecture | B1, B2, B3, B4, B5, M = BiMamba-2 (6) — D-19 |
 | Regime | clean, noise-aware (2) |
 | Loss | BCE, FA-aware (2) |
-| Seeds | 5 |
-| **Total final runs** | **120** (+ R reference: 5 runs) |
+| Seeds | 3 (42, 123, 456) — D-21 |
+| **Total final runs** | **72** (+ R reference: 3 runs) |
 
 Evaluation conditions per trained model (no retraining): clean; {bw, ma, em, mixed} × 6 SNRs = 25 conditions.
 
@@ -104,7 +104,7 @@ Threshold regimes:
 ## 8. Statistical analysis
 
 - **Seeds:** 5 per configuration; report mean ± SD across seeds.
-- **CIs:** patient-level bootstrap on Fold 10 (2,000 resamples). For each resample, compute the metric for each seed and average across seeds; report the 2.5/97.5 percentiles. Fold 10 has about one record per patient on average, but resampling at patient level handles repeats.
+- **CIs:** patient-level bootstrap on Fold 10 (1,000 resamples — D-21). For each resample, compute the metric for each seed and average across seeds; report the 2.5/97.5 percentiles. Fold 10 has about one record per patient on average, but resampling at patient level handles repeats.
 - **Paired comparisons:** same bootstrap resamples and same frozen noise for both models → distribution of the metric difference; two-sided p-value from the bootstrap; DeLong test as a secondary check for per-class AUROC.
 - **Multiple comparisons:** Holm–Bonferroni across the 5 primary comparisons (M vs B1–B5) for H1. Secondary hypotheses each get their own Holm family. Everything else is labelled exploratory with unadjusted CIs only.
 - **Seed-level check:** Wilcoxon signed-rank on per-seed metric differences (n = 5 has low power; reported for transparency).

@@ -144,23 +144,27 @@ def test_realized_snr_real_ptbxl(bank, snr):
 # ------------------------------------------------------------------ dataset pairing & determinism
 @needs_ptbxl
 def test_dataset_split_pairing_and_determinism(bank, meta):
+    """Pairing + determinism checked on Fold 9 (and train). Fold 10 stays sealed (Phase 2 guard):
+    constructing the test split without --allow-sealed-test must raise."""
     from src.data.dataset import PTBXLNoiseDataset
     from src.data.ptbxl import load_signal_cache
+    from src.data.seal import SealedTestError
     try:
         x, ids = load_signal_cache()
     except FileNotFoundError:
         pytest.skip("signal cache not built")
     y = superclass_labels(meta, load_scp_statements())
     ds_val = PTBXLNoiseDataset(x, ids, meta, y, "val", bank, "em", 0.0)
-    ds_test = PTBXLNoiseDataset(x, ids, meta, y, "test", bank, "em", 0.0)
-    assert ds_val.noise_split == "val" and ds_test.noise_split == "test"
-    assert set(meta.loc[ds_test.ids, "strat_fold"]) == {10}
+    ds_tr = PTBXLNoiseDataset(x, ids, meta, y, "train", bank, train_noise_prob=1.0)
+    assert ds_val.noise_split == "val" and ds_tr.noise_split == "train"
     assert set(meta.loc[ds_val.ids, "strat_fold"]) == {9}
-    a1, _ = ds_test[3]
-    ds_test2 = PTBXLNoiseDataset(x, ids, meta, y, "test", bank, "em", 0.0)
-    a2, _ = ds_test2[3]
+    assert set(meta.loc[ds_tr.ids, "strat_fold"]) <= set(range(1, 9))
+    with pytest.raises(SealedTestError):
+        PTBXLNoiseDataset(x, ids, meta, y, "test", bank, "em", 0.0)
+    a1, _ = ds_val[3]
+    a2, _ = PTBXLNoiseDataset(x, ids, meta, y, "val", bank, "em", 0.0)[3]
     assert np.array_equal(a1.numpy(), a2.numpy()), "eval noise not deterministic"
-    b, _ = PTBXLNoiseDataset(x, ids, meta, y, "test", bank, "em", 6.0)[3]
+    b, _ = PTBXLNoiseDataset(x, ids, meta, y, "val", bank, "em", 6.0)[3]
     assert not np.array_equal(a1.numpy(), b.numpy())
     assert condition_seed(1, "em", 0.0) != condition_seed(1, "ma", 0.0)
 

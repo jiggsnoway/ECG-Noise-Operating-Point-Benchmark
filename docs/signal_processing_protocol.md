@@ -148,6 +148,12 @@ Per record (both channels share the same cut points, since they are simultaneous
 - Test noise is **pre-generated and frozen**: for each Fold 10 record, SNR level and noise type, one fixed noise realisation (seeded), saved to disk with a hash. Every model sees exactly the same noisy test set, enabling paired tests.
 - Training noise is generated on the fly (random type, SNR ~ Uniform over the grid or continuous [−6, 24] dB — decided in Phase 1 by Fold 9 performance; logged).
 
+## 6b. Phase 2 status of signal-processing decisions (PI-approved 2026-12-02)
+
+- **Uneven per-lead SNR is an accepted, documented property** of the primary single-gain 12-lead SNR definition (§3.4): limb leads sit 3–6 dB below and V2–V5 2–4 dB above the nominal record-level SNR. Every SNR value in tables and figures must carry the note "record-level 12-lead power SNR; per-lead effective SNR varies (limb leads lower)". The per-lead SNR variant stays a pre-registered sensitivity analysis.
+- **Classical filter baseline at 100 Hz = zero-phase 4th-order Butterworth band-pass 0.5–40 Hz** (`src/preprocessing/filters.py`, SOS + `sosfiltfilt`, per record and per lead, applied after noise mixing and before z-scoring, toggled by a flag; cached arrays are never modified). **No notch at 100 Hz** (50 Hz = Nyquist); the 50 Hz notch is reserved for the Phase 7 500 Hz check.
+- Phase 2 Fold-9 evaluation conditions per run: clean; mixed-SNR (cycled); mixed at each of −6, 0, 6, 12, 18, 24 dB; and band-pass versions of clean, mixed-SNR, mixed 0 dB and mixed −6 dB.
+
 ## 7. Model preprocessing (after mixing, identical for all)
 
 - Convert to mV (PTB-XL is 1 µV/LSB; wfdb returns physical units).
