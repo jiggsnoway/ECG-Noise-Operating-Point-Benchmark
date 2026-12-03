@@ -254,7 +254,9 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     if a.stage:
-        run_stage(a.model, a.stage, a.n_trials or (10 if a.stage == "noise_aware" else 4))
+        from src.utils.keep_awake import keep_awake
+        with keep_awake(f"HPO {a.model}/{a.stage}"):
+            run_stage(a.model, a.stage, a.n_trials or (10 if a.stage == "noise_aware" else 4))
     if a.project_final:
         project_final(a.model)
     return 0

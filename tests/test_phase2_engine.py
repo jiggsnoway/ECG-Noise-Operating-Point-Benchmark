@@ -284,11 +284,24 @@ def _current_engine_runs():
     return out
 
 
-def test_smoke_runs_round_trip_if_present():
+def _latest(runs, prefix):
+    """Most recently evaluated run with this prefix (by val_metrics.json mtime), not the alphabetically last."""
+    sel = [(r, c) for r, c in runs if r.name.startswith(prefix)]
+    return max(sel, key=lambda rc: (rc[0] / "val_metrics.json").stat().st_mtime) if sel else None
+
+
+def test_latest_final_run_round_trip():
+    """Recompute thresholds + metrics of the newest non-smoke final run (by evaluation time, not name) from its
+    val_preds.npz; falls back to the newest smoke run only if no final run exists yet."""
     runs = _current_engine_runs()
-    if not runs:
+    latest = _latest(runs, "final_") or _latest(runs, "smoke_")
+    if latest is None:
         pytest.skip("no completed run from the current engine yet")
-    r, cfg = runs[-1]
+    print(f"round trip on {latest[0].name}")
+    _round_trip(*latest)
+
+
+def _round_trip(r, cfg):
     ev = cfg["eval"]
     thr2, vm2 = recompute_from_run(r, n_boot=ev["n_boot"], seed=ev["bootstrap_seed"],
                                    ci_conditions=tuple(ev["ci_conditions"]),

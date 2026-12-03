@@ -29,6 +29,16 @@ def main(argv=None) -> int:
     ap.add_argument("--regimes", nargs="+", default=["clean", "noise_aware"])
     ap.add_argument("--loss", default="bce")
     a = ap.parse_args(argv)
+    from src.utils.keep_awake import keep_awake
+    with keep_awake(f"final runs {a.model}"):   # Modern Standby suspended the 3A-2 batch; see src/utils/keep_awake.py
+        summary = _run_all(a, RUNS, is_run_verified)
+    print("\nSUMMARY")
+    for rid, st, rc, dt in summary:
+        print(f"  {rid:45s} {st:8s} exit={rc} {dt / 60:6.1f} min")
+    return 0 if all(s in ("ok", "skipped") for _, s, _, _ in summary) else 1
+
+
+def _run_all(a, RUNS, is_run_verified) -> list:
     summary = []
     for regime in a.regimes:
         cfg = ROOT / "configs" / "tuned" / f"{SHORT[a.model]}_{regime}.yaml"
@@ -51,10 +61,7 @@ def main(argv=None) -> int:
             ok = rc == 0 and is_run_verified(RUNS / rid)
             print(f"[{'done' if ok else 'FAIL'}] {rid} exit={rc} {dt / 60:.1f} min", flush=True)
             summary.append((rid, "ok" if ok else "FAILED", rc, dt))
-    print("\nSUMMARY")
-    for rid, st, rc, dt in summary:
-        print(f"  {rid:45s} {st:8s} exit={rc} {dt / 60:6.1f} min")
-    return 0 if all(s in ("ok", "skipped") for _, s, _, _ in summary) else 1
+    return summary
 
 
 if __name__ == "__main__":
