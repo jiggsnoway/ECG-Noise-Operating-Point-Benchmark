@@ -1,8 +1,8 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-02. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-03. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 3A-2 — TCN (HPO 10 noise-aware + 4 clean trials, then 6 deterministic final runs).** It needs explicit PI approval before starting; the approval request was pending when this snapshot was written.
+**Next phase: Phase 3B — 1D-Transformer and Bi-LSTM (same pipeline).** It needs explicit PI approval before starting. Phase 3A-2 (TCN) is complete and awaiting PI review.
 
 ---
 
@@ -42,6 +42,7 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 2 | Metrics / thresholds / bootstrap / seal / run store / trainer; exit-crash root cause | `eab321b` | `docs/PHASE_2_REPORT.md` |
 | 3A-1 | `clean_fold9_bp`, `--hpo-trial`, HPO runner; ResNet18 HPO + 6 cosine final runs (superseded) | `9f1d8b5` | `docs/PHASE_3A1_REPORT.md` |
 | 3A-1b | ReduceLROnPlateau final schedule; ResNet18 6 final runs re-run (all `cca6961`, `dirty: false`) | `cca6961` (code), `3127818` (results) | `docs/PHASE_3A1b_REPORT.md` |
+| 3A-2 | TCN HPO (10 + 4) + 6 final runs (all `f86f989`, `dirty: false`); ResNet18 vs TCN comparison | `8455b6c`, `f86f989` (configs), results commit after | `docs/PHASE_3A2_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -79,23 +80,35 @@ Per-class sensitivity at clean-locked thresholds:
 
 Training (all six runs: commit `cca6961`, `dirty: false`): best epochs 12–15, 21–24 epochs run, ≥ 2 LR reductions per run, 7.0–8.4 min per run, peak VRAM 0.12 GB.
 
+## 5b. Verified Fold-9 headline results — TCN (protocol D-38)
+Source: `results/tables/phase3a2_val_tcn.csv`, `phase3a2_sens_tcn.csv`, `phase3a2_train_tcn.csv`; side-by-side table `results/tables/phase3a_val_cnn_baselines.md`. Tuned (both regimes): lr 1.986e-3, wd 4.48e-5, dropout 0.093, warmup 1.
+
+| Metric | Clean-trained | Noise-aware |
+|---|---|---|
+| Clean AUROC | 0.9118 ± 0.0010 | 0.9114 ± 0.0011 |
+| 0 dB / −6 dB AUROC | 0.8679 ± 0.0054 / 0.7819 ± 0.0194 | 0.9012 ± 0.0011 / 0.8853 ± 0.0014 |
+| Clean / 0 dB / −6 dB FAR@95 | 0.3913 / 0.8043 / 0.9551 | 0.3890 / 0.4704 / 0.6166 |
+| BP 0 / −6 dB FAR@95 (`clean_fold9_bp`) | 0.7039 / 0.9160 | 0.4521 / 0.5996 |
+
+TCN ranks better than ResNet18 (higher AUROC everywhere) but has *higher* noisy FAR@95, because sensitivity drifts above 0.95. Clean-trained TCN at −6 dB: NORM sensitivity 0.472 / 0.348 / 0.285 (seeds 42/123/456), so the NORM collapse repeats and is stronger; HYP 0.925 / 1.000 / 0.862, so the HYP collapse does not repeat. Training: 22–34 epochs, best epoch 13–25, median epoch 19–24 s, peak VRAM 0.36 GB.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
 | Decision log (D-01…D-42) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
-| Tuned configs (frozen) | `configs/tuned/resnet18_clean.yaml`, `configs/tuned/resnet18_noise_aware.yaml` |
+| Tuned configs (frozen) | `configs/tuned/{resnet18,tcn}_{clean,noise_aware}.yaml` |
 | Frozen data/noise config | `configs/phase1_data_noise.yaml`, `data/splits/nstdb_partitions.json` |
-| HPO logs | `results/hpo/resnet1d18_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
+| HPO logs | `results/hpo/{resnet1d18,tcn}_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
 | Active final runs | `results/runs/final_<model>_<regime>_bce_s<seed>/` (6 files each; git-ignored) |
 | Archived cosine runs (superseded, D-42) | `results/runs/_archive_cosine_resnet18/`; tables `results/tables/phase3a1_cosine_*`; logs `logs/_archive_cosine_resnet18/` |
 | Superseded dirty run (kept) | `results/runs/_superseded_dirty/final_resnet1d18_clean_bce_s42/` |
-| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a1b_before_after_resnet18.md` |
+| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a2_{val,train,sens}_tcn.*`, `phase3a_val_cnn_baselines.{csv,md}`, `phase3a1b_before_after_resnet18.md` |
 | Phase 1 benchmark (epoch time / VRAM, all models) | `results/tables/phase1_epoch_benchmark.json`, `docs/computational_feasibility.md` |
 | Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
-| Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/inspect_run.py` |
+| Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/compare_baselines.py`, `experiments/inspect_run.py` |
 
 ## 7. Known limitations (to report)
 1. Clean Fold-9 AUROC ≈ 0.906 vs published ≈ 0.928–0.930 (Strodthoff et al. 2021, Fold 10, 2.5 s crops + multi-crop test). Not directly comparable (D-39); not an LR artefact (3A-1b).
@@ -104,12 +117,12 @@ Training (all six runs: commit `cca6961`, `dirty: false`): best epochs 12–15, 
 4. Per-lead effective SNR is uneven under the single-gain definition.
 5. Small NSTDB test pool (~239 s per channel and type). HYP thresholds are unstable (bootstrap CI widths up to ~108% of the threshold in Phase 2 smoke runs).
 6. Pure-PyTorch SSM implementations; official `mamba-ssm` kernels are Linux-only (D-09).
-7. Laptop timing varies up to ~2× (thermal state, background apps).
+7. Laptop timing varies up to ~2× (thermal state, background apps). Windows Modern Standby stalled the 3A-2 batch, so use median epoch time, not wall-clock, and keep the machine awake during batches.
 
 ## 8. Roadmap
 Approved or explicitly scheduled by the PI:
-- **3A-2:** TCN — HPO (10 + 4) + 6 final runs. **NEXT.**
-- **3B:** 1D-Transformer, Bi-LSTM (same pipeline).
+- **3A-2:** TCN — done (awaiting PI review).
+- **3B:** 1D-Transformer, Bi-LSTM (same pipeline). **NEXT, after approval.**
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.

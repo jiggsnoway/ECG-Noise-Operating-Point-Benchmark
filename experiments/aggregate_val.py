@@ -149,6 +149,8 @@ def main(argv=None) -> int:
     ap.add_argument("--loss", default="bce")
     ap.add_argument("--runs-root", help="directory holding the final_* run dirs (default results/runs)")
     a = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):  # Windows cp1252 consoles cannot print the U+2212 minus in the summary
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     long, train = collect(a.model, a.loss, Path(a.runs_root) if a.runs_root else None)
     if long.empty:
         raise SystemExit("no verified final runs")
