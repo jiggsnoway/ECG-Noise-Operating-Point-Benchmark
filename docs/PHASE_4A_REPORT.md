@@ -117,3 +117,4 @@ Full suite: 143 passed, 0 skipped (§7).
   - **Bug found and fixed.** The first `import_cloud_runs.py --dry-run` of a runner export was **rejected** with a sha256 mismatch on `logs/cloud/EXPORT_MANIFEST.json`. Cause: `export()` hashed a stale manifest, and the still-growing `runner.log`, before writing the archive.
   - The fix: `export()` now snapshots each file's bytes once, hashes and archives exactly those bytes, and writes the manifest only inside the archive.
   - A regression test runs the real `export()` and then `validate()`. The import validator was right to reject the bad archive.
+  - **Re-check after the fix** (bundle `9ee1c0514070`, S4D preflight run twice in one directory, so the second export meets a stale manifest): `import_cloud_runs.py --dry-run` reports **VALID** for both exports.
