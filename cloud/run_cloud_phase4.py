@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import platform
@@ -244,17 +245,18 @@ def export(args, manifest: dict, extra: dict) -> Path:
     pats = [f"configs/tuned/{short}_*.yaml", f"results/hpo/{args.model}_hpo.csv", f"results/hpo/{args.model}_*.db",
             f"results/hpo/trials/{short}_*/*", f"results/runs/final_{args.model}_*/*",
             "results/tables/mamba2_kernel_equivalence.json", "logs/cloud/*", f"logs/final_*{args.model}*.log"]
-    files = sorted({p for pat in pats for p in ROOT.glob(pat) if p.is_file()})
+    log(f"exporting {args.model}/{args.stage}")   # last log line before hashing (runner.log is exported)
+    files = sorted({p for pat in pats for p in ROOT.glob(pat) if p.is_file() and p.name != "EXPORT_MANIFEST.json"})
     out = ROOT / f"phase4_{args.model}_{args.stage}_export.tar.gz"
+    blobs = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in files}   # hash exactly what is archived
     meta = {"schema": 1, "model": args.model, "stage": args.stage, "bundle_commit": manifest["commit"],
             "created": dt.datetime.now().isoformat(timespec="seconds"), "audit_log_present": AUDIT.exists(),
-            "files": {str(p.relative_to(ROOT).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
-            **extra}
-    (CLOUD_LOGS / "EXPORT_MANIFEST.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+            "files": {rel: hashlib.sha256(b).hexdigest() for rel, b in blobs.items()}, **extra}
     with tarfile.open(out, "w:gz") as tf:
-        for p in files:
-            tf.add(p, arcname=p.relative_to(ROOT).as_posix())
-        tf.add(CLOUD_LOGS / "EXPORT_MANIFEST.json", arcname="EXPORT_MANIFEST.json")
+        for rel, b in [*blobs.items(), ("EXPORT_MANIFEST.json", json.dumps(meta, indent=2).encode())]:
+            info = tarfile.TarInfo(rel)
+            info.size, info.mtime, info.mode = len(b), int(dt.datetime.now().timestamp()), 0o644
+            tf.addfile(info, io.BytesIO(b))
     log(f"export: {out} ({out.stat().st_size / 1e6:.1f} MB, {len(files)} files)")
     return out
 

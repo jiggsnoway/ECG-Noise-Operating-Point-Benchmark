@@ -420,6 +420,27 @@ def test_cloud_runner_guards(monkeypatch, tmp_path):
     assert not (ROOT / "logs" / "cloud").exists()
 
 
+def test_runner_export_passes_import_validation(monkeypatch, tmp_path):
+    """The archive written by the runner's own export() must validate, even with a stale manifest and a live
+    runner.log in logs/cloud (regression: both were hashed before being rewritten/appended)."""
+    import argparse
+    import cloud.run_cloud_phase4 as R
+    stage = tmp_path / "stage"
+    _synthetic_run(stage / "results" / "runs" / "final_s4d_clean_bce_s42", _head())
+    (stage / "logs" / "cloud").mkdir(parents=True)
+    (stage / "logs" / "cloud" / "EXPORT_MANIFEST.json").write_text('{"stale": true}')
+    monkeypatch.setattr(R, "ROOT", stage)
+    monkeypatch.setattr(R, "CLOUD_LOGS", stage / "logs" / "cloud")
+    monkeypatch.setattr(R, "AUDIT", stage / "logs" / "test_unlock_audit.log")
+    R.log("earlier runner output")
+    out = R.export(argparse.Namespace(model="s4d", stage="finals"), {"commit": _head()}, {})
+    rep = _validate(out, tmp_path)
+    assert rep["ok"], rep["errors"]
+    assert rep["runs"] == {"final_s4d_clean_bce_s42": "ok"}
+    with tarfile.open(out) as tf:
+        assert sum(n.endswith("EXPORT_MANIFEST.json") for n in tf.getnames()) == 1
+
+
 def test_notebook_is_valid_and_never_unseals():
     nb = json.loads((ROOT / "cloud" / "phase4_ssm_runner.ipynb").read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4 and len(nb["cells"]) >= 8

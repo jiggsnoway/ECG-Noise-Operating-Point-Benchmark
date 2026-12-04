@@ -19,7 +19,7 @@ refuses the flag and aborts if the audit log appears.
 | Notebook | `cloud/phase4_ssm_runner.ipynb` | Kaggle/Colab front end for the runner |
 | Import harness | `scripts/import_cloud_runs.py` | Validates an export (hashes, seal, 7 files, commit, dirty, ≤ 1e-6 metric round trip) before copying anything |
 | 6-model comparison | `experiments/compare_baselines.py` | `--tables-dir`; per-class sensitivity at band-passed views (D-46) |
-| Tests | `tests/test_phase4a_cloud_kit.py` | 24 tests (below) |
+| Tests | `tests/test_phase4a_cloud_kit.py` | 25 tests (below) |
 
 ## 2. S4D profiling (4A.1)
 Full detail in `docs/computational_feasibility.md` §9.
@@ -96,18 +96,24 @@ Full detail in `docs/computational_feasibility.md` §9.
 - **6 models.** `compare_baselines.py` is generic in the number of models. A test runs it with 6 pairs (S4D and BiMamba-2 stood in by copies of the Bi-LSTM table) and checks the 12 model/regime columns and the D-46 band-passed sensitivity blocks.
 
 ## 6. Tests and verification (4A.5)
-`tests/test_phase4a_cloud_kit.py`, 24 tests:
+`tests/test_phase4a_cloud_kit.py`, 25 tests:
 - **S4D (5):** parameter count; kernel vs direct convolution; float64 CUDA equivalence for 3 seeds; fp32 CUDA within 1e-5.
 - **Precision (3):** full matrix; default and env override; bf16 identical to the Phase 3 autocast, plus an fp16 GradScaler step.
 - **Backend (2):** resolution rules; adapter plumbing with a stand-in kernel.
 - **Bundle (3):** clean archive, manifest and bundle provenance; dirty tree refused unless forced (and then marked dirty); checksums must be committed.
 - **Parity (2):** committed manifest equals local data; exact / near / mismatch logic.
 - **Import (5):** valid export accepted; corrupted metrics, missing file, tampered file, dirty run, unknown commit, audit log and unsafe archive all rejected.
-- **Runner, notebook, 6-model table (3).**
+- **Runner, notebook, 6-model table (4):** guards; the runner's own `export()` archive passes `import_cloud_runs.validate` (regression test for the fix in §7).
 
-Full suite: 142 passed, 0 skipped (§7).
+Full suite: 143 passed, 0 skipped (§7).
 
 ## 7. Verification
-- **pytest: 142 passed, 0 failed, 0 skipped** (`logs/pytest_4a.log`, 636 s): 118 existing + 24 Phase 4A tests. The round-trip test still validates `final_bilstm_noise_aware_bce_s456`.
+- **pytest: 143 passed, 0 failed, 0 skipped** (`logs/pytest_4a_final.log`, 1,334 s; an earlier run took 636 s): 118 existing + 25 Phase 4A tests. The round-trip test still validates `final_bilstm_noise_aware_bce_s456`.
 - Audit log `logs/test_unlock_audit.log`: absent.
 - Profiling and check runs were moved out of the run store (`results/runs/_profiling/`, `results/runs/_detcheck/`). No `final_*` run was created or changed.
+- **End-to-end dry run of the cloud runner** (local, from the real bundle extracted outside the repo, using `--stage preflight` only, so nothing trained beyond the 3-batch smoke run):
+  - Both models: parity EXACT, bf16 plan, bundle provenance (`dirty: false`), smoke run, export.
+  - BiMamba-2: mamba-ssm is unavailable on Windows, so the runner fell back to the `pytorch` backend.
+  - **Bug found and fixed.** The first `import_cloud_runs.py --dry-run` of a runner export was **rejected** with a sha256 mismatch on `logs/cloud/EXPORT_MANIFEST.json`. Cause: `export()` hashed a stale manifest, and the still-growing `runner.log`, before writing the archive.
+  - The fix: `export()` now snapshots each file's bytes once, hashes and archives exactly those bytes, and writes the manifest only inside the archive.
+  - A regression test runs the real `export()` and then `validate()`. The import validator was right to reject the bad archive.
