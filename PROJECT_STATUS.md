@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-04. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 3B-2 — Bi-LSTM only (same pipeline).** It needs explicit PI approval before starting. Phase 3B-1 (1D-Transformer) is complete and awaiting PI review.
+**Next phase: Phase 4 — S4D and BiMamba-2 (cloud packaging and training).** It needs explicit PI approval before starting. Phase 3B-2 (Bi-LSTM, the final local baseline) is complete and awaiting PI review. All four Phase 3 baselines are done.
 
 ---
 
@@ -43,7 +43,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 3A-1 | `clean_fold9_bp`, `--hpo-trial`, HPO runner; ResNet18 HPO + 6 cosine final runs (superseded) | `9f1d8b5` | `docs/PHASE_3A1_REPORT.md` |
 | 3A-1b | ReduceLROnPlateau final schedule; ResNet18 6 final runs re-run (all `cca6961`, `dirty: false`) | `cca6961` (code), `3127818` (results) | `docs/PHASE_3A1b_REPORT.md` |
 | 3A-2 | TCN HPO (10 + 4) + 6 final runs (all `f86f989`, `dirty: false`); ResNet18 vs TCN comparison | `8455b6c`, `f86f989` (configs), `59c8ae2` (results) | `docs/PHASE_3A2_REPORT.md` |
-| 3B-1 | Keep-awake guard + round trip on newest final run; Transformer1d HPO (10 + 4) + 6 final runs (all `99cea68`, `dirty: false`, zero standby stalls); 3-model comparison | `951eb69` (fixes), `99cea68` (configs), results commit after | `docs/PHASE_3B1_REPORT.md` |
+| 3B-1 | Keep-awake guard + round trip on newest final run; Transformer1d HPO (10 + 4) + 6 final runs (all `99cea68`, `dirty: false`, zero standby stalls); 3-model comparison | `951eb69` (fixes), `99cea68` (configs), `b38a2de` (results) | `docs/PHASE_3B1_REPORT.md` |
+| 3B-2 | D-43 (HPO space unchanged), D-44 (max_epochs 50); Bi-LSTM HPO (10 + 4) + 6 final runs (all `85c0944`, `dirty: false`, exit 0, zero stalls in finals); 4-baseline comparison | `6e084df` (pre-HPO), `85c0944` (configs), results commit after | `docs/PHASE_3B2_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -106,19 +107,33 @@ Source: `results/tables/phase3b1_val_transformer1d.csv`, `phase3b1_sens_transfor
 
 The Transformer is the weakest of the three baselines on AUROC and FAR, and the best calibrated. Its clean-trained NORM collapse at −6 dB is milder (0.626, against ResNet18 0.483 and TCN 0.368), and HYP holds (0.925–0.993). The AUROC-vs-FAR inversion recurs: it has lower AUROC but lower noisy FAR than TCN in the clean regime, and bandpass raises its AUROC while also raising its FAR. Training: 20–37 epochs, median epoch 14–20 s, 64 min for the batch.
 
+## 5d. Verified Fold-9 headline results — Bi-LSTM (protocol D-38, max 50 epochs D-44)
+Source: `results/tables/phase3b2_val_bilstm.csv`, `phase3b2_sens_bilstm.csv`, `phase3b2_train_bilstm.csv`; four-model table `results/tables/phase3_val_baselines.md`. Tuned: lr 2.856e-3, warmup 3 (cap), min_lr_ratio 1.72e-3; noise-aware wd 1.573e-2 / dropout 0.138; clean wd 2.577e-3 / dropout 0.163.
+
+| Metric | Clean-trained | Noise-aware |
+|---|---|---|
+| Clean AUROC | 0.9093 ± 0.0021 | 0.9129 ± 0.0024 |
+| 0 dB / −6 dB AUROC | 0.8545 / 0.7550 | 0.8983 / 0.8806 |
+| Clean / 0 dB / −6 dB FAR@95 | 0.4084 / 0.6581 / 0.8932 | 0.3832 / 0.4625 / 0.5967 |
+| BP 0 / −6 dB FAR@95 (`clean_fold9_bp`) | 0.5519 / 0.7910 | 0.4510 / 0.6052 |
+| Clean / −6 dB ECE | 0.0431 / 0.1642 | 0.0456 / 0.0511 |
+| Native-noisy AUROC / FAR@95 | 0.9005 / 0.4186 | 0.9080 / 0.3831 |
+
+The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the four baselines (within about 1 SD of TCN). It is second at −6 dB (FAR 0.597, against ResNet18 0.563). Clean-trained at −6 dB, per seed (42/123/456): NORM 0.539 / 0.545 / 0.449 (a CNN-like collapse), HYP 0.746 / 0.832 / 0.981 (seed-dependent, like ResNet18 but milder). Macro calibration slope 0.88 shows no TCN-style under-confidence. Bandpass gives the lowest clean-regime FAR of the four, but partly by suppressing NORM and HYP sensitivity. Training: 17–31 epochs, best epoch 8–22, median epoch 21.5–27.5 s, peak VRAM 0.90 GB, 84.3 min for the batch.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
-| Decision log (D-01…D-42) | `docs/decision_log.md` |
+| Decision log (D-01…D-44) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
-| Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` |
+| Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/bilstm_{clean,noise_aware}.yaml` (max 50) |
 | Frozen data/noise config | `configs/phase1_data_noise.yaml`, `data/splits/nstdb_partitions.json` |
-| HPO logs | `results/hpo/{resnet1d18,tcn,transformer1d}_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
-| Active final runs | `results/runs/final_<model>_<regime>_bce_s<seed>/` (6 files each; git-ignored) |
+| HPO logs | `results/hpo/{resnet1d18,tcn,transformer1d,bilstm}_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
+| Active final runs | `results/runs/final_<model>_<regime>_bce_s<seed>/` (7 files incl. `best.pt`; git-ignored) |
 | Archived cosine runs (superseded, D-42) | `results/runs/_archive_cosine_resnet18/`; tables `results/tables/phase3a1_cosine_*`; logs `logs/_archive_cosine_resnet18/` |
 | Superseded dirty run (kept) | `results/runs/_superseded_dirty/final_resnet1d18_clean_bce_s42/` |
-| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a2_{val,train,sens}_tcn.*`, `phase3b1_{val,train,sens}_transformer1d.*`, `phase3a_val_cnn_baselines.{csv,md}`, `phase3_val_baselines.{csv,md}` (cumulative), `phase3a1b_before_after_resnet18.md` |
+| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a2_{val,train,sens}_tcn.*`, `phase3b1_{val,train,sens}_transformer1d.*`, `phase3b2_{val,train,sens}_bilstm.*`, `phase3a_val_cnn_baselines.{csv,md}`, `phase3_val_baselines.{csv,md}` (cumulative), `phase3a1b_before_after_resnet18.md` |
 | Phase 1 benchmark (epoch time / VRAM, all models) | `results/tables/phase1_epoch_benchmark.json`, `docs/computational_feasibility.md` |
 | Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
@@ -131,20 +146,20 @@ The Transformer is the weakest of the three baselines on AUROC and FAR, and the 
 4. Per-lead effective SNR is uneven under the single-gain definition.
 5. Small NSTDB test pool (~239 s per channel and type). HYP thresholds are unstable (bootstrap CI widths up to ~108% of the threshold in Phase 2 smoke runs).
 6. Pure-PyTorch SSM implementations; official `mamba-ssm` kernels are Linux-only (D-09).
-7. Laptop timing varies up to ~2× (thermal state, background apps). Windows Modern Standby stalled the 3A-2 batch; since 3B-1, `src/utils/keep_awake.py` guards HPO and final batches, with zero stalls. For 3A-2, compare median epoch time, not wall-clock.
-8. The shared HPO space caps warmup at 3 epochs; the Transformer's best trials all chose 3, the bound. Equal treatment was kept; the PI may note this as a limitation.
+7. Laptop timing varies up to ~2× (thermal state, background apps). Windows Modern Standby stalled the 3A-2 batch; since 3B-1, `src/utils/keep_awake.py` guards HPO and final batches. 3B-1 and the 3B-2 finals had zero stalls, but one 13-minute stall still happened during 3B-2 HPO (trial 8, epoch 1; probably lid or power policy overriding the guard). Only timing was affected. For 3A-2, compare median epoch time, not wall-clock.
+8. The shared HPO space caps warmup at 3 epochs and lr at 3e-3. The Transformer's best trials all chose warmup 3, and the Bi-LSTM chose warmup 3 with lr 2.86e-3. Equal treatment was kept (D-43); a Transformer warmup 5/8 check is scheduled for Phase 7.
 
 ## 8. Roadmap
 Approved or explicitly scheduled by the PI:
 - **3A-2:** TCN — done.
-- **3B-1:** 1D-Transformer — done (awaiting PI review).
-- **3B-2:** Bi-LSTM only (same pipeline). **NEXT, after approval.**
+- **3B-1:** 1D-Transformer — done.
+- **3B-2:** Bi-LSTM — done (awaiting PI review).
+- **4:** S4D and BiMamba-2 (cloud packaging and training). **NEXT, after approval.**
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
-- **7:** BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.
+- **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.
 
 Implied by the protocol but **not yet scheduled by the PI** (phase numbers to be confirmed):
-- S4D and BiMamba-2 HPO + final runs (presumably Phase 4).
 - FA-aware asymmetric loss arm (protocol grid: 2 losses).
 - Ablations (held-out `em`, ρ = 0.5 correlated noise, per-lead/QRS SNR, denoise-then-classify).
 - Efficiency profiling.
