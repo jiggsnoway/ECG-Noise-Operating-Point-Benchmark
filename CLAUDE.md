@@ -46,7 +46,7 @@ Long jobs: run in the background, redirect output to `logs/*.log` (git-ignored),
    - NSTDB temporal split + 9-electrode projection + single-gain 12-lead SNR;
    - 3 seeds (42/123/456);
    - HPO: 15-epoch cosine trials, 10 noise-aware + 4 clean;
-   - finals: warmup + ReduceLROnPlateau (0.5 / 3 / 1e-6), early stop 9, max 40 epochs, deterministic (D-38);
+   - finals: warmup + ReduceLROnPlateau (0.5 / 3 / 1e-6), early stop 9, max 50 epochs (D-44; ResNet18/TCN/Transformer ran under max 40, all early-stopped ≤ 37), deterministic (D-38);
    - equal treatment of all architectures.
 8. Don't modify frozen artifacts: `data/raw/`, `data/splits/nstdb_partitions.json`, `configs/phase1_data_noise.yaml`, existing `configs/tuned/*.yaml`, or results of completed runs. Superseded runs go to `results/runs/_archive_*` or `_superseded_*`.
 9. Never commit data, checkpoints (`*.pt`), prediction files (`*.npz`), Optuna DBs or `results/runs/`. These are already in `.gitignore`.

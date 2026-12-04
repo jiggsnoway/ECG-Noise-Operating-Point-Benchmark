@@ -103,3 +103,31 @@ def test_hpo_trial_mode_cli(tmp_path, monkeypatch):
     cfg = __import__("yaml").safe_load((r / "config.yaml").read_text(encoding="utf-8"))
     assert cfg["deterministic"] is False and cfg["optim"]["epochs"] == 15 and cfg["hpo_trial"] is True
     assert torch.backends.cudnn.benchmark is True
+
+
+# ============================================================ Phase 3B-2 (D-44, D-28 under HPO)
+def test_tuned_configs_inherit_max_epochs_50_and_plateau():
+    """hpo.save_tuned builds tuned configs from the base configs: finals get epochs 50 + ReduceLROnPlateau (D-44),
+    while HPO trial mode still caps at 15 cosine epochs (test_hpo_trial_mode_cli)."""
+    from experiments import hpo
+    from src.training.trainer import HPO_MAX_EPOCHS
+    for stage in ("noise_aware", "clean"):
+        cfg = hpo.apply_params(hpo.load_yaml(hpo.BASE[stage]), "bilstm",
+                               {"lr": 1e-3, "weight_decay": 1e-4, "dropout": 0.2, "warmup_epochs": 1})
+        assert cfg["optim"]["epochs"] == 50
+        assert cfg["optim"]["scheduler"] == "reduce_on_plateau"
+        assert cfg["early_stopping"]["patience"] == 9
+    assert HPO_MAX_EPOCHS == 15
+
+
+@pytest.mark.parametrize("p", [0.0, 0.137, 0.3])
+def test_hpo_dropout_routed_to_explicit_dropout_only_bilstm(p):
+    """The HPO-sampled dropout reaches BiLSTM's nn.Dropout and never cuDNN's inter-layer RNN dropout (D-28)."""
+    from experiments import hpo
+    from src.models.registry import build_model
+    cfg = hpo.apply_params(hpo.load_yaml(hpo.BASE["noise_aware"]), "bilstm", {"dropout": p})
+    m = build_model("bilstm", **cfg["models"]["bilstm"])
+    rnns = [x for x in m.modules() if isinstance(x, torch.nn.RNNBase)]
+    assert rnns and all(r.dropout == 0.0 and r.num_layers == 1 for r in rnns)
+    drops = [x for x in m.modules() if isinstance(x, torch.nn.Dropout)]
+    assert drops and all(abs(d.p - p) < 1e-12 for d in drops)

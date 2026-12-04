@@ -85,7 +85,7 @@ def test_hpo_trial_forces_cosine_15(tmp_path):
     import yaml
     from src.training.trainer import Trainer
     cfg = yaml.safe_load(open("configs/base_noise_aware.yaml", encoding="utf-8-sig"))
-    assert cfg["optim"]["scheduler"] == "reduce_on_plateau" and cfg["optim"]["epochs"] == 40
+    assert cfg["optim"]["scheduler"] == "reduce_on_plateau" and cfg["optim"]["epochs"] == 50   # D-44 (was 40, D-38)
     assert cfg["early_stopping"]["patience"] == 9
     cfg["hpo_trial"] = True
     Trainer(cfg, tmp_path)

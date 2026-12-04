@@ -223,7 +223,7 @@ def run_stage(model: str, stage: str, n_trials: int) -> None:
     print(f"[{model}/{stage}] best auroc={study.best_value:.4f} params={bp} -> {path}", flush=True)
 
 
-def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_epochs: int = 40,
+def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_epochs: int = 50,
                   eval_overhead_s: float = 300.0) -> None:
     """Projection for the 6 final runs from HPO epoch times. det_factor = deterministic / benchmark-mode epoch
     time (Phase 2 measurement for ResNet18: 12.2 s vs 7.4 s incl. validation)."""
@@ -237,7 +237,7 @@ def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_e
     sec = float(pd.Series(ep).median()) * det_factor
     done = df[df["state"] == "COMPLETE"]
     be = float(done["best_epoch"].median()) if len(done) else max_epochs
-    exp_epochs = min(max_epochs, be + patience)  # rough: finals use warmup + ReduceLROnPlateau (D-38), early stop 9, max 40
+    exp_epochs = min(max_epochs, be + patience)  # rough: finals use warmup + ReduceLROnPlateau (D-38), early stop 9, max 50 (D-44)
     per_run_exp = exp_epochs * sec + 30 + eval_overhead_s
     per_run_max = max_epochs * sec + 30 + eval_overhead_s
     print(f"[{model}] projected deterministic epoch ~{sec:.1f} s; per run expected ~{per_run_exp / 60:.1f} min "

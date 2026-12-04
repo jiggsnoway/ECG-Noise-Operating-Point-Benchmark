@@ -26,7 +26,7 @@ Snapshot: 2026-12-04. Every number here is copied from a script-generated artifa
 | Threshold policies (Fold 9) | `clean_fold9`, `mixed_snr_fold9`, `clean_fold9_bp` (band-passed conditions); τ = largest threshold with sensitivity ≥ 0.95 | D-25, D-30 |
 | Seeds / CIs | 3 seeds **42, 123, 456**; 1,000-resample **patient-level** bootstrap | D-21 |
 | HPO | 15-epoch trials, **cosine** schedule, `cudnn.benchmark=True`, median pruning (epochs 1–5 protected), 10 noise-aware trials + 4-trial clean regularisation check | D-20, D-31, D-33 |
-| Final runs | Deterministic cuDNN, warmup + **ReduceLROnPlateau** (Fold-9 selection macro-AUROC, factor 0.5, patience 3, threshold 1e-4 rel, min_lr 1e-6), early stopping patience 9, max 40 epochs | D-38 |
+| Final runs | Deterministic cuDNN, warmup + **ReduceLROnPlateau** (Fold-9 selection macro-AUROC, factor 0.5, patience 3, threshold 1e-4 rel, min_lr 1e-6), early stopping patience 9, max 50 epochs (40 for ResNet18/TCN/Transformer; all early-stopped ≤ 37) | D-38, D-44 |
 | Selection set | Clean regime → clean Fold 9; noise-aware → mixed-SNR Fold 9 | D-23 |
 | Architectures | ResNet18-1D, Bi-LSTM, TCN, 1D-Transformer, **S4D** (added), **BiMamba-2** (Mamba arm). BiMamba-1 only for the Phase 7 kernel comparison | D-07, D-19 |
 | Reporting | Per-class sensitivity next to every FAR@95 | D-40 |
