@@ -175,3 +175,67 @@ Notes:
 - Deterministic cuDNN roughly doubles ResNet18 epoch time versus the Phase 1 benchmark mode (6.4 s → ~12 s). For S4D/BiMamba-2 (non-cuDNN kernels) the effect is small.
 - Repeated benchmark runs on this laptop varied by up to ~2× for the fast models (thermal state and background apps); the Phase 2 projections keep the Phase 1 numbers for S4D/BiMamba-2, which dominate cost and were stable (70–71 s and 138–142 s across 4 runs).
 - Fixed per-run overhead ≈ 2.5–4 min (final evaluation + bootstraps). This is negligible for the 72 final runs (~4 h total) but must be **skipped in HPO trials**: trials need only the selection metric.
+
+## 9. Phase 4A: S4D profiling, fused kernel and SSM runtime projections (2026-12-04)
+
+### 9.1 Where the S4D time went
+`torch.profiler` on the Phase 1 S4D (d_model 256, 6 bidirectional layers, d_state 64, batch 64, bf16 autocast,
+L = 250 after the stride-4 stem; scratch scripts) gave 256–262 ms per training step, i.e. 68–70 s per 266-batch epoch,
+reproducing the Phase 1 70.4 s. Kernel generation (the Vandermonde `exp(dtA·l)` for 12 kernels per step) is **not**
+the bottleneck. The CUDA time is dominated by:
+- FFTs and their backward (≈ 40 %): every layer ran two zero-padded `rfft(u)`, two `rfft(k)` and two `irfft`, one pair
+  of them on a flipped copy of u for the backward direction;
+- element-wise multiplies of the complex spectra and their backward (`aten::mul` ≈ 23 %);
+- copies (`aten::copy_` ≈ 20 %): the two `flip`s per layer, padding and dtype casts.
+
+### 9.2 Fix: one circular convolution per layer (D-48)
+The causal forward SSM, the anti-causal backward SSM (flip–conv–flip) and the skip term D are all linear and
+shift-invariant, so they combine into one circular kernel of length 2L (lag 0: k_fwd[0] + k_bwd[0] + D; lags
+1..L−1: k_fwd; lags −1..−(L−1) wrapped to 2L−1..L+1: k_bwd[1..L−1]). One rfft of u, one rfft of k and one irfft per
+layer replace two of each plus two flips. Equivalence (tests/test_phase4a_cloud_kit.py):
+
+| Check | Max abs difference |
+|---|---|
+| Kernel vs direct O(L²) convolution, float64 | < 1e-12 |
+| Full model, float64 on CUDA, forward / every parameter gradient | ≤ 1e-15 |
+| Full model, true fp32 on CUDA (TF32 off), logits / gradients | 5.4e-7 / 7.1e-8 |
+| Both fp32 implementations vs float64 truth (logits) | 1.0e-5 each (equally accurate) |
+
+Under bf16 autocast the two implementations differ by one bf16 rounding step (7.8e-3 at magnitude ~1) in the logits,
+which is expected for any reordering of floating-point operations before a bf16 cast.
+
+**Measured on the RTX 4050** (same batch 64, bf16):
+
+| Measurement | Phase 1 layer | Fused layer |
+|---|---|---|
+| Micro-benchmark, ms / training step | 259.8–261.9 | 155.8 |
+| Micro-benchmark, train epoch (266 steps) | 69.1–69.7 s | 41.4 s |
+| Peak VRAM (micro-benchmark) | 1.79 GB | 1.31 GB |
+| Real trainer, deterministic final mode, noise-aware: train / total epoch | 70.4 s steady (Phase 1) | 42.2–42.5 s / 45.9 s |
+| Real trainer, HPO-trial mode (cudnn.benchmark), noise-aware: train / total epoch | — | 43.5–44.0 s / 47.2–47.8 s |
+| Real trainer peak VRAM | 1.66 GB (Phase 1) | 1.22 GB |
+
+FFT length 512 instead of 2L = 500 saved a further ~5 % but was not adopted (keeps the FFT size of the Phase 1
+layer). What remains is spread over many small element-wise kernels; further gains would need kernel fusion
+(`torch.compile` has no Triton backend on Windows).
+
+**Caveat found while testing:** on this machine the CPU (MKL) float64 FFT backward intermittently returned gradients
+off by up to ~3e-4 when the same model object was reused, for the Phase 1 reference layer and the fused layer alike;
+fresh model copies and all CUDA runs agree to ≤ 1e-14. Cause not investigated [UNVERIFIED: suspected CPU FFT
+plan/descriptor state]. Training runs on CUDA only; the float64 equivalence test runs on CUDA.
+
+### 9.3 SSM runtime projections for Phase 4B
+Local projections scale the measured Bi-LSTM Phase 3B-2 wall-clock (HPO 87 min at ~24 s/epoch; finals 84 min at a
+21.5–27.5 s median epoch) by the per-epoch cost ratio; they assume similar epoch counts and are **estimates**.
+
+| Model | Epoch (local, measured) | HPO 10 + 4 (est.) | 6 finals (est.) | Total (est.) |
+|---|---|---|---|---|
+| S4D (fused) | ~47 s HPO / ~46 s deterministic | ~2.8 h | ~2.5–3 h | **~5.5 h** |
+| BiMamba-2 (pure-PyTorch SSD) | 138 s train steady (Phase 1); ~172 s deterministic incl. val (Phase 2) | ~8–9 h | ~9–11 h | **~17–20 h** |
+
+Both fit the 6 GB card (S4D 1.2 GB, BiMamba-2 3.15 GB peak). Cloud GPUs were not available in Phase 4A, so cloud
+times are rough guesses from memory bandwidth (these models are bandwidth- and launch-bound):
+RTX 4050 Laptop 192 GB/s, T4 320 GB/s, L4 300 GB/s, A100-40GB 1.56 TB/s [UNVERIFIED as speed-ups for this code].
+Expected: T4 or L4 ≈ 1.3–1.6× the laptop, A100 ≈ 3–5×, i.e. BiMamba-2 ≈ 11–15 h on L4 and ≈ 4–6 h on A100,
+S4D ≈ 3.5–4 h on L4 [UNVERIFIED]. Data loading may bind on 2-vCPU machines (the noise-aware loader needs ~20 s per
+epoch with 4 workers on the laptop CPU). The preflight smoke step and the first HPO epochs give the real numbers.

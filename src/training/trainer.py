@@ -1,12 +1,18 @@
 """Reusable trainer: AdamW, linear warmup + cosine LR, grad clipping, bf16 autocast (no GradScaler),
 early stopping on Fold 9 macro-AUROC, Fold 9 multi-condition evaluation, run-store output.
 
+Precision (D-49): bf16 autocast by default, exactly as in Phase 3. A different precision is only used when
+requested explicitly (ECG_PRECISION env var set by the cloud runner, or cfg["precision"]); fp16 adds a
+GradScaler. The resolved plan is recorded in config.yaml (resolved.precision) and env_meta.json.
+SSM backend (D-52): BiMamba-2 takes ECG_SSM_BACKEND / cfg models.bimamba2.ssm_backend (default pytorch).
+
 Fold 10 is never touched here (the dataset raises SealedTestError for split="test").
 """
 from __future__ import annotations
 
 import copy
 import gc
+import os
 import time
 from pathlib import Path
 
@@ -24,6 +30,7 @@ from src.evaluation.report import build_thresholds, build_val_metrics
 from src.evaluation.thresholding import threshold_at_sensitivity
 from src.models.common import count_params
 from src.models.registry import build_model
+from src.utils.precision import plan_from_env
 from src.utils.run_io import HistoryWriter, env_meta, save_val_preds, write_config, write_json
 from src.utils.seed import seed_everything
 
@@ -76,6 +83,7 @@ class Trainer:
             cfg["optim"]["epochs"] = min(int(cfg["optim"]["epochs"]), HPO_MAX_EPOCHS)
             cfg["optim"]["scheduler"] = "cosine"   # D-38: cosine anneals fully inside the 15-epoch trial
         self.gen = seed_everything(self.seed, cfg.get("deterministic", True))
+        self.precision = plan_from_env(cfg, self.device)
         self.train_dl: DataLoader | None = None
         self.epoch_callback = epoch_callback
         self.gpu_temps: list[float] = []
@@ -128,7 +136,10 @@ class Trainer:
     def build_model(self):
         name = self.cfg["model"]["name"]
         kw = dict(self.cfg["models"].get(name, {}))
+        if name == "bimamba2":
+            kw["ssm_backend"] = os.environ.get("ECG_SSM_BACKEND") or kw.get("ssm_backend", "pytorch")
         self.model = build_model(name, **kw).to(self.device)
+        self.ssm_backend = getattr(self.model, "resolved_backend", None)
         o = self.cfg["optim"]
         self.opt = torch.optim.AdamW(self.model.parameters(), lr=o["lr"], weight_decay=o["weight_decay"])
         steps_per_epoch = len(self.train_dl)
@@ -147,7 +158,7 @@ class Trainer:
         outs = []
         for i in range(0, len(x), batch):
             xb = x[i:i + batch].to(self.device, non_blocking=True)
-            with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=self.device.type == "cuda"):
+            with self.precision.autocast():
                 outs.append(self.model(xb).float().cpu())
         return torch.cat(outs).numpy()
 
@@ -178,6 +189,7 @@ class Trainer:
         clip = float(o.get("grad_clip", 1.0))
         max_b = self.cfg["data"].get("max_train_batches")
         torch.cuda.reset_peak_memory_stats() if self.device.type == "cuda" else None
+        scaler = self.precision.make_scaler()   # None for bf16/fp32 (Phase 3 path unchanged)
         for epoch in range(1, int(o["epochs"]) + 1):
             t0 = time.perf_counter()
             self.model.train()
@@ -185,13 +197,20 @@ class Trainer:
             for xb, yb in self.train_dl:
                 xb = xb.to(self.device, non_blocking=True)
                 yb = yb.to(self.device, non_blocking=True)
-                with torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=self.device.type == "cuda"):
+                with self.precision.autocast():
                     logits = self.model(xb)
                 loss = self.loss_fn(logits.float(), yb)
                 self.opt.zero_grad(set_to_none=True)
-                loss.backward()
-                torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
-                self.opt.step()
+                if scaler is None:
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
+                    self.opt.step()
+                else:
+                    scaler.scale(loss).backward()
+                    scaler.unscale_(self.opt)
+                    torch.nn.utils.clip_grad_norm_(self.model.parameters(), clip)
+                    scaler.step(self.opt)
+                    scaler.update()
                 self.lr_ctl.on_step()
                 tot += float(loss.detach()); nb += 1
                 if max_b and nb >= int(max_b):
@@ -276,7 +295,9 @@ class Trainer:
             self.cfg["resolved"].update({"n_params": self.n_params, "n_train_records": self.n_train,
                                          "n_val_records": int(len(self.val_ids)),
                                          "steps_per_epoch": self.steps_per_epoch,
-                                         "selection_condition": self.selection})
+                                         "selection_condition": self.selection,
+                                         "precision": self.precision.as_dict(),
+                                         "ssm_backend": self.ssm_backend})
             write_config(self.out, self.cfg)
             fit = self.fit()
         finally:
@@ -292,5 +313,9 @@ class Trainer:
             return res
         ev = self.evaluate_fold9()
         wall = time.perf_counter() - t0
-        write_json(self.out / "env_meta.json", env_meta(self.seed, wall, self.peak_vram, {**fit, **ev, **thermal}))
+        runtime = {"precision": self.precision.name, "precision_plan": self.precision.as_dict(),
+                   "ssm_backend": self.ssm_backend,
+                   "gpu_capability": self.precision.capability}
+        write_json(self.out / "env_meta.json", env_meta(self.seed, wall, self.peak_vram,
+                                                        {**fit, **ev, **thermal, **runtime}))
         return {**fit, "wall_s": wall, "peak_vram_gb": self.peak_vram, **thermal}

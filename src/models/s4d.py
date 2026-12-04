@@ -49,10 +49,38 @@ class BiS4DLayer(nn.Module):
         kf = torch.fft.rfft(k, n=2 * L)
         return torch.fft.irfft(uf * kf, n=2 * L)[..., :L]
 
+    @staticmethod
+    def bidirectional_kernel(k_fwd: torch.Tensor, k_bwd: torch.Tensor, D: torch.Tensor, n: int) -> torch.Tensor:
+        """Circular kernel of length n (n >= 2L - 1) whose circular convolution with u equals
+
+            y[t] = sum_{s<=t} k_fwd[t-s] u[s] + sum_{s>=t} k_bwd[s-t] u[s] + D u[t],
+
+        i.e. the causal forward SSM, the anti-causal backward SSM (flip-conv-flip) and the skip term.
+        Lag 0 collects k_fwd[0] + k_bwd[0] + D; lags 1..L-1 hold k_fwd; lags -1..-(L-1) wrap to
+        n-1..n-L+1 and hold k_bwd[1..L-1]; the rest is zero padding (no circular aliasing).
+        """
+        H, L = k_fwd.shape
+        return torch.cat([k_fwd[:, :1] + k_bwd[:, :1] + D[:, None], k_fwd[:, 1:],
+                          k_fwd.new_zeros(H, n - 2 * L + 1), k_bwd[:, 1:].flip(-1)], dim=-1)
+
     def forward(self, u: torch.Tensor) -> torch.Tensor:  # (B, H, L)
+        """Fused bidirectional FFT convolution (Phase 4A, D-48): one rfft of u, one rfft of the
+        combined kernel and one irfft per layer, instead of two of each plus two flips. Exactly
+        equivalent in real arithmetic to `forward_reference` (tests/test_phase4a_cloud_kit.py)."""
+        L = u.shape[-1]
+        n = 2 * L
+        with torch.autocast(device_type=u.device.type, enabled=False):
+            uf = u if u.dtype == torch.float64 else u.float()  # fp64 kept for equivalence tests
+            k = self.bidirectional_kernel(self.k_fwd(L), self.k_bwd(L), self.D, n)
+            y = torch.fft.irfft(torch.fft.rfft(uf, n=n) * torch.fft.rfft(k, n=n), n=n)[..., :L]
+        y = self.drop(self.act(y.to(u.dtype)))
+        return self.out(y)
+
+    def forward_reference(self, u: torch.Tensor) -> torch.Tensor:
+        """Phase 1 implementation (two FFT convolutions + flips), kept as the equivalence reference."""
         L = u.shape[-1]
         with torch.autocast(device_type=u.device.type, enabled=False):
-            uf = u.float()
+            uf = u if u.dtype == torch.float64 else u.float()  # fp64 kept for equivalence tests
             y = self._fftconv(uf, self.k_fwd(L)) + self._fftconv(uf.flip(-1), self.k_bwd(L)).flip(-1)
             y = y + uf * self.D[:, None]
         y = self.drop(self.act(y.to(u.dtype)))

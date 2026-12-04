@@ -28,6 +28,11 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -m experiments.train --config configs/base_noise_aware.yaml --model resnet1d18 --epochs 2 --smoke-test
 .\.venv\Scripts\python.exe -m experiments.train --config configs/base_noise_aware.yaml --model tcn --hpo-trial
 
+# Phase 4 cloud kit (SSM arm): bundle a clean commit, run on Kaggle/Colab, validate + import the export
+.\.venv\Scripts\python.exe cloud\build_bundle.py                       # -> cloud/dist/ecg_bundle_<commit>.tar.gz
+.\.venv\Scripts\python.exe scripts\import_cloud_runs.py <export.tar.gz> --dry-run
+#   precision: bf16 only (D-49); T4 = deviation needing PI approval. BiMamba-2 backend via ECG_SSM_BACKEND (D-52)
+
 # inspect a run
 .\.venv\Scripts\python.exe -m experiments.inspect_run results/runs/<exp_id>
 ```

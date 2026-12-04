@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-04. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 4 — S4D and BiMamba-2 (cloud packaging and training).** It needs explicit PI approval before starting. Phase 3B-2 (Bi-LSTM, the final local baseline) is complete and awaiting PI review. All four Phase 3 baselines are done.
+**Next phase: Phase 4B — S4D and BiMamba-2 HPO + final runs** (where to run each, local or cloud, is a PI decision; see `docs/PHASE_4A_REPORT.md`). It needs explicit PI approval before starting. Phase 4A (S4D profiling, cloud kit, import harness; no SSM training) is complete and awaiting PI review. Phase 3 (four baselines) is final (D-45).
 
 ---
 
@@ -29,7 +29,8 @@ Snapshot: 2026-12-04. Every number here is copied from a script-generated artifa
 | Final runs | Deterministic cuDNN, warmup + **ReduceLROnPlateau** (Fold-9 selection macro-AUROC, factor 0.5, patience 3, threshold 1e-4 rel, min_lr 1e-6), early stopping patience 9, max 50 epochs (40 for ResNet18/TCN/Transformer; all early-stopped ≤ 37) | D-38, D-44 |
 | Selection set | Clean regime → clean Fold 9; noise-aware → mixed-SNR Fold 9 | D-23 |
 | Architectures | ResNet18-1D, Bi-LSTM, TCN, 1D-Transformer, **S4D** (added), **BiMamba-2** (Mamba arm). BiMamba-1 only for the Phase 7 kernel comparison | D-07, D-19 |
-| Reporting | Per-class sensitivity next to every FAR@95 | D-40 |
+| Reporting | Per-class sensitivity next to every FAR@95, including every band-passed FAR (both threshold policies) | D-40, D-46 |
+| Precision | bf16 autocast, no GradScaler; any other precision only with explicit PI-approved deviation, recorded per run | D-49 |
 | Provenance | Commit before final runs; `env_meta.json` must show `dirty: false` | D-41 |
 
 Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN LSTM inter-layer dropout; Bi-LSTM uses stacked single-layer LSTMs + `nn.Dropout`), D-27 (Fold-10 seal mechanism), D-42 (archived cosine runs).
@@ -44,7 +45,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 3A-1b | ReduceLROnPlateau final schedule; ResNet18 6 final runs re-run (all `cca6961`, `dirty: false`) | `cca6961` (code), `3127818` (results) | `docs/PHASE_3A1b_REPORT.md` |
 | 3A-2 | TCN HPO (10 + 4) + 6 final runs (all `f86f989`, `dirty: false`); ResNet18 vs TCN comparison | `8455b6c`, `f86f989` (configs), `59c8ae2` (results) | `docs/PHASE_3A2_REPORT.md` |
 | 3B-1 | Keep-awake guard + round trip on newest final run; Transformer1d HPO (10 + 4) + 6 final runs (all `99cea68`, `dirty: false`, zero standby stalls); 3-model comparison | `951eb69` (fixes), `99cea68` (configs), `b38a2de` (results) | `docs/PHASE_3B1_REPORT.md` |
-| 3B-2 | D-43 (HPO space unchanged), D-44 (max_epochs 50); Bi-LSTM HPO (10 + 4) + 6 final runs (all `85c0944`, `dirty: false`, exit 0, zero stalls in finals); 4-baseline comparison | `6e084df` (pre-HPO), `85c0944` (configs), results commit after | `docs/PHASE_3B2_REPORT.md` |
+| 3B-2 | D-43 (HPO space unchanged), D-44 (max_epochs 50); Bi-LSTM HPO (10 + 4) + 6 final runs (all `85c0944`, `dirty: false`, exit 0, zero stalls in finals); 4-baseline comparison | `6e084df` (pre-HPO), `85c0944` (configs), `36db43e` (results) | `docs/PHASE_3B2_REPORT.md` |
+| 4A | S4D fused FFT kernel (−40 % epoch time, exact); precision policy; BiMamba-2 `mamba_ssm` backend switch + equivalence script; cloud bundle, data-parity manifest, cloud runner + notebook; cloud-run import harness; D-45…D-52 | commit after | `docs/PHASE_4A_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -121,10 +123,15 @@ Source: `results/tables/phase3b2_val_bilstm.csv`, `phase3b2_sens_bilstm.csv`, `p
 
 The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the four baselines (within about 1 SD of TCN). It is second at −6 dB (FAR 0.597, against ResNet18 0.563). Clean-trained at −6 dB, per seed (42/123/456): NORM 0.539 / 0.545 / 0.449 (a CNN-like collapse), HYP 0.746 / 0.832 / 0.981 (seed-dependent, like ResNet18 but milder). Macro calibration slope 0.88 shows no TCN-style under-confidence. Bandpass gives the lowest clean-regime FAR of the four, but partly by suppressing NORM and HYP sensitivity. Training: 17–31 epochs, best epoch 8–22, median epoch 21.5–27.5 s, peak VRAM 0.90 GB, 84.3 min for the batch.
 
+## 5e. Phase 4A engineering results (no SSM training yet)
+- **S4D:** fused bidirectional FFT convolution (D-48), exact (float64 ≤ 1e-15; fp32 logits 5.4e-7). Steady train epoch 69–70 s → 41–44 s, deterministic epoch with validation 45.9 s, peak VRAM 1.66 → 1.22 GB on the RTX 4050. Local HPO + finals estimated at ~5.5 h.
+- **BiMamba-2:** unchanged pure-PyTorch SSD by default; the optional official `mamba_ssm` scan is used on a cloud GPU only after `scripts/verify_mamba2_equivalence.py` passes. Local HPO + finals estimated at ~17–20 h (Phase 1/2 epoch costs).
+- **Cloud kit:** `cloud/` (bundle builder, runner, notebook, `split_checksums.json`) and `scripts/import_cloud_runs.py`; T4 runs are refused at non-bf16 precision unless the PI approves the deviation.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
-| Decision log (D-01…D-44) | `docs/decision_log.md` |
+| Decision log (D-01…D-52) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
 | Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/bilstm_{clean,noise_aware}.yaml` (max 50) |
@@ -137,6 +144,7 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 | Phase 1 benchmark (epoch time / VRAM, all models) | `results/tables/phase1_epoch_benchmark.json`, `docs/computational_feasibility.md` |
 | Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
+| Cloud kit (Phase 4) | `cloud/build_bundle.py`, `cloud/run_cloud_phase4.py`, `cloud/phase4_ssm_runner.ipynb`, `cloud/split_checksums.json`, `scripts/verify_mamba2_equivalence.py`, `scripts/import_cloud_runs.py`; bundles go to `cloud/dist/` (git-ignored) |
 | Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/compare_baselines.py`, `experiments/inspect_run.py` |
 
 ## 7. Known limitations (to report)
@@ -154,7 +162,9 @@ Approved or explicitly scheduled by the PI:
 - **3A-2:** TCN — done.
 - **3B-1:** 1D-Transformer — done.
 - **3B-2:** Bi-LSTM — done (awaiting PI review).
-- **4:** S4D and BiMamba-2 (cloud packaging and training). **NEXT, after approval.**
+- **4A:** S4D profiling, cloud kit, import harness — done (awaiting PI review).
+- **4B:** S4D and BiMamba-2 HPO (10 + 4) + 6 final runs each, identical protocol. **NEXT, after approval.**
+- **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.

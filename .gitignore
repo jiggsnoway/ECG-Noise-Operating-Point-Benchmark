@@ -21,6 +21,7 @@ data/frozen_test_noise/
 # Run outputs (tables and figures ARE tracked)
 results/runs/
 logs/*.log
+logs/**/*.log
 !logs/.gitkeep
 
 # Caches
@@ -29,3 +30,7 @@ logs/*.log
 
 # Optuna storage (trial CSV logs are tracked instead)
 results/hpo/*.db
+
+# Cloud bundles and exports (Phase 4)
+cloud/dist/
+phase4_*_export.tar.gz

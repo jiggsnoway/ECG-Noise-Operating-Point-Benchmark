@@ -114,7 +114,10 @@ Macro calibration slope, clean → 0 dB → −6 dB (`clean_fold9` view; slope >
 **Clean-trained Bi-LSTM at −6 dB, per seed (42 / 123 / 456):**
 - NORM sensitivity 0.539 / 0.545 / 0.449; HYP sensitivity 0.746 / 0.832 / 0.981.
 - Per-class FAR (means): NORM 0.117, MI 0.885, STTC 0.959, CD 0.973, HYP 0.756.
-- With bandpass at −6 dB, NORM sensitivity falls further to 0.228 ± 0.048, and HYP to 0.556 / 0.713 / 0.974. Bandpass lowers the clean-regime Bi-LSTM's macro FAR (0.893 → 0.791) partly by suppressing positive calls overall: it hits NORM and HYP sensitivity, not just false alarms.
+- With bandpass at −6 dB (corrected in Phase 4A, D-46; the original sentence mixed two threshold policies):
+  - `clean_fold9_bp` thresholds: macro FAR 0.791, NORM sensitivity 0.278 ± 0.032, HYP 0.317 / 0.705 / 0.974.
+  - `clean_fold9` thresholds: macro FAR 0.797, NORM sensitivity 0.228 ± 0.048, HYP 0.556 / 0.713 / 0.974.
+  - Either way, bandpass lowers the clean-regime Bi-LSTM's macro FAR (0.893 unfiltered) partly by suppressing positive calls overall: it hits NORM and HYP sensitivity, not just false alarms.
 
 **Is the Bi-LSTM like the CNNs or the Transformer?** It's a hybrid.
 
@@ -129,7 +132,7 @@ Macro calibration slope, clean → 0 dB → −6 dB (`clean_fold9` view; slope >
 1. **The noise-aware Bi-LSTM has the best clean and native-noisy operating points of all four baselines:** clean AUROC 0.9129, clean FAR@95 0.383, native-noisy AUROC 0.908 and FAR 0.383. The margins over TCN are within about 1 SD, though. At −6 dB it is second (FAR 0.597, against ResNet18 0.563).
 2. **The AUROC-vs-FAR inversion holds again.** In the clean regime, Bi-LSTM has lower 0 dB AUROC than TCN (0.855 vs 0.868) but much lower 0 dB FAR (0.658 vs 0.804), and the lowest clean-regime 0 dB FAR of all four.
    - At −6 dB its AUROC (0.755) is second-worst, yet its FAR (0.893) beats TCN's and roughly ties the Transformer's.
-3. **Bandpass helps the Bi-LSTM most in the clean regime**: 0 dB FAR goes from 0.658 to 0.552, and −6 dB from 0.893 to 0.791, both the best of the four. This is partly a sensitivity collapse (NORM 0.23, HYP down to 0.56 on seed 42), not a pure false-alarm reduction. Per-class sensitivity has to accompany this number in the paper.
+3. **Bandpass helps the Bi-LSTM most in the clean regime**: 0 dB FAR goes from 0.658 to 0.552, and −6 dB from 0.893 to 0.791, both the best of the four. This is partly a sensitivity collapse (at `clean_fold9_bp` thresholds, −6 dB: NORM 0.28, HYP down to 0.32 on seed 42), not a pure false-alarm reduction. Per-class sensitivity has to accompany this number in the paper.
 4. **Recurrence + noise augmentation:**
    - Noise-aware training raises the Bi-LSTM's clean AUROC by +0.0036 (0.9093 → 0.9129). That is about half the Transformer's regularisation effect (+0.007), but above the CNNs' (≤ 0.0006).
    - The clean regime overfits early (best epochs 8–13; train loss 0.02–0.07).

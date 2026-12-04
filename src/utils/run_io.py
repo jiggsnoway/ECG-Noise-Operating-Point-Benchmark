@@ -37,7 +37,28 @@ def _git() -> str | None:
     return _GIT_FALLBACK if Path(_GIT_FALLBACK).exists() else None
 
 
+BUNDLE_MANIFEST = ROOT / "BUNDLE_MANIFEST.json"
+
+
+def bundle_git_info(root: Path = ROOT) -> dict | None:
+    """Cloud bundle mode (D-51): no .git directory, but BUNDLE_MANIFEST.json from cloud/build_bundle.py.
+    commit = the bundled commit; dirty = manifest built dirty, or any bundled file modified/deleted."""
+    root = Path(root)
+    man = root / "BUNDLE_MANIFEST.json"
+    if (root / ".git").exists() or not man.exists():
+        return None
+    import hashlib
+    m = json.loads(man.read_text(encoding="utf-8"))
+    changed = [rel for rel, sha in m["files"].items()
+               if not (root / rel).exists() or hashlib.sha256((root / rel).read_bytes()).hexdigest() != sha]
+    return {"commit": m["commit"], "dirty": bool(m.get("dirty")) or bool(changed),
+            "provenance": "bundle", "bundle_changed_files": changed[:20]}
+
+
 def git_info() -> dict:
+    b = bundle_git_info()
+    if b is not None:
+        return b
     exe = _git()
     if exe is None:
         return {"commit": "unknown", "dirty": None}
