@@ -17,9 +17,12 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -u -m experiments.hpo --model tcn --stage noise_aware --n-trials 10
 .\.venv\Scripts\python.exe -u -m experiments.hpo --model tcn --stage clean --n-trials 4 --project-final
 #   -> writes configs/tuned/<short>_{noise_aware,clean}.yaml and results/hpo/<model>_hpo.csv
+# chunked (D-57): pause/resume the same study; the tuned config is written only at the full budget
+.\.venv\Scripts\python.exe -u -m experiments.hpo --model bimamba2 --stage noise_aware --stop-after-trials 5
 
 # 6 deterministic final runs (seeds 42/123/456 x clean/noise_aware; skips verified runs)
 .\.venv\Scripts\python.exe -u -m experiments.run_final --model tcn *> logs\final_tcn_driver.log
+#   --regime clean | noise_aware runs one regime's 3 seeds (both chunks must launch from one clean commit)
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

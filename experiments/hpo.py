@@ -16,13 +16,22 @@ Winners: configs/tuned/<short>_noise_aware.yaml and configs/tuned/<short>_clean.
 Usage:
   python -m experiments.hpo --model resnet1d18 --stage noise_aware --n-trials 10
   python -m experiments.hpo --model resnet1d18 --stage clean --n-trials 4
-  python -m experiments.hpo --model resnet1d18 --project-final
+  python -m experiments.hpo --model resnet1d18 --project-final          # projection only (no --stage given)
+  python -m experiments.hpo --model bimamba2                            # --stage all: 10 noise-aware, then 4 clean
+
+Chunked execution (Phase 4B-2, D-57): --stop-after-trials N pauses a stage once its study holds >= N finished
+(COMPLETE + PRUNED) trials; re-running the same command with a larger N (or without it) resumes the SAME study.
+Tuned configs are written only when a stage reaches its full budget. The TPE sampler state is pickled after every
+trial (results/hpo/<model>_<stage>_sampler.pkl, git-ignored; Optuna's documented resume method), so a resumed
+study samples exactly what an uninterrupted session would have sampled.
 """
 from __future__ import annotations
 
 import argparse
 import copy
 import math
+import os
+import pickle
 import sys
 import time
 from pathlib import Path
@@ -83,13 +92,32 @@ def apply_params(cfg: dict, model: str, params: dict) -> dict:
     return cfg
 
 
+def sampler_path(model: str, stage: str) -> Path:
+    return HPO_DIR / f"{model}_{stage}_sampler.pkl"
+
+
+def save_sampler(study: optuna.Study, model: str, stage: str) -> None:
+    """Persist the sampler (incl. its RNG state) after every trial, atomically."""
+    p = sampler_path(model, stage)
+    tmp = p.with_suffix(".pkl.tmp")
+    with open(tmp, "wb") as f:
+        pickle.dump(study.sampler, f)
+    os.replace(tmp, p)
+
+
 def study_for(model: str, stage: str) -> optuna.Study:
     HPO_DIR.mkdir(parents=True, exist_ok=True)
-    storage = f"sqlite:///{(HPO_DIR / f'{model}_{stage}.db').as_posix()}"
+    db = HPO_DIR / f"{model}_{stage}.db"
+    storage = f"sqlite:///{db.as_posix()}"
     sampler = optuna.samplers.TPESampler(seed=SAMPLER_SEED, n_startup_trials=TPE_STARTUP_TRIALS)
     pruner = optuna.pruners.MedianPruner(n_startup_trials=PRUNE_STARTUP_TRIALS, n_warmup_steps=PRUNE_WARMUP_EPOCHS)
-    return optuna.create_study(study_name=f"{model}_{stage}", storage=storage, direction="maximize",
-                               sampler=sampler, pruner=pruner, load_if_exists=True)
+    study = optuna.create_study(study_name=f"{model}_{stage}", storage=storage, direction="maximize",
+                                sampler=sampler, pruner=pruner, load_if_exists=True)
+    sp = sampler_path(model, stage)
+    if sp.exists() and study.get_trials(deepcopy=False):     # resume: continue the saved sampler state
+        with open(sp, "rb") as f:
+            study.sampler = pickle.load(f)
+    return study
 
 
 def fail_stale_trials(study: optuna.Study) -> None:
@@ -184,7 +212,12 @@ def save_tuned(model: str, stage: str, params: dict, value: float) -> Path:
     return out
 
 
-def run_stage(model: str, stage: str, n_trials: int) -> None:
+def run_stage(model: str, stage: str, n_trials: int, stop_after: int | None = None) -> bool:
+    """Run a stage up to its budget (or pause at `stop_after` finished trials). Returns True if the stage is
+    complete (tuned config written), False if paused."""
+    if stage == "clean" and not (TUNED_DIR / f"{SHORT[model]}_noise_aware.yaml").exists():
+        raise RuntimeError(f"clean stage needs the completed noise_aware stage of {model} "
+                           "(configs/tuned/<short>_noise_aware.yaml is written only at its full budget)")
     base = load_yaml(BASE[stage])
     study = study_for(model, stage)
     fail_stale_trials(study)
@@ -196,10 +229,12 @@ def run_stage(model: str, stage: str, n_trials: int) -> None:
         names = list(CLEAN_TUNED)
         if len(study.get_trials(deepcopy=False)) == 0:
             study.enqueue_trial({k: na[k] for k in CLEAN_TUNED})
-    remaining = n_trials - n_done(study)
-    print(f"[{model}/{stage}] done {n_done(study)}/{n_trials}; running {max(0, remaining)} trial(s)", flush=True)
+    target = n_trials if stop_after is None else min(n_trials, stop_after)
+    remaining = target - n_done(study)
+    print(f"[{model}/{stage}] done {n_done(study)}/{n_trials}; running {max(0, remaining)} trial(s)"
+          + (f" (chunk: stop after {target})" if target < n_trials else ""), flush=True)
     t_stage = time.perf_counter()
-    while n_done(study) < n_trials:
+    while n_done(study) < target:
         trial = study.ask()
         params = suggest(trial, names)
         for k, v in fixed.items():
@@ -208,19 +243,29 @@ def run_stage(model: str, stage: str, n_trials: int) -> None:
         try:
             val = run_trial(model, stage, cfg, trial)
             study.tell(trial, val)
+            save_sampler(study, model, stage)
             print(f"  trial {trial.number}: COMPLETE auroc={val:.4f} params={params}", flush=True)
         except optuna.TrialPruned:
             study.tell(trial, state=TrialState.PRUNED)
+            save_sampler(study, model, stage)
             print(f"  trial {trial.number}: PRUNED at epoch {trial.user_attrs.get('pruned_at_epoch')}", flush=True)
         except Exception as e:  # recorded as FAIL, not counted; re-raised so the problem is visible
             study.tell(trial, state=TrialState.FAIL)
+            save_sampler(study, model, stage)
             write_csv(model)
             raise
         write_csv(model)
     print(f"[{model}/{stage}] stage wall-clock this session: {time.perf_counter() - t_stage:.0f} s", flush=True)
+    if n_done(study) < n_trials:
+        done = study.get_trials(deepcopy=False, states=(TrialState.COMPLETE,))
+        best = f"{max(t.value for t in done):.4f}" if done else "n/a"
+        print(f"[{model}/{stage}] PAUSED at {n_done(study)}/{n_trials} finished trials (best so far {best}); "
+              "no tuned config written. Re-run to resume the same study.", flush=True)
+        return False
     bp = best_params(model, stage)
     path = save_tuned(model, stage, bp, study.best_value)
     print(f"[{model}/{stage}] best auroc={study.best_value:.4f} params={bp} -> {path}", flush=True)
+    return True
 
 
 def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_epochs: int = 50,
@@ -253,16 +298,30 @@ def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_e
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--stage", choices=["noise_aware", "clean"])
-    ap.add_argument("--n-trials", type=int)
+    ap.add_argument("--stage", choices=["noise_aware", "clean", "all"],
+                    help="default: all (noise_aware then clean); omitted together with --project-final = "
+                         "projection only")
+    ap.add_argument("--n-trials", type=int, help="budget of a single stage (default 10 noise_aware / 4 clean)")
+    ap.add_argument("--stop-after-trials", type=int,
+                    help="pause the stage once its study has >= N finished (COMPLETE + PRUNED) trials")
     ap.add_argument("--project-final", action="store_true")
     ap.add_argument("--det-epoch-sec", type=float, help="measured deterministic epoch time for the projection")
     a = ap.parse_args(argv)
+    if a.stage is None:
+        a.stage = None if a.project_final else "all"
+    if a.stage == "all" and a.n_trials:
+        ap.error("--n-trials applies to a single stage; --stage all uses the protocol budget 10 + 4")
+    if a.stop_after_trials is not None and a.stop_after_trials < 1:
+        ap.error("--stop-after-trials must be >= 1")
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     if a.stage:
         from src.utils.keep_awake import keep_awake
+        stages = ["noise_aware", "clean"] if a.stage == "all" else [a.stage]
         with keep_awake(f"HPO {a.model}/{a.stage}"):
-            run_stage(a.model, a.stage, a.n_trials or (10 if a.stage == "noise_aware" else 4))
+            for st in stages:
+                n = a.n_trials or (10 if st == "noise_aware" else 4)
+                if not run_stage(a.model, st, n, a.stop_after_trials):
+                    break                    # paused: the next stage needs this one complete
     if a.project_final:
         project_final(a.model, det_epoch_sec=a.det_epoch_sec)
     return 0

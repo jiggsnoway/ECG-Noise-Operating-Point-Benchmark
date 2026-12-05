@@ -34,3 +34,7 @@ results/hpo/*.db
 # Cloud bundles and exports (Phase 4)
 cloud/dist/
 phase4_*_export.tar.gz
+
+# Optuna sampler state for chunked/resumed HPO (D-57)
+results/hpo/*_sampler.pkl
+results/hpo/*_sampler.pkl.tmp

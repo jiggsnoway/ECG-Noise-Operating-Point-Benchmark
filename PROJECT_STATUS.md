@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-05. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 4B-2b — BiMamba-2 on Google Colab (Path A1, A100/L4, bf16; D-55): upload the notebook + bundle, `preflight` → `hpo`**, run by the PI in the browser. Phase 4B-2a (pre-upload audit, Colab install policy + Drive backup D-56, clean bundle) is complete and awaiting PI review.
+**Current phase: Phase 4B-2.1 — BiMamba-2 chunked local RTX 4050 execution (D-57): noise-aware HPO trials 0–4.** Next: 4B-2.2 (trials 5–9 + 4 clean trials, commit tuned configs), then 4B-2.3/4B-2.4 (3 clean, then 3 noise-aware finals from one clean commit), each only after PI approval.
 
 ---
 
@@ -49,7 +49,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 4A | S4D fused FFT kernel (−40 % epoch time, exact); precision policy; BiMamba-2 `mamba_ssm` backend switch + equivalence script; cloud bundle, data-parity manifest, cloud runner + notebook; cloud-run import harness; D-45…D-52 | `fb015fa`, `9ee1c05`, `465a74a` | `docs/PHASE_4A_REPORT.md` |
 | 4B-1a | D-53/D-54; S4D HPO (10 + 4, local, bf16, zero standby stalls); tuned configs; 4B-1b projection | `97dc9e1` (pre-HPO), `1776f9d` (configs + report) | `docs/PHASE_4B1a_REPORT.md` |
 | 4B-1b | S4D 6 final runs (all `1776f9d`, `dirty: false`, exit 0, zero stalls, 115 min); 5-model comparison | `e88b582` | `docs/PHASE_4B1b_REPORT.md` |
-| 4B-2a | D-55/D-56; Colab install policy (keep platform torch, missing-only installs, time-limited Triton-only mamba-ssm), Drive resume snapshots, clean BiMamba-2 upload bundle | commit after | this file, `docs/decision_log.md` |
+| 4B-2a | D-55/D-56; Colab install policy (keep platform torch, missing-only installs, time-limited Triton-only mamba-ssm), Drive resume snapshots, clean BiMamba-2 upload bundle | `449602d` | this file, `docs/decision_log.md` |
+| 4B-2.1 | D-57 (BiMamba-2 local, chunked); `--stage all`, `--stop-after-trials`, `--regime` flags + sampler-state resume; noise-aware HPO trials 0–4 | commit after (pre-HPO) | this file, `docs/decision_log.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -173,7 +174,7 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 6. Pure-PyTorch SSM implementations; official `mamba-ssm` kernels are Linux-only (D-09).
 7. Laptop timing varies up to ~2× (thermal state, background apps). Windows Modern Standby stalled the 3A-2 batch; since 3B-1, `src/utils/keep_awake.py` guards HPO and final batches. 3B-1 and the 3B-2 finals had zero stalls, but one 13-minute stall still happened during 3B-2 HPO (trial 8, epoch 1; probably lid or power policy overriding the guard). Only timing was affected. For 3A-2, compare median epoch time, not wall-clock.
 8. The shared HPO space caps warmup at 3 epochs and lr at 3e-3. The Transformer's best trials all chose warmup 3, and the Bi-LSTM chose warmup 3 with lr 2.86e-3. Equal treatment was kept (D-43); a Transformer warmup 5/8 check is scheduled for Phase 7.
-9. BiMamba-2 trains on Colab (A100/L4) with Colab's preinstalled torch/CUDA build, not the local torch 2.11.0+cu128 used by the other five models (D-56); versions and GPU are recorded per run. Precision (bf16) and data (SHA-256 parity) are identical.
+9. ~~BiMamba-2 on Colab with Colab's torch build (D-56).~~ Retired by D-57: BiMamba-2 runs locally on the RTX 4050 with torch 2.11.0+cu128 and bf16, like the other five models. Its pure-PyTorch SSD backend is used (no official `mamba-ssm` kernels on Windows; see item 6). It also runs in chunks: HPO sessions resume the same Optuna study with the saved sampler state.
 
 ## 8. Roadmap
 Approved or explicitly scheduled by the PI:
@@ -183,8 +184,10 @@ Approved or explicitly scheduled by the PI:
 - **4A:** S4D profiling, cloud kit, import harness — done, approved (D-53).
 - **4B-1a:** S4D HPO (local) — done, approved.
 - **4B-1b:** S4D 6 deterministic final runs (local) — done, approved (D-55).
-- **4B-2a:** Colab pre-upload audit + bundle — done (awaiting PI review).
-- **4B-2b:** BiMamba-2 on Colab A100/L4 (Path A1, D-55): preflight → HPO (10 + 4) → import + commit tuned configs → new bundle → 6 finals, identical protocol. **NEXT.**
+- **4B-2a:** Colab pre-upload audit + bundle — done; Colab placement superseded by D-57 (kit kept for Phase 7).
+- **4B-2.1:** BiMamba-2 local noise-aware HPO trials 0–4 (D-57). **CURRENT.**
+- **4B-2.2:** trials 5–9 + 4 clean trials (same study), commit tuned configs.
+- **4B-2.3 / 4B-2.4:** 3 clean, then 3 noise-aware deterministic finals (same clean commit).
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
