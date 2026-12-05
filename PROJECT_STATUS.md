@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-04. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 4B-1b — S4D 6 deterministic final runs (local RTX 4050, after a cooling break)**, only after explicit PI approval. Phase 4B-1a (S4D HPO) is complete and awaiting PI review; BiMamba-2 follows in Phase 4B-2 (D-54). Phase 4A is approved (D-53).
+**Next phase: Phase 4B-2 — BiMamba-2 HPO (10 + 4) + 6 final runs (Colab L4/A100 or chunked local RTX 4050; D-54)**, only after explicit PI approval. Phase 4B-1b (S4D finals, 5-model comparison) is complete and awaiting PI review.
 
 ---
 
@@ -47,7 +47,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 3B-1 | Keep-awake guard + round trip on newest final run; Transformer1d HPO (10 + 4) + 6 final runs (all `99cea68`, `dirty: false`, zero standby stalls); 3-model comparison | `951eb69` (fixes), `99cea68` (configs), `b38a2de` (results) | `docs/PHASE_3B1_REPORT.md` |
 | 3B-2 | D-43 (HPO space unchanged), D-44 (max_epochs 50); Bi-LSTM HPO (10 + 4) + 6 final runs (all `85c0944`, `dirty: false`, exit 0, zero stalls in finals); 4-baseline comparison | `6e084df` (pre-HPO), `85c0944` (configs), `36db43e` (results) | `docs/PHASE_3B2_REPORT.md` |
 | 4A | S4D fused FFT kernel (−40 % epoch time, exact); precision policy; BiMamba-2 `mamba_ssm` backend switch + equivalence script; cloud bundle, data-parity manifest, cloud runner + notebook; cloud-run import harness; D-45…D-52 | `fb015fa`, `9ee1c05`, `465a74a` | `docs/PHASE_4A_REPORT.md` |
-| 4B-1a | D-53/D-54; S4D HPO (10 + 4, local, bf16, zero standby stalls); tuned configs; 4B-1b projection | `97dc9e1` (pre-HPO), commit after (configs + report) | `docs/PHASE_4B1a_REPORT.md` |
+| 4B-1a | D-53/D-54; S4D HPO (10 + 4, local, bf16, zero standby stalls); tuned configs; 4B-1b projection | `97dc9e1` (pre-HPO), `1776f9d` (configs + report) | `docs/PHASE_4B1a_REPORT.md` |
+| 4B-1b | S4D 6 final runs (all `1776f9d`, `dirty: false`, exit 0, zero stalls, 115 min); 5-model comparison | commit after | `docs/PHASE_4B1b_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -134,6 +135,15 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 - 2.48 h wall-clock, epoch median 48.5 s (HPO mode), peak VRAM 1.22 GB, GPU ≤ 53 °C, zero standby stalls.
 - 4B-1b projection: 6 finals ~2.2 h expected (script), ~2.2–3.3 h planning range, 4.4 h ceiling.
 
+## 5g. Verified Fold-9 headline results — S4D (protocol D-38, max 50 epochs D-44; `results/tables/phase4b1_val_s4d_summary.md`)
+| Metric | clean | noise_aware |
+|---|---|---|
+| Clean AUROC | 0.9030 ± 0.0006 | 0.9081 ± 0.0006 |
+| 0 dB / −6 dB AUROC | 0.8262 / 0.7055 | 0.8944 / 0.8750 |
+| Clean / 0 dB / −6 dB FAR@95 | 0.4154 / 0.6496 / 0.7262 | 0.4057 / 0.4705 / 0.5859 |
+| −6 dB calibration slope | 0.5519 ± 0.2169 | 0.8502 ± 0.0821 |
+- Clean-trained S4D is the most noise-fragile of the five models (lowest 0/−6 dB AUROC); its low −6 dB FAR comes with lost disease sensitivity (STTC 0.879, CD 0.925, HYP 0.607), and it drifts over-confident under noise (D-47). Noise-aware S4D sits within the baseline pack. 5-model table: `results/tables/phase4b1_val_5models.md`.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
@@ -169,9 +179,9 @@ Approved or explicitly scheduled by the PI:
 - **3B-1:** 1D-Transformer — done.
 - **3B-2:** Bi-LSTM — done (awaiting PI review).
 - **4A:** S4D profiling, cloud kit, import harness — done, approved (D-53).
-- **4B-1a:** S4D HPO (local) — done (awaiting PI review).
-- **4B-1b:** S4D 6 deterministic final runs (local). **NEXT, after approval.**
-- **4B-2:** BiMamba-2 HPO + finals (Colab L4/A100 or chunked local), identical protocol (D-54).
+- **4B-1a:** S4D HPO (local) — done, approved.
+- **4B-1b:** S4D 6 deterministic final runs (local) — done (awaiting PI review).
+- **4B-2:** BiMamba-2 HPO + finals (Colab L4/A100 or chunked local), identical protocol (D-54). **NEXT, after approval.**
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).

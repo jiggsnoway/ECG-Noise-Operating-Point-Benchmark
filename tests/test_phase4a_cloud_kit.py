@@ -427,8 +427,17 @@ def test_cloud_runner_guards(monkeypatch, tmp_path):
     assert R.check_precision(t4, args) == "fp16"
     pre = R.parse(["--model", "bimamba2", "--stage", "preflight"])
     assert R.check_precision(t4, pre) == "fp16"                        # preflight trains nothing
+    # finals guards, independent of which tuned configs the repo holds (S4D's are committed since Phase 4B-1a)
+    fake_root = tmp_path / "root"
+    monkeypatch.setattr(R, "ROOT", fake_root)
+    fin = R.parse(["--model", "s4d", "--stage", "finals"])
     with pytest.raises(SystemExit, match="tuned configs missing"):
-        R.run_finals(R.parse(["--model", "s4d", "--stage", "finals"]), {}, {"files": {}})
+        R.run_finals(fin, {}, {"files": {}})
+    (fake_root / "configs" / "tuned").mkdir(parents=True)
+    for r in ("clean", "noise_aware"):
+        (fake_root / "configs" / "tuned" / f"s4d_{r}.yaml").write_text("x: 1\n")
+    with pytest.raises(SystemExit, match="not in the bundle"):                # present but not committed/bundled
+        R.run_finals(fin, {}, {"files": {}})
     assert "ECG_SSM_BACKEND" not in R.stage_env("bf16", "n/a")
     assert R.stage_env("bf16", "mamba_ssm")["ECG_SSM_BACKEND"] == "mamba_ssm"
     assert not (ROOT / "logs" / "cloud").exists()
