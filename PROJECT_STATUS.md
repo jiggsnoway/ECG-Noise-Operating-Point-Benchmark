@@ -2,7 +2,7 @@
 
 Snapshot: 2026-12-04. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 4B — S4D and BiMamba-2 HPO + final runs** (where to run each, local or cloud, is a PI decision; see `docs/PHASE_4A_REPORT.md`). It needs explicit PI approval before starting. Phase 4A (S4D profiling, cloud kit, import harness; no SSM training) is complete and awaiting PI review. Phase 3 (four baselines) is final (D-45).
+**Next phase: Phase 4B-1b — S4D 6 deterministic final runs (local RTX 4050, after a cooling break)**, only after explicit PI approval. Phase 4B-1a (S4D HPO) is complete and awaiting PI review; BiMamba-2 follows in Phase 4B-2 (D-54). Phase 4A is approved (D-53).
 
 ---
 
@@ -46,7 +46,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 3A-2 | TCN HPO (10 + 4) + 6 final runs (all `f86f989`, `dirty: false`); ResNet18 vs TCN comparison | `8455b6c`, `f86f989` (configs), `59c8ae2` (results) | `docs/PHASE_3A2_REPORT.md` |
 | 3B-1 | Keep-awake guard + round trip on newest final run; Transformer1d HPO (10 + 4) + 6 final runs (all `99cea68`, `dirty: false`, zero standby stalls); 3-model comparison | `951eb69` (fixes), `99cea68` (configs), `b38a2de` (results) | `docs/PHASE_3B1_REPORT.md` |
 | 3B-2 | D-43 (HPO space unchanged), D-44 (max_epochs 50); Bi-LSTM HPO (10 + 4) + 6 final runs (all `85c0944`, `dirty: false`, exit 0, zero stalls in finals); 4-baseline comparison | `6e084df` (pre-HPO), `85c0944` (configs), `36db43e` (results) | `docs/PHASE_3B2_REPORT.md` |
-| 4A | S4D fused FFT kernel (−40 % epoch time, exact); precision policy; BiMamba-2 `mamba_ssm` backend switch + equivalence script; cloud bundle, data-parity manifest, cloud runner + notebook; cloud-run import harness; D-45…D-52 | commit after | `docs/PHASE_4A_REPORT.md` |
+| 4A | S4D fused FFT kernel (−40 % epoch time, exact); precision policy; BiMamba-2 `mamba_ssm` backend switch + equivalence script; cloud bundle, data-parity manifest, cloud runner + notebook; cloud-run import harness; D-45…D-52 | `fb015fa`, `9ee1c05`, `465a74a` | `docs/PHASE_4A_REPORT.md` |
+| 4B-1a | D-53/D-54; S4D HPO (10 + 4, local, bf16, zero standby stalls); tuned configs; 4B-1b projection | `97dc9e1` (pre-HPO), commit after (configs + report) | `docs/PHASE_4B1a_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -128,6 +129,11 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 - **BiMamba-2:** unchanged pure-PyTorch SSD by default; the optional official `mamba_ssm` scan is used on a cloud GPU only after `scripts/verify_mamba2_equivalence.py` passes. Local HPO + finals estimated at ~17–20 h (Phase 1/2 epoch costs).
 - **Cloud kit:** `cloud/` (bundle builder, runner, notebook, `split_checksums.json`) and `scripts/import_cloud_runs.py`; T4 runs are refused at non-bf16 precision unless the PI approves the deviation.
 
+## 5f. Phase 4B-1a S4D HPO (Fold 9, `results/hpo/s4d_hpo.csv`)
+- Noise-aware best macro AUROC 0.9022 (lr 7.01e-4, wd 1.01e-3, dropout 0.190, warmup 0, min_lr_ratio 0.0159); clean best 0.9041 (wd 4.95e-4, dropout 0.194). 5/10 noise-aware trials pruned; `warmup_epochs = 0` is on the search-space edge.
+- 2.48 h wall-clock, epoch median 48.5 s (HPO mode), peak VRAM 1.22 GB, GPU ≤ 53 °C, zero standby stalls.
+- 4B-1b projection: 6 finals ~2.2 h expected (script), ~2.2–3.3 h planning range, 4.4 h ceiling.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
@@ -162,8 +168,10 @@ Approved or explicitly scheduled by the PI:
 - **3A-2:** TCN — done.
 - **3B-1:** 1D-Transformer — done.
 - **3B-2:** Bi-LSTM — done (awaiting PI review).
-- **4A:** S4D profiling, cloud kit, import harness — done (awaiting PI review).
-- **4B:** S4D and BiMamba-2 HPO (10 + 4) + 6 final runs each, identical protocol. **NEXT, after approval.**
+- **4A:** S4D profiling, cloud kit, import harness — done, approved (D-53).
+- **4B-1a:** S4D HPO (local) — done (awaiting PI review).
+- **4B-1b:** S4D 6 deterministic final runs (local). **NEXT, after approval.**
+- **4B-2:** BiMamba-2 HPO + finals (Colab L4/A100 or chunked local), identical protocol (D-54).
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
