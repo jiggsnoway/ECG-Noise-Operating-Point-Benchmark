@@ -6,6 +6,8 @@ import io
 import json
 import shutil
 import subprocess
+import sys
+import time
 import tarfile
 from pathlib import Path
 
@@ -464,11 +466,99 @@ def test_runner_export_passes_import_validation(monkeypatch, tmp_path):
         assert sum(n.endswith("EXPORT_MANIFEST.json") for n in tf.getnames()) == 1
 
 
+def test_install_keeps_platform_torch_and_installs_only_missing():
+    """Phase 4B-2a (D-56): never overwrite Colab's CUDA torch; install only missing lock-file packages."""
+    import cloud.run_cloud_phase4 as R
+    assert R.torch_action("2.9.0+cu126", "12.6") == "keep"
+    assert R.torch_action("2.11.0+cu128", "12.8") == "keep"
+    assert R.torch_action("2.3.1+cu121", "12.1") == "install"          # too old
+    assert R.torch_action("2.9.0+cpu", None) == "install"              # CPU-only build
+    assert R.torch_action(None, None) == "install"                     # absent
+    pins = ["torch==2.11.0+cu128", "numpy==2.5.5", "wfdb==5.14.0", "optuna==5.1.0", "sympy==1.14.0",
+            "typing_extensions==4.16.0", "colorama==0.4.6", "scipy==1.18.1"]
+    have = {"torch": "2.9.0+cu126", "numpy": "2.0.2", "sympy": "1.13.1", "typing-extensions": "4.12.2",
+            "scipy": "1.18.1"}
+    todo, rep = R.plan_install(pins, have)
+    assert todo == ["wfdb==5.14.0", "optuna==5.1.0"]
+    assert rep["torch"]["action"] == rep["sympy"]["action"] == rep["typing-extensions"]["action"] == "never_touch"
+    assert rep["numpy"]["action"] == "keep_platform" and rep["scipy"]["action"] == "ok"
+    todo_all, rep_all = R.plan_install(pins, have, pin_all=True)
+    assert todo_all == ["numpy==2.5.5", "wfdb==5.14.0", "optuna==5.1.0"]   # torch-coupled still untouched
+    assert not any(p.split("==")[0].lower() in ("torch", "sympy", "typing_extensions", "colorama") for p in todo_all)
+    args = R.parse(["--model", "bimamba2", "--stage", "preflight"])
+    assert args.pin_all is False and args.mamba_install_timeout == R.MAMBA_INSTALL_TIMEOUT
+
+
+def test_runner_sh_timeout_kills_and_is_nonfatal(monkeypatch, tmp_path):
+    import cloud.run_cloud_phase4 as R
+    monkeypatch.setattr(R, "CLOUD_LOGS", tmp_path / "cloud_logs")
+    t0 = time.perf_counter()
+    rc = R.sh([sys.executable, "-c", "import time; time.sleep(60)"], check=False, timeout=2,
+              log_file=tmp_path / "cloud_logs" / "x.log")
+    assert rc == R.TIMEOUT_RC and time.perf_counter() - t0 < 30
+    assert R.sh([sys.executable, "-c", "pass"], check=False, timeout=60) == 0
+    with pytest.raises(SystemExit, match="command failed"):
+        R.sh([sys.executable, "-c", "raise SystemExit(3)"])
+
+
+def test_drive_snapshot_roundtrip_skip_empty_and_rotation(monkeypatch, tmp_path):
+    """Resume snapshots (Drive backup): consistent SQLite copy, skipped while empty, newest 3 kept, restorable
+    without clobbering the new session's logs, never containing a Fold-10 audit file."""
+    import sqlite3
+    import cloud.run_cloud_phase4 as R
+    src = tmp_path / "src"
+    monkeypatch.setattr(R, "ROOT", src)
+    monkeypatch.setattr(R, "CLOUD_LOGS", src / "logs" / "cloud")
+    drive = tmp_path / "drive"
+    (src / "logs" / "cloud").mkdir(parents=True)
+    (src / "logs" / "cloud" / "runner.log").write_text("session 1\n")
+    assert R.snapshot("bimamba2", drive) is None and not list(drive.glob("*"))   # nothing resumable yet
+    (src / "results" / "hpo" / "trials" / "bimamba2_noise_aware_t000").mkdir(parents=True)
+    (src / "results" / "hpo" / "trials" / "bimamba2_noise_aware_t000" / "train_history.csv").write_text("epoch\n1\n")
+    con = sqlite3.connect(src / "results" / "hpo" / "bimamba2_noise_aware.db")
+    con.execute("create table trials (n int, v real)")
+    con.executemany("insert into trials values (?, ?)", [(0, 0.9), (1, 0.91)])
+    con.commit()                                       # connection left open, as a live Optuna process would
+    (src / "results" / "hpo" / "s4d_noise_aware.db").write_bytes(b"other model")   # not part of this snapshot
+    snaps = []
+    for i in range(4):
+        snaps.append(R.snapshot("bimamba2", drive, now=R.dt.datetime(2026, 12, 5, 10, 0, i)))
+    con.close()
+    kept = sorted(p.name for p in drive.glob("resume_snapshot_bimamba2_*.tar.gz"))
+    assert kept == [s.name for s in snaps[1:]] and not list(drive.glob("*.partial"))
+    with tarfile.open(snaps[-1]) as tf:
+        names = tf.getnames()
+    assert "results/hpo/bimamba2_noise_aware.db" in names and "SNAPSHOT_INFO.json" in names
+    assert "results/hpo/s4d_noise_aware.db" not in names and not any("test_unlock_audit" in n for n in names)
+    # restore into a fresh "runtime"
+    dst = tmp_path / "dst"
+    monkeypatch.setattr(R, "ROOT", dst)
+    monkeypatch.setattr(R, "CLOUD_LOGS", dst / "logs" / "cloud")
+    (dst / "logs" / "cloud").mkdir(parents=True)
+    (dst / "logs" / "cloud" / "runner.log").write_text("session 2\n")
+    R.restore(str(snaps[-1]))
+    rows = sqlite3.connect(dst / "results" / "hpo" / "bimamba2_noise_aware.db").execute(
+        "select n, v from trials order by n").fetchall()
+    assert rows == [(0, 0.9), (1, 0.91)]
+    assert (dst / "logs" / "cloud" / "runner.log").read_text().startswith("session 2\n")   # not overwritten
+    assert (dst / "logs" / "cloud" / "prev_runner.log").read_text() == "session 1\n"
+    assert not (dst / "SNAPSHOT_INFO.json").exists()
+    assert (dst / "results" / "hpo" / "trials" / "bimamba2_noise_aware_t000" / "train_history.csv").exists()
+
+
 def test_notebook_is_valid_and_never_unseals():
     nb = json.loads((ROOT / "cloud" / "phase4_ssm_runner.ipynb").read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4 and len(nb["cells"]) >= 8
     code = "".join("".join(c["source"]) for c in nb["cells"] if c["cell_type"] == "code")
     assert "run_cloud_phase4.py" in code and "allow-sealed-test" not in code and "allow_sealed_test" not in code
+    # Phase 4B-2a: optional Drive backup, on by default, snapshots via the runner, exports copied to Drive
+    assert 'USE_GOOGLE_DRIVE = True' in code and "drive.mount" in code and "--snapshot-to" in code
+    assert "ecg_phase4_{MODEL}" in code and "copy2(f, DRIVE_DIR)" in code
+    assert "pip install" not in code and "torch==" not in code          # installs only via the runner policy
+    for c in nb["cells"]:
+        if c["cell_type"] == "code":
+            import ast
+            ast.parse("\n".join(l for l in "".join(c["source"]).splitlines() if not l.startswith("!")))
 
 
 def test_compare_baselines_extends_to_six_architectures(tmp_path):

@@ -48,7 +48,14 @@ SHORT = {"s4d": "s4d", "bimamba2": "bimamba2"}
 AUDIT = ROOT / "logs" / "test_unlock_audit.log"
 TORCH_PIN = "torch==2.11.0"
 TORCH_INDEX = "https://download.pytorch.org/whl/cu128"
-SKIP_PINS = {"torch", "setuptools", "colorama"}       # torch installed separately; keep platform setuptools
+MIN_TORCH = (2, 4)            # a preinstalled CUDA torch at least this new is kept as-is (Colab/Kaggle, D-56)
+# Never installed or re-pinned from the (Windows) lock file: torch and the packages its CUDA build is coupled to,
+# plus Windows-only colorama. Their platform versions are frozen with a pip constraints file during --install.
+NEVER_TOUCH = {"torch", "triton", "filelock", "fsspec", "jinja2", "markupsafe", "networkx", "sympy", "mpmath",
+               "typing-extensions", "setuptools", "colorama"}
+MAMBA_PKGS = ("causal-conv1d", "mamba-ssm")
+MAMBA_INSTALL_TIMEOUT = 900   # seconds per package; on timeout/failure the backend falls back to pytorch
+TIMEOUT_RC = 124
 CLOUD_LOGS = ROOT / "logs" / "cloud"
 
 
@@ -64,17 +71,45 @@ def log(msg: str) -> None:
         f.write(line + "\n")
 
 
-def sh(cmd: list[str], env: dict | None = None, check: bool = True, log_file: Path | None = None) -> int:
-    log("$ " + " ".join(cmd))
-    if log_file:
-        log_file.parent.mkdir(parents=True, exist_ok=True)
-        with open(log_file, "a", encoding="utf-8") as f:
-            r = subprocess.run(cmd, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT)
-    else:
-        r = subprocess.run(cmd, cwd=ROOT, env=env)
-    if check and r.returncode != 0:
-        raise Abort(f"command failed ({r.returncode}): {' '.join(cmd)}")
-    return r.returncode
+def _kill_tree(p: subprocess.Popen) -> None:
+    """Kill a child and everything it spawned (e.g. pip -> nvcc); POSIX children run in their own session."""
+    try:
+        if os.name == "posix":
+            import signal
+            os.killpg(p.pid, signal.SIGKILL)
+        else:
+            p.kill()
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+    p.wait()
+
+
+def sh(cmd: list[str], env: dict | None = None, check: bool = True, log_file: Path | None = None,
+       timeout: float | None = None) -> int:
+    """Run a command from ROOT. On timeout the whole process tree is killed and TIMEOUT_RC is returned."""
+    log("$ " + " ".join(cmd) + (f"   [timeout {timeout:.0f} s]" if timeout else ""))
+    f = None
+    try:
+        if log_file:
+            log_file.parent.mkdir(parents=True, exist_ok=True)
+            f = open(log_file, "a", encoding="utf-8")
+        p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=f, stderr=subprocess.STDOUT if f else None,
+                             start_new_session=(os.name == "posix"))
+        try:
+            rc = p.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            _kill_tree(p)
+            rc = TIMEOUT_RC
+            log(f"TIMED OUT after {timeout:.0f} s (process tree killed): {' '.join(cmd)}")
+        except BaseException:
+            _kill_tree(p)
+            raise
+    finally:
+        if f:
+            f.close()
+    if check and rc != 0:
+        raise Abort(f"command failed ({rc}): {' '.join(cmd)}")
+    return rc
 
 
 # ----------------------------------------------------------------------------- guards
@@ -137,28 +172,96 @@ def check_precision(rep: dict, args) -> str:
     return plan["name"]
 
 
-def install(args) -> None:
-    lock = (ROOT / "requirements.lock.txt").read_text(encoding="utf-8-sig").split()
-    pins = [p for p in lock if p.split("==")[0].lower() not in SKIP_PINS]
-    req = CLOUD_LOGS / "requirements_cloud.txt"
-    req.parent.mkdir(parents=True, exist_ok=True)
-    req.write_text("\n".join(pins) + "\n", encoding="utf-8")
+def _norm(name: str) -> str:
+    return name.strip().lower().replace("_", "-")
+
+
+def installed_versions() -> dict:
     import importlib.metadata as md
+    return {_norm(d.metadata["Name"]): d.version for d in md.distributions() if d.metadata["Name"]}
+
+
+def torch_action(version: str | None, cuda: str | None) -> str:
+    """'keep' a preinstalled CUDA torch >= MIN_TORCH (never overwrite the platform's CUDA-matched build);
+    'install' the locked cu128 wheel only when torch is absent, CPU-only or too old."""
+    if version is None or cuda is None:
+        return "install"
     try:
-        have = md.version("torch")
-    except md.PackageNotFoundError:
-        have = None
-    if not (have or "").startswith("2.11.0"):
-        sh([sys.executable, "-m", "pip", "install", "-q", TORCH_PIN, "--index-url", TORCH_INDEX],
-           log_file=CLOUD_LOGS / "pip.log")
-    sh([sys.executable, "-m", "pip", "install", "-q", "-r", str(req)], log_file=CLOUD_LOGS / "pip.log")
+        major, minor = (int(x) for x in version.split("+")[0].split(".")[:2])
+    except ValueError:
+        return "keep"
+    return "keep" if (major, minor) >= MIN_TORCH else "install"
+
+
+def plan_install(pins: list[str], installed: dict, pin_all: bool = False) -> tuple[list[str], dict]:
+    """Default: install only lock-file packages that are MISSING (pinned version); keep every preinstalled one.
+    pin_all: also re-pin preinstalled packages whose version differs (escape hatch if data parity fails with the
+    platform's numpy/scipy/pandas). NEVER_TOUCH packages are never installed in either mode."""
+    to_install, report = [], {}
+    for pin in pins:
+        name, _, ver = pin.partition("==")
+        key, have = _norm(name), installed.get(_norm(name))
+        if key in NEVER_TOUCH:
+            action = "never_touch"
+        elif have is None:
+            action = "install"
+        elif have == ver:
+            action = "ok"
+        else:
+            action = "repin" if pin_all else "keep_platform"
+        if action in ("install", "repin"):
+            to_install.append(f"{name}=={ver}")
+        report[key] = {"pinned": ver, "found": have, "action": action}
+    return to_install, report
+
+
+def install(args) -> dict:
+    CLOUD_LOGS.mkdir(parents=True, exist_ok=True)
+    pip_log = CLOUD_LOGS / "pip.log"
+    lock = [p for p in (ROOT / "requirements.lock.txt").read_text(encoding="utf-8-sig").split() if "==" in p]
+    try:
+        import torch
+        t_ver, t_cuda = torch.__version__, torch.version.cuda
+    except ImportError:
+        t_ver, t_cuda = None, None
+    t_act = torch_action(t_ver, t_cuda)
+    log(f"torch found {t_ver} (CUDA {t_cuda}) -> {t_act}"
+        + ("" if t_act == "keep" else f" {TORCH_PIN} from {TORCH_INDEX}"))
+    if t_act == "install":
+        sh([sys.executable, "-m", "pip", "install", "-q", TORCH_PIN, "--index-url", TORCH_INDEX], log_file=pip_log)
+    before = installed_versions()
+    # freeze torch + its coupled packages at the platform versions for every pip call below
+    cons = CLOUD_LOGS / "pip_constraints.txt"
+    cons.write_text("".join(f"{k}=={before[k]}\n" for k in sorted(NEVER_TOUCH) if k in before), encoding="utf-8")
+    todo, report = plan_install(lock, before, pin_all=args.pin_all)
+    log(f"lock-file packages: {len(todo)} to install ({'pin-all' if args.pin_all else 'missing only'}), "
+        f"{sum(r['action'] == 'keep_platform' for r in report.values())} preinstalled kept at platform version")
+    if todo:
+        req = CLOUD_LOGS / "requirements_cloud.txt"
+        req.write_text("\n".join(todo) + "\n", encoding="utf-8")
+        sh([sys.executable, "-m", "pip", "install", "-q", "-r", str(req), "-c", str(cons)], log_file=pip_log)
+    mamba = {}
     if args.model == "bimamba2" and args.backend != "pytorch":
-        # Prebuilt wheel if one matches torch/CUDA/Python; else Triton-only install (no CUDA build). Failure is
-        # not fatal: the backend then resolves to pytorch and the reason is recorded.
-        rc = sh([sys.executable, "-m", "pip", "install", "-q", "mamba-ssm", "--no-build-isolation"],
-                check=False, log_file=CLOUD_LOGS / "pip_mamba.log",
-                env={**os.environ, "MAMBA_SKIP_CUDA_BUILD": "TRUE", "CAUSAL_CONV1D_SKIP_CUDA_BUILD": "TRUE"})
-        log(f"mamba-ssm install exit code {rc} (details: logs/cloud/pip_mamba.log)")
+        # Triton-only installs: the model calls only mamba_ssm's Triton SSD kernel (mamba_chunk_scan_combined), so no
+        # CUDA extension is compiled. Each attempt is time-limited and non-fatal: on failure or timeout the backend
+        # resolves to the pure-PyTorch SSD (resolve_backend) and the reason is in logs/cloud/pip_mamba.log.
+        menv = {**os.environ, "MAMBA_SKIP_CUDA_BUILD": "TRUE", "CAUSAL_CONV1D_SKIP_CUDA_BUILD": "TRUE"}
+        for pkg in MAMBA_PKGS:
+            rc = sh([sys.executable, "-m", "pip", "install", "-q", pkg, "--no-build-isolation", "-c", str(cons)],
+                    check=False, log_file=CLOUD_LOGS / "pip_mamba.log", env=menv, timeout=args.mamba_install_timeout)
+            mamba[pkg] = "timeout" if rc == TIMEOUT_RC else rc
+            log(f"{pkg} install exit code {mamba[pkg]} (non-fatal; details: logs/cloud/pip_mamba.log)")
+    after = installed_versions()
+    for k, r in report.items():
+        r["after"] = after.get(k)
+    changed = {k: (before.get(k), after.get(k)) for k in NEVER_TOUCH if before.get(k) != after.get(k)}
+    out = {"policy": "pin_all" if args.pin_all else "missing_only", "torch": {"found": t_ver, "cuda": t_cuda,
+           "action": t_act, "after": after.get("torch")}, "never_touch_changed": changed, "mamba_install": mamba,
+           "n_keep_platform": sum(r["action"] == "keep_platform" for r in report.values()), "packages": report}
+    (CLOUD_LOGS / "package_versions.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+    if changed:
+        log(f"WARNING: torch-coupled packages changed during install: {changed}")
+    return out
 
 
 def data(args) -> dict:
@@ -240,13 +343,18 @@ def run_finals(args, env, manifest: dict) -> None:
 
 
 # ----------------------------------------------------------------------------- export
+def artifact_files(model: str) -> list[Path]:
+    short = SHORT[model]
+    pats = [f"configs/tuned/{short}_*.yaml", f"results/hpo/{model}_hpo.csv", f"results/hpo/{model}_*.db",
+            f"results/hpo/trials/{short}_*/*", f"results/runs/final_{model}_*/*",
+            "results/tables/mamba2_kernel_equivalence.json", "logs/cloud/*", f"logs/final_*{model}*.log"]
+    return sorted({p for pat in pats for p in ROOT.glob(pat)
+                   if p.is_file() and p.name not in ("EXPORT_MANIFEST.json", "SNAPSHOT_INFO.json")})
+
+
 def export(args, manifest: dict, extra: dict) -> Path:
-    short = SHORT[args.model]
-    pats = [f"configs/tuned/{short}_*.yaml", f"results/hpo/{args.model}_hpo.csv", f"results/hpo/{args.model}_*.db",
-            f"results/hpo/trials/{short}_*/*", f"results/runs/final_{args.model}_*/*",
-            "results/tables/mamba2_kernel_equivalence.json", "logs/cloud/*", f"logs/final_*{args.model}*.log"]
     log(f"exporting {args.model}/{args.stage}")   # last log line before hashing (runner.log is exported)
-    files = sorted({p for pat in pats for p in ROOT.glob(pat) if p.is_file() and p.name != "EXPORT_MANIFEST.json"})
+    files = artifact_files(args.model)
     out = ROOT / f"phase4_{args.model}_{args.stage}_export.tar.gz"
     blobs = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in files}   # hash exactly what is archived
     meta = {"schema": 1, "model": args.model, "stage": args.stage, "bundle_commit": manifest["commit"],
@@ -261,15 +369,73 @@ def export(args, manifest: dict, extra: dict) -> Path:
     return out
 
 
+def _sqlite_bytes(p: Path) -> bytes:
+    """Consistent copy of a live SQLite DB (Optuna may be writing): sqlite3 online-backup API, not a file copy."""
+    import sqlite3
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "copy.db"
+        src = sqlite3.connect(f"file:{p.as_posix()}?mode=ro", uri=True, timeout=120)
+        dst = sqlite3.connect(tmp)
+        try:
+            src.backup(dst)
+        finally:
+            src.close()
+            dst.close()
+        return tmp.read_bytes()
+
+
+def snapshot(model: str, dest_dir: str | Path, keep: int = 3, now: dt.datetime | None = None) -> Path | None:
+    """Resume snapshot for off-machine backup (e.g. Google Drive), safe to call while hpo/run_final is running.
+
+    Same file set as export() (Optuna DBs copied via the SQLite backup API), written atomically as
+    <dest>/resume_snapshot_<model>_<YYYYmmdd-HHMMSS>.tar.gz; only the newest `keep` snapshots are kept. Skipped
+    when nothing resumable exists yet (no Optuna DB, no final-run folder), so an empty session can never rotate
+    out a good snapshot. Restore it with --restore <snapshot>; it is NOT an export (no manifest, not importable)."""
+    files = artifact_files(model)
+    rels = [p.relative_to(ROOT).as_posix() for p in files]
+    if not any(r.endswith(".db") or r.startswith("results/runs/") for r in rels):
+        print(f"snapshot: nothing resumable for {model} yet; skipped", flush=True)
+        return None
+    blobs = {}
+    for p, rel in zip(files, rels):
+        try:
+            blobs[rel] = _sqlite_bytes(p) if p.suffix == ".db" else p.read_bytes()
+        except FileNotFoundError:          # e.g. a failed trial directory removed mid-snapshot
+            continue
+    mp = ROOT / "BUNDLE_MANIFEST.json"
+    commit = json.loads(mp.read_text(encoding="utf-8")).get("commit") if mp.exists() else None
+    now = now or dt.datetime.now()
+    info_b = json.dumps({"model": model, "bundle_commit": commit, "created": now.isoformat(timespec="seconds"),
+                         "n_files": len(blobs)}, indent=2).encode()
+    dest = Path(dest_dir)
+    dest.mkdir(parents=True, exist_ok=True)
+    final = dest / f"resume_snapshot_{model}_{now.strftime('%Y%m%d-%H%M%S')}.tar.gz"
+    part = dest / (final.name + ".partial")
+    with tarfile.open(part, "w:gz") as tf:
+        for rel, b in [*blobs.items(), ("SNAPSHOT_INFO.json", info_b)]:
+            ti = tarfile.TarInfo(rel)
+            ti.size, ti.mtime, ti.mode = len(b), int(now.timestamp()), 0o644
+            tf.addfile(ti, io.BytesIO(b))
+    os.replace(part, final)
+    for old in sorted(dest.glob(f"resume_snapshot_{model}_*.tar.gz"))[:-keep]:
+        old.unlink(missing_ok=True)
+    print(f"snapshot: {final} ({final.stat().st_size / 1e6:.1f} MB, {len(blobs)} files)", flush=True)
+    return final
+
+
 def restore(path: str) -> None:
-    """Re-load a previous export (e.g. after a Kaggle session timeout) so hpo/run_final resume."""
+    """Re-load a previous export or resume snapshot (e.g. after a session timeout) so hpo/run_final resume.
+    Logs from the earlier session are kept as logs/cloud/prev_<name> instead of overwriting this session's."""
     with tarfile.open(path, "r:gz") as tf:
         for m in tf.getmembers():
             if m.name.startswith("/") or ".." in Path(m.name).parts or not m.isfile():
                 raise Abort(f"unsafe member in restore archive: {m.name}")
-            if m.name == "EXPORT_MANIFEST.json" or "test_unlock_audit" in m.name:
+            if m.name in ("EXPORT_MANIFEST.json", "SNAPSHOT_INFO.json") or "test_unlock_audit" in m.name:
                 continue
             dest = ROOT / m.name
+            if m.name.startswith("logs/"):
+                dest = CLOUD_LOGS / f"prev_{Path(m.name).name}"
             dest.parent.mkdir(parents=True, exist_ok=True)
             with tf.extractfile(m) as src, open(dest, "wb") as dst:
                 shutil.copyfileobj(src, dst)
@@ -286,8 +452,15 @@ def parse(argv=None):
     ap.add_argument("--accept-precision-deviation", action="store_true")
     ap.add_argument("--allow-near-parity", action="store_true")
     ap.add_argument("--allow-uncommitted-tuned-configs", action="store_true")
-    ap.add_argument("--restore", help="previous phase4_*_export.tar.gz to resume from")
+    ap.add_argument("--restore", help="previous phase4_*_export.tar.gz or resume_snapshot_*.tar.gz to resume from")
     ap.add_argument("--skip-smoke", action="store_true")
+    ap.add_argument("--pin-all", action="store_true",
+                    help="--install also re-pins preinstalled packages to the lock file (never torch); use only if "
+                         "data parity fails with the platform's numpy/scipy/pandas")
+    ap.add_argument("--mamba-install-timeout", type=float, default=MAMBA_INSTALL_TIMEOUT,
+                    help="seconds per causal-conv1d / mamba-ssm pip attempt (non-fatal)")
+    ap.add_argument("--snapshot-to", help="only write a resume snapshot to this directory (e.g. Google Drive) and "
+                                          "exit; safe while another runner process is training")
     return ap.parse_args(argv)
 
 
@@ -295,12 +468,14 @@ def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     guard_seal(argv)
     args = parse(argv)
+    if args.snapshot_to:
+        snapshot(args.model, args.snapshot_to)
+        return 0
     manifest = bundle_manifest()
     log(f"bundle commit {manifest['commit']} | model {args.model} | stage {args.stage}")
     if args.restore:
         restore(args.restore)
-    if args.install:
-        install(args)
+    pkg = install(args) if args.install else None
     rep = env_report(args)
     (CLOUD_LOGS / f"env_{args.model}.json").write_text(json.dumps(rep, indent=2), encoding="utf-8")
     log(f"GPU {rep.get('gpu')} (SM {rep.get('capability')}), torch {rep['torch']}, CUDA {rep['cuda_runtime']}, "
@@ -312,7 +487,9 @@ def main(argv=None) -> int:
     backend = resolve_backend(args)
     env = stage_env(precision, backend)
     extra = {"precision": precision, "ssm_backend": backend, "gpu": rep.get("gpu"), "capability": rep.get("capability"),
-             "split_parity_exact": parity["exact"]}
+             "split_parity_exact": parity["exact"], "torch": rep["torch"], "cuda_runtime": rep["cuda_runtime"],
+             "install_policy": pkg["policy"] if pkg else None,
+             "torch_coupled_changed_by_install": pkg["never_touch_changed"] if pkg else None}
     if not args.skip_smoke:
         smoke(args, env)
     try:
