@@ -174,6 +174,20 @@ def test_ssm_backend_resolution():
                 M.resolve_ssm_backend("mamba_ssm")
 
 
+def test_equivalence_verdict_records_tier():
+    """D-53: the equivalence report names the tier that passed (strict / relaxed / none)."""
+    from scripts.verify_mamba2_equivalence import verdict
+
+    def rep(scan_abs, scan_rel, logit, grad_rel):
+        return verdict({"forward": {"max_abs": scan_abs, "rel": scan_rel}},
+                       {"fp32": {"logits_max_abs": logit, "grad_max_rel": grad_rel}})
+    assert rep(1e-6, 1e-6, 1e-6, 1e-6)["tier_passed"] == "strict"
+    v = rep(1e-4, 5e-4, 5e-4, 5e-3)
+    assert v["tier_passed"] == "relaxed" and v["tolerance"] and not v["strict"]
+    assert rep(1e-4, 5e-4, 5e-4, 5e-2)["tier_passed"] == "none"          # gradient rel err > 1e-2
+    assert rep(1e-2, 2e-3, 5e-4, 5e-3)["tier_passed"] == "none"          # scan rel err > 1e-3
+
+
 def _fake_official(x, dt, A, B, C, chunk_size, **kw):
     """Stand-in with the documented mamba_chunk_scan_combined semantics (x (b,l,h,p), dt (b,l,h), A (h,),
     B/C (b,l,g=1,n)), implemented with our own scan - tests the adapter plumbing, not the kernel."""

@@ -152,7 +152,9 @@ def verdict(scan: dict, model: dict) -> dict:
     strict = scan["forward"]["max_abs"] <= STRICT_ABS and fp32["logits_max_abs"] <= STRICT_ABS
     tol = (scan["forward"]["rel"] <= TOL_SCAN_REL and fp32["logits_max_abs"] <= TOL_LOGIT_ABS
            and fp32["grad_max_rel"] <= TOL_GRAD_REL)
+    # tier_passed: explicit record of which approved tier passed (D-53); "relaxed" == the `tolerance` tier
     return {"strict": strict, "tolerance": tol or strict,
+            "tier_passed": "strict" if strict else ("relaxed" if tol else "none"),
             "thresholds": {"strict_abs": STRICT_ABS, "scan_rel": TOL_SCAN_REL, "logit_abs": TOL_LOGIT_ABS,
                            "grad_rel": TOL_GRAD_REL}}
 

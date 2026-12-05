@@ -224,9 +224,11 @@ def run_stage(model: str, stage: str, n_trials: int) -> None:
 
 
 def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_epochs: int = 50,
-                  eval_overhead_s: float = 300.0) -> None:
+                  eval_overhead_s: float = 300.0, det_epoch_sec: float | None = None) -> None:
     """Projection for the 6 final runs from HPO epoch times. det_factor = deterministic / benchmark-mode epoch
-    time (Phase 2 measurement for ResNet18: 12.2 s vs 7.4 s incl. validation)."""
+    time (Phase 2 measurement for ResNet18: 12.2 s vs 7.4 s incl. validation). det_epoch_sec, if given, is a
+    measured deterministic epoch time for this model (e.g. S4D 45.9 s, computational_feasibility.md §9.2) and
+    replaces the scaled HPO median."""
     df = pd.read_csv(HPO_DIR / f"{model}_hpo.csv")
     ep = []
     for _, r in df.iterrows():
@@ -234,7 +236,10 @@ def project_final(model: str, det_factor: float = 1.65, patience: int = 9, max_e
         if h.exists():
             e = pd.read_csv(h)["epoch_sec"]
             ep += list(e.iloc[1:])  # drop epoch 1 (worker start-up)
-    sec = float(pd.Series(ep).median()) * det_factor
+    hpo_med = float(pd.Series(ep).median())
+    sec = det_epoch_sec if det_epoch_sec else hpo_med * det_factor
+    print(f"[{model}] HPO median epoch {hpo_med:.1f} s (benchmark mode, epochs >= 2); deterministic epoch used: "
+          f"{sec:.1f} s ({'measured' if det_epoch_sec else f'x{det_factor} ResNet18 factor'})", flush=True)
     done = df[df["state"] == "COMPLETE"]
     be = float(done["best_epoch"].median()) if len(done) else max_epochs
     exp_epochs = min(max_epochs, be + patience)  # rough: finals use warmup + ReduceLROnPlateau (D-38), early stop 9, max 50 (D-44)
@@ -251,6 +256,7 @@ def main(argv=None) -> int:
     ap.add_argument("--stage", choices=["noise_aware", "clean"])
     ap.add_argument("--n-trials", type=int)
     ap.add_argument("--project-final", action="store_true")
+    ap.add_argument("--det-epoch-sec", type=float, help="measured deterministic epoch time for the projection")
     a = ap.parse_args(argv)
     optuna.logging.set_verbosity(optuna.logging.WARNING)
     if a.stage:
@@ -258,7 +264,7 @@ def main(argv=None) -> int:
         with keep_awake(f"HPO {a.model}/{a.stage}"):
             run_stage(a.model, a.stage, a.n_trials or (10 if a.stage == "noise_aware" else 4))
     if a.project_final:
-        project_final(a.model)
+        project_final(a.model, det_epoch_sec=a.det_epoch_sec)
     return 0
 
 
