@@ -1,0 +1,143 @@
+experiment:
+  regime: clean
+  loss: bce
+  seed: 42
+model:
+  name: bimamba2
+data:
+  batch_size: 64
+  num_workers: 4
+  bandpass_train: false
+  max_train_batches: null
+noise:
+  train_noise_prob: 0.0
+  train_types:
+  - bw
+  - ma
+  - em
+  - mixed
+  train_snr_range:
+  - -6.0
+  - 24.0
+  rho: 0.0
+  base_seed: 0
+optim:
+  lr: 0.0013274414292574908
+  weight_decay: 0.0004950159553733195
+  epochs: 15
+  scheduler: cosine
+  plateau:
+    factor: 0.5
+    patience: 3
+    threshold: 0.0001
+    threshold_mode: rel
+    min_lr: 1.0e-06
+  warmup_epochs: 3
+  min_lr_ratio: 0.005846326121643413
+  grad_clip: 1.0
+early_stopping:
+  monitor: val_macro_auroc
+  patience: 9
+loss_params:
+  bce: {}
+  fa_asymmetric:
+    gamma_pos: 0.0
+    gamma_neg: 2.0
+    margin: 0.05
+eval:
+  snr_grid:
+  - -6
+  - 0
+  - 6
+  - 12
+  - 18
+  - 24
+  bandpass_conditions:
+  - clean
+  - mixed_snr
+  - mixed_-6dB
+  - mixed_+0dB
+  - mixed_+6dB
+  - mixed_+12dB
+  - mixed_+18dB
+  - mixed_+24dB
+  subset_conditions:
+  - clean
+  - mixed_snr
+  n_boot: 1000
+  bootstrap_seed: 0
+  ci_conditions:
+  - clean
+  - mixed_snr
+deterministic: false
+save_checkpoint: false
+models:
+  resnet1d18:
+    base: 40
+    kernel: 5
+    dropout: 0.0
+  bilstm:
+    d_stem: 128
+    hidden: 192
+    layers: 2
+    dropout: 0.1
+    total_stride: 4
+  tcn:
+    channels: 128
+    kernel: 7
+    dilations:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+    dropout: 0.1
+    causal: true
+    input_stride: 2
+  transformer1d:
+    d_model: 160
+    n_layers: 6
+    n_heads: 4
+    ff_mult: 4
+    patch: 10
+    dropout: 0.1
+  s4d:
+    d_model: 256
+    n_layers: 6
+    d_state: 64
+    dropout: 0.1
+    total_stride: 4
+  bimamba2:
+    d_model: 160
+    n_layers: 4
+    d_state: 64
+    expand: 2
+    headdim: 32
+    dropout: 0.19376823391999684
+    total_stride: 4
+  bimamba:
+    d_model: 160
+    n_layers: 4
+    d_state: 16
+    expand: 2
+    dropout: 0.1
+    total_stride: 4
+hpo_trial: true
+exp_id: bimamba2_clean_t03
+engine_version: 3
+resolved:
+  n_params: 1621045
+  n_train_records: 17084
+  n_val_records: 2146
+  steps_per_epoch: 266
+  selection_condition: clean
+  precision:
+    requested: bf16
+    name: bf16
+    device_type: cuda
+    capability: '8.9'
+    use_scaler: false
+    reason: native bf16 (protocol precision)
+    matches_protocol: true
+  ssm_backend: pytorch

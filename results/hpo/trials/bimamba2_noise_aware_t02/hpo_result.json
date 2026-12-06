@@ -1,0 +1,14 @@
+{
+  "best_epoch": 13,
+  "best_val_macro_auroc": 0.9034370326723786,
+  "epochs_run": 15,
+  "scheduler": "cosine",
+  "lr_reduction_epochs": [],
+  "final_lr": 2.575837189617204e-06,
+  "stopped_early": false,
+  "wall_s": 2324.03,
+  "peak_vram_gb": 3.1186375617980957,
+  "gpu_temp_max_c": 50.0,
+  "gpu_temp_mean_c": 49.46666666666667,
+  "hpo_trial": true
+}
