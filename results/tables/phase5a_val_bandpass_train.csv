@@ -1,0 +1,643 @@
+model,regime,pipeline,pipeline_label,view,policy,metric,class,mean,std,n,s42,s123,s456
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,NORM,0.934487,0.002132,3,0.933443,0.936940,0.933079
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,MI,0.917300,0.003179,3,0.913919,0.920228,0.917752
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,STTC,0.925667,0.003737,3,0.926383,0.921625,0.928995
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,CD,0.928495,0.001177,3,0.929208,0.929140,0.927136
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,HYP,0.821988,0.001901,3,0.821005,0.824179,0.820780
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,macro,0.905587,0.000816,3,0.904791,0.906422,0.905548
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,NORM,0.257767,0.003027,3,0.255248,0.256927,0.261125
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,MI,0.339560,0.016549,3,0.356787,0.323786,0.338107
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,STTC,0.272353,0.021279,3,0.248455,0.289246,0.279357
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,CD,0.423380,0.062957,3,0.388250,0.496063,0.385827
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,HYP,0.623891,0.054743,3,0.644835,0.561768,0.665069
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,macro,0.414796,0.004526,3,0.409582,0.417716,0.417090
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,NORM,0.951134,0.000605,3,0.950785,0.950785,0.951832
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,MI,0.950617,0.001069,3,0.951852,0.950000,0.950000
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,CD,0.952189,0.001166,3,0.951515,0.951515,0.953535
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,HYP,0.953980,0.002154,3,0.955224,0.955224,0.951493
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,macro,0.951886,0.000445,3,0.952337,0.951874,0.951446
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,cal_slope,macro,0.772537,0.047464,3,0.760977,0.824714,0.731921
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,ece,macro,0.044770,0.003006,3,0.041902,0.047897,0.044512
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,NORM,0.903597,0.003310,3,0.905763,0.905240,0.899787
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,MI,0.869351,0.004649,3,0.865049,0.874283,0.868721
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,STTC,0.879173,0.012067,3,0.884418,0.865371,0.887730
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,CD,0.884861,0.006206,3,0.884508,0.891236,0.878840
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,HYP,0.741229,0.012503,3,0.740614,0.729045,0.754028
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,macro,0.855642,0.002422,3,0.856070,0.853035,0.857821
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,NORM,0.191716,0.008410,3,0.198153,0.194794,0.182200
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,MI,0.701536,0.086750,3,0.765255,0.602740,0.736613
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,STTC,0.659456,0.023018,3,0.667491,0.633498,0.677379
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,CD,0.788411,0.087056,3,0.708661,0.881284,0.775288
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,HYP,0.555556,0.148648,3,0.597977,0.390309,0.678381
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,macro,0.676240,0.045592,3,0.684846,0.626958,0.716915
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.842234,0.022393,3,0.861780,0.847120,0.817801
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,MI,0.983333,0.007407,3,0.990741,0.975926,0.983333
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.994318,0.005011,3,0.998106,0.988636,0.996212
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,CD,0.983165,0.014333,3,0.967677,0.995960,0.985859
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.845771,0.108295,3,0.869403,0.727612,0.940299
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,macro,0.951647,0.027517,3,0.956482,0.922033,0.976426
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,cal_slope,macro,1.052646,0.073556,3,1.114359,1.072329,0.971252
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,ece,macro,0.098238,0.019303,3,0.088002,0.120503,0.086209
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,NORM,0.833993,0.007061,3,0.829657,0.830183,0.842141
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,MI,0.775366,0.002720,3,0.776394,0.777421,0.772281
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,STTC,0.795382,0.026289,3,0.800396,0.766948,0.818803
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,CD,0.798154,0.008771,3,0.804606,0.788167,0.801688
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,HYP,0.682282,0.011696,3,0.682853,0.670312,0.693682
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,macro,0.777035,0.009675,3,0.778781,0.766606,0.785719
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,NORM,0.093479,0.030242,3,0.124265,0.092359,0.063812
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,MI,0.945828,0.031999,3,0.967621,0.909091,0.960772
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,STTC,0.908117,0.055715,3,0.929543,0.844870,0.949938
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,CD,0.981829,0.017896,3,0.961841,0.996366,0.987280
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,HYP,0.572950,0.323540,3,0.668264,0.212460,0.838126
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,macro,0.852181,0.100015,3,0.881817,0.740697,0.934029
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.482723,0.065927,3,0.556021,0.463874,0.428272
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,MI,0.995062,0.005346,3,0.998148,0.988889,0.998148
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.996843,0.005467,3,1.000000,0.990530,1.000000
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,CD,0.999327,0.001166,3,0.997980,1.000000,1.000000
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.738806,0.264136,3,0.854478,0.436567,0.925373
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,macro,0.932509,0.068602,3,0.962651,0.853997,0.980880
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,cal_slope,macro,1.093038,0.081662,3,1.186640,1.036356,1.056119
+resnet1d18,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,ece,macro,0.173537,0.026300,3,0.144747,0.196303,0.179560
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,NORM,0.933084,0.001828,3,0.931482,0.935076,0.932695
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,MI,0.917393,0.002854,3,0.914290,0.917983,0.919906
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,STTC,0.924961,0.004168,3,0.925071,0.920740,0.929073
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,CD,0.931770,0.002790,3,0.934990,0.930060,0.930260
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,HYP,0.827834,0.000663,3,0.828446,0.827927,0.827129
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,macro,0.907008,0.000740,3,0.906856,0.906357,0.907812
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,NORM,0.257767,0.003848,3,0.253568,0.258606,0.261125
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,MI,0.348277,0.006943,3,0.345579,0.343088,0.356164
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,STTC,0.275855,0.019153,3,0.258962,0.296663,0.271941
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,CD,0.376943,0.041189,3,0.335554,0.417929,0.377347
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,HYP,0.620163,0.029558,3,0.651757,0.615548,0.593184
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,macro,0.405310,0.011288,3,0.397963,0.418307,0.399659
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,NORM,0.951832,0.001047,3,0.950785,0.952880,0.951832
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,HYP,0.952736,0.002154,3,0.955224,0.951493,0.951493
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,macro,0.951252,0.000539,3,0.951874,0.950941,0.950941
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,cal_slope,macro,0.760403,0.036902,3,0.754477,0.799910,0.726822
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,ece,macro,0.047786,0.010426,3,0.041970,0.059823,0.041565
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,NORM,0.908043,0.002100,3,0.907810,0.910250,0.906070
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,MI,0.873756,0.007132,3,0.866315,0.880532,0.874422
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,STTC,0.864171,0.016645,3,0.875691,0.845087,0.871735
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,CD,0.901800,0.004303,3,0.899464,0.906765,0.899169
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,HYP,0.742432,0.017893,3,0.747795,0.722471,0.757030
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,macro,0.858040,0.004493,3,0.859415,0.853021,0.861685
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,NORM,0.145816,0.006787,3,0.153652,0.141898,0.141898
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,MI,0.831258,0.053386,3,0.861768,0.769614,0.862391
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,STTC,0.694891,0.027253,3,0.723115,0.692831,0.668727
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,CD,0.615788,0.069740,3,0.537856,0.637190,0.672320
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,HYP,0.465566,0.035202,3,0.485623,0.424920,0.486155
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.651876,0.020631,3,0.652091,0.631139,0.672398
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.791623,0.016357,3,0.802094,0.800000,0.772775
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,0.997531,0.002829,3,0.998148,0.994444,1.000000
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.994318,0.005011,3,0.998106,0.996212,0.988636
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.967003,0.015692,3,0.949495,0.971717,0.979798
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.787313,0.056465,3,0.805970,0.723881,0.832090
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,macro,0.936541,0.014334,3,0.937930,0.921564,0.950131
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,cal_slope,macro,1.012476,0.046989,3,1.053185,1.023187,0.961056
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,ece,macro,0.111765,0.027276,3,0.092362,0.142952,0.099980
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,NORM,0.851843,0.006117,3,0.844832,0.854608,0.856090
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,MI,0.809496,0.005006,3,0.806619,0.806592,0.815276
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,STTC,0.771327,0.016478,3,0.776338,0.752926,0.784718
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,CD,0.835804,0.002324,3,0.833393,0.838030,0.835990
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,HYP,0.680588,0.018620,3,0.691196,0.659089,0.691481
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,macro,0.789812,0.007254,3,0.790476,0.782249,0.796711
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,NORM,0.036104,0.008846,3,0.044500,0.036944,0.026868
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,MI,0.990868,0.007217,3,0.994396,0.982565,0.995641
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,STTC,0.934487,0.024419,3,0.959209,0.910383,0.933869
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,CD,0.865738,0.064027,3,0.799515,0.870382,0.927317
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,HYP,0.472488,0.172388,3,0.530884,0.278488,0.608094
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,macro,0.815895,0.053072,3,0.821001,0.760454,0.866230
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.339267,0.041924,3,0.380105,0.341361,0.296335
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.996843,0.002187,3,0.998106,0.994318,0.998106
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,0.986532,0.011487,3,0.973737,0.989899,0.995960
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.718905,0.174231,3,0.779851,0.522388,0.854478
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,macro,0.925570,0.044061,3,0.937924,0.876651,0.962136
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,cal_slope,macro,1.087074,0.043257,3,1.129026,1.042621,1.089574
+resnet1d18,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,ece,macro,0.195350,0.025618,3,0.171384,0.222349,0.192316
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,NORM,0.935740,0.000639,3,0.936467,0.935272,0.935480
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,MI,0.917983,0.001027,3,0.918952,0.916907,0.918091
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,STTC,0.928039,0.003962,3,0.932073,0.924152,0.927891
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,CD,0.928804,0.002977,3,0.927324,0.932231,0.926857
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,HYP,0.825788,0.006444,3,0.828749,0.830220,0.818395
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,macro,0.907271,0.001737,3,0.908713,0.907757,0.905343
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,NORM,0.234257,0.002221,3,0.235097,0.231738,0.235936
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,MI,0.363429,0.013301,3,0.358032,0.353674,0.378580
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,STTC,0.269056,0.004996,3,0.268232,0.264524,0.274413
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,CD,0.401575,0.028947,3,0.427014,0.370079,0.407632
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,HYP,0.600284,0.074632,3,0.553781,0.560703,0.686368
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,macro,0.408586,0.025447,3,0.401765,0.387245,0.436748
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,NORM,0.951134,0.000605,3,0.950785,0.951832,0.950785
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,MI,0.950617,0.001069,3,0.950000,0.950000,0.951852
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,macro,0.951096,0.000267,3,0.950941,0.950941,0.951404
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,cal_slope,macro,0.821697,0.027758,3,0.853434,0.801942,0.809716
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,ece,macro,0.038159,0.004480,3,0.035303,0.043322,0.035850
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,NORM,0.905702,0.004871,3,0.911326,0.902969,0.902811
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,MI,0.879867,0.008058,3,0.883994,0.870581,0.885025
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,STTC,0.843650,0.030784,3,0.879195,0.826132,0.825623
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,CD,0.895758,0.005572,3,0.889506,0.897569,0.900198
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,HYP,0.739651,0.018886,3,0.758744,0.739230,0.720979
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,macro,0.852925,0.010071,3,0.864553,0.847296,0.846927
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,NORM,0.083683,0.022362,3,0.078086,0.108312,0.064652
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,MI,0.834164,0.057032,3,0.852428,0.770237,0.879826
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,STTC,0.765348,0.093205,3,0.746601,0.682942,0.866502
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,CD,0.785786,0.089071,3,0.821320,0.684434,0.851605
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,HYP,0.621051,0.295182,3,0.644835,0.314696,0.903621
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.751587,0.131773,3,0.766296,0.613077,0.875388
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.615707,0.089809,3,0.636649,0.693194,0.517277
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,0.996296,0.001852,3,0.996296,0.994444,0.998148
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.988636,0.014792,3,0.998106,0.971591,0.996212
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.977104,0.009965,3,0.981818,0.965657,0.983838
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.860697,0.157263,3,0.917910,0.682836,0.981343
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,macro,0.955683,0.045813,3,0.973533,0.903632,0.989885
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,cal_slope,macro,1.132124,0.094130,3,1.208833,1.027082,1.160459
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,ece,macro,0.129009,0.013413,3,0.113834,0.133916,0.139278
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,NORM,0.839737,0.012160,3,0.851371,0.827112,0.840729
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,MI,0.808133,0.021218,3,0.815628,0.784185,0.824588
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,STTC,0.718774,0.050493,3,0.776170,0.698951,0.681200
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,CD,0.807273,0.013921,3,0.799621,0.798856,0.823342
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,HYP,0.656578,0.018132,3,0.670649,0.662968,0.636117
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,macro,0.766099,0.014761,3,0.782688,0.754414,0.761195
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,NORM,0.009236,0.011904,3,0.005038,0.022670,0.000000
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,MI,0.987339,0.016001,3,0.996264,0.968867,0.996887
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,STTC,0.964977,0.037362,3,0.982077,0.922126,0.990729
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,CD,0.977791,0.019816,3,0.986069,0.955179,0.992126
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,HYP,0.687433,0.401411,3,0.839723,0.232162,0.990415
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,macro,0.904385,0.118572,3,0.951033,0.769583,0.992539
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.140314,0.106070,3,0.093194,0.261780,0.065969
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.994949,0.008748,3,1.000000,0.984848,1.000000
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,0.997980,0.002020,3,0.997980,0.995960,1.000000
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.807214,0.295727,3,0.958955,0.466418,0.996269
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,macro,0.950036,0.076567,3,0.989234,0.861806,0.999067
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,cal_slope,macro,1.175213,0.164780,3,1.338033,1.008542,1.179064
+resnet1d18,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,ece,macro,0.210197,0.014862,3,0.213529,0.193953,0.223111
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,NORM,0.933084,0.001828,3,0.931482,0.935076,0.932695
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,MI,0.917393,0.002854,3,0.914290,0.917983,0.919906
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,STTC,0.924961,0.004168,3,0.925071,0.920740,0.929073
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,CD,0.931770,0.002790,3,0.934990,0.930060,0.930260
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,HYP,0.827834,0.000663,3,0.828446,0.827927,0.827129
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,macro,0.907008,0.000740,3,0.906856,0.906357,0.907812
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,NORM,0.244332,0.009082,3,0.254408,0.236776,0.241814
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,MI,0.384392,0.013316,3,0.396015,0.387298,0.369863
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,STTC,0.242892,0.019749,3,0.220643,0.258344,0.249691
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,CD,0.397739,0.041724,3,0.376741,0.445790,0.370684
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,HYP,0.632765,0.061493,3,0.657082,0.562833,0.678381
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,macro,0.414447,0.002392,3,0.412620,0.413566,0.417155
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,NORM,0.941361,0.009989,3,0.951832,0.931937,0.940314
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,MI,0.963580,0.012605,3,0.959259,0.977778,0.953704
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,STTC,0.927399,0.014341,3,0.910985,0.937500,0.933712
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,CD,0.954882,0.006172,3,0.961616,0.953535,0.949495
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,HYP,0.949005,0.017634,3,0.955224,0.929104,0.962687
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,macro,0.948717,0.001698,3,0.946771,0.949479,0.949899
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,cal_slope,macro,0.760403,0.036902,3,0.754477,0.799910,0.726822
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,ece,macro,0.047786,0.010426,3,0.041970,0.059823,0.041565
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,NORM,0.908043,0.002100,3,0.907810,0.910250,0.906070
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,MI,0.873756,0.007132,3,0.866315,0.880532,0.874422
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,STTC,0.864171,0.016645,3,0.875691,0.845087,0.871735
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,CD,0.901800,0.004303,3,0.899464,0.906765,0.899169
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,HYP,0.742432,0.017893,3,0.747795,0.722471,0.757030
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,macro,0.858040,0.004493,3,0.859415,0.853021,0.861685
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,NORM,0.132662,0.019993,3,0.155332,0.125105,0.117548
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,MI,0.867165,0.042780,3,0.905978,0.821295,0.874222
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,STTC,0.621343,0.000944,3,0.622373,0.620519,0.621137
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,CD,0.648900,0.040252,3,0.603876,0.681405,0.661417
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,HYP,0.501242,0.173898,3,0.496805,0.329606,0.677316
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,macro,0.659663,0.047704,3,0.657258,0.613206,0.708523
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,NORM,0.763002,0.034639,3,0.802094,0.750785,0.736126
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,MI,0.998765,0.002138,3,1.000000,0.996296,1.000000
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,STTC,0.982323,0.008540,3,0.990530,0.973485,0.982955
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,CD,0.975084,0.002333,3,0.973737,0.973737,0.977778
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,HYP,0.793532,0.144338,3,0.809701,0.641791,0.929104
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,macro,0.937426,0.038427,3,0.943492,0.896327,0.972459
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,cal_slope,macro,1.012476,0.046989,3,1.053185,1.023187,0.961056
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,ece,macro,0.111765,0.027276,3,0.092362,0.142952,0.099980
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,NORM,0.851843,0.006117,3,0.844832,0.854608,0.856090
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,MI,0.809496,0.005006,3,0.806619,0.806592,0.815276
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,STTC,0.771327,0.016478,3,0.776338,0.752926,0.784718
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,CD,0.835804,0.002324,3,0.833393,0.838030,0.835990
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,HYP,0.680588,0.018620,3,0.691196,0.659089,0.691481
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,macro,0.789812,0.007254,3,0.790476,0.782249,0.796711
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,NORM,0.028268,0.015260,3,0.045340,0.023510,0.015953
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,MI,0.994188,0.002592,3,0.995019,0.991283,0.996264
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,STTC,0.879069,0.033921,3,0.897404,0.839926,0.899876
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,CD,0.888552,0.033048,3,0.854634,0.890369,0.920654
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,HYP,0.527689,0.330362,3,0.548456,0.187433,0.847178
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,macro,0.822375,0.094379,3,0.823878,0.727253,0.915993
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,NORM,0.291099,0.086087,3,0.388482,0.259686,0.225131
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,STTC,0.992424,0.008255,3,0.998106,0.982955,0.996212
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,CD,0.990572,0.004205,3,0.985859,0.991919,0.993939
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,HYP,0.726368,0.275825,3,0.798507,0.421642,0.958955
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,macro,0.927341,0.070864,3,0.945618,0.849129,0.987277
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,cal_slope,macro,1.087074,0.043257,3,1.129026,1.042621,1.089574
+resnet1d18,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,ece,macro,0.195350,0.025618,3,0.171384,0.222349,0.192316
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,NORM,0.935740,0.000639,3,0.936467,0.935272,0.935480
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,MI,0.917983,0.001027,3,0.918952,0.916907,0.918091
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,STTC,0.928039,0.003962,3,0.932073,0.924152,0.927891
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,CD,0.928804,0.002977,3,0.927324,0.932231,0.926857
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,HYP,0.825788,0.006444,3,0.828749,0.830220,0.818395
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,macro,0.907271,0.001737,3,0.908713,0.907757,0.905343
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,NORM,0.295830,0.029487,3,0.293031,0.267842,0.326616
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,MI,0.342051,0.042598,3,0.310087,0.390411,0.325654
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,STTC,0.199423,0.028149,3,0.180470,0.231768,0.186032
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,CD,0.370684,0.046176,3,0.398546,0.317383,0.396124
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,HYP,0.653887,0.020753,3,0.629925,0.665602,0.666134
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,macro,0.391511,0.010902,3,0.379757,0.401291,0.393486
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,NORM,0.971379,0.007998,3,0.969634,0.964398,0.980105
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,MI,0.941358,0.015531,3,0.931481,0.959259,0.933333
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,STTC,0.904672,0.008748,3,0.899621,0.914773,0.899621
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,CD,0.944108,0.004205,3,0.945455,0.939394,0.947475
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,HYP,0.960199,0.017234,3,0.970149,0.970149,0.940299
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,macro,0.937584,0.007895,3,0.936677,0.945894,0.930182
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,cal_slope,macro,0.821697,0.027758,3,0.853434,0.801942,0.809716
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,ece,macro,0.038159,0.004480,3,0.035303,0.043322,0.035850
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,NORM,0.905702,0.004871,3,0.911326,0.902969,0.902811
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,MI,0.879867,0.008058,3,0.883994,0.870581,0.885025
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,STTC,0.843650,0.030784,3,0.879195,0.826132,0.825623
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,CD,0.895758,0.005572,3,0.889506,0.897569,0.900198
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,HYP,0.739651,0.018886,3,0.758744,0.739230,0.720979
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,macro,0.852925,0.010071,3,0.864553,0.847296,0.846927
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,NORM,0.153373,0.006787,3,0.149454,0.161209,0.149454
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,MI,0.804276,0.031654,3,0.768369,0.828144,0.816314
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,STTC,0.600742,0.070433,3,0.537701,0.587763,0.676761
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,CD,0.742580,0.129368,3,0.794064,0.595397,0.838280
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,HYP,0.722045,0.192425,3,0.765176,0.511715,0.889244
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,macro,0.717411,0.087203,3,0.716327,0.630755,0.805150
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,NORM,0.793019,0.028911,3,0.800000,0.817801,0.761257
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,MI,0.996914,0.002138,3,0.994444,0.998148,0.998148
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,STTC,0.964646,0.017185,3,0.977273,0.945076,0.971591
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,CD,0.972391,0.016454,3,0.979798,0.953535,0.983838
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,HYP,0.924129,0.089423,3,0.977612,0.820896,0.973881
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,macro,0.964520,0.030404,3,0.982282,0.929414,0.981865
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,cal_slope,macro,1.132124,0.094130,3,1.208833,1.027082,1.160459
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,ece,macro,0.129009,0.013413,3,0.113834,0.133916,0.139278
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,NORM,0.839737,0.012160,3,0.851371,0.827112,0.840729
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,MI,0.808133,0.021218,3,0.815628,0.784185,0.824588
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,STTC,0.718774,0.050493,3,0.776170,0.698951,0.681200
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,CD,0.807273,0.013921,3,0.799621,0.798856,0.823342
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,HYP,0.656578,0.018132,3,0.670649,0.662968,0.636117
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,macro,0.766099,0.014761,3,0.782688,0.754414,0.761195
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,NORM,0.036664,0.032370,3,0.020991,0.073887,0.015113
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,MI,0.988377,0.004673,3,0.988169,0.983811,0.993151
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,STTC,0.878863,0.036653,3,0.862176,0.853523,0.920890
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,CD,0.963658,0.039047,3,0.981829,0.918837,0.990309
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,HYP,0.825879,0.246225,3,0.953142,0.542066,0.982428
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,macro,0.914194,0.078655,3,0.946329,0.824559,0.971694
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,NORM,0.309599,0.122894,3,0.223037,0.450262,0.255497
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,MI,0.999383,0.001069,3,0.998148,1.000000,1.000000
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,STTC,0.980429,0.009343,3,0.986742,0.969697,0.984848
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,CD,0.995286,0.006494,3,0.997980,0.987879,1.000000
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,HYP,0.916667,0.134656,3,0.992537,0.761194,0.996269
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,macro,0.972941,0.037461,3,0.993852,0.929692,0.995279
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,cal_slope,macro,1.175213,0.164780,3,1.338033,1.008542,1.179064
+resnet1d18,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,ece,macro,0.210197,0.014862,3,0.213529,0.193953,0.223111
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,auroc,macro,0.000262,0.002377,3,0.001857,0.001399,-0.002470
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,far95,macro,0.003276,0.034079,3,0.003802,-0.031062,0.037089
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,NORM,-0.000698,0.000605,3,0.000000,-0.001047,-0.001047
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,MI,0.000617,0.001069,3,0.000000,0.000000,0.001852
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.000000,0.000000,3,0.000000,0.000000,0.000000
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,CD,0.000000,0.000000,3,0.000000,0.000000,0.000000
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,HYP,-0.001244,0.002154,3,-0.003731,0.000000,0.000000
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,auroc,macro,-0.005115,0.009962,3,0.005138,-0.005725,-0.014758
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.099711,0.111236,3,0.114206,-0.018061,0.202990
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,-0.175916,0.074897,3,-0.165445,-0.106806,-0.255497
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,-0.001235,0.001069,3,-0.001852,0.000000,-0.001852
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,-0.005682,0.016834,3,0.000000,-0.024621,0.007576
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.010101,0.019897,3,0.032323,-0.006061,0.004040
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.073383,0.100838,3,0.111940,-0.041045,0.149254
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,auroc,macro,-0.023713,0.014316,3,-0.007788,-0.027834,-0.035516
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,far95,macro,0.088490,0.068754,3,0.130032,0.009129,0.126309
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,-0.198953,0.107175,3,-0.286911,-0.079581,-0.230366
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,0.000000,0.000000,3,0.000000,0.000000,0.000000
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,-0.001894,0.006561,3,0.001894,-0.009470,0.001894
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,0.011448,0.011126,3,0.024242,0.006061,0.004040
+resnet1d18,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.088308,0.126334,3,0.179104,-0.055970,0.141791
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,NORM,0.939890,0.001500,3,0.938198,0.941056,0.940417
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,MI,0.925716,0.002870,3,0.928065,0.922518,0.926565
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,STTC,0.928469,0.002822,3,0.928755,0.931137,0.925514
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,CD,0.935120,0.003144,3,0.938750,0.933376,0.933234
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,HYP,0.829979,0.003188,3,0.830886,0.826436,0.832615
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,auroc,macro,0.911835,0.001023,3,0.912931,0.910905,0.911669
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,NORM,0.230898,0.009082,3,0.233417,0.220823,0.238455
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,MI,0.360938,0.010369,3,0.364259,0.349315,0.369240
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,STTC,0.272765,0.021590,3,0.284920,0.247837,0.285538
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,CD,0.362003,0.036954,3,0.338583,0.342823,0.404603
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,HYP,0.569578,0.045121,3,0.532481,0.619808,0.556443
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,far95,macro,0.391321,0.012007,3,0.380061,0.389946,0.403956
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,CD,0.952189,0.001166,3,0.953535,0.951515,0.951515
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,sens_at_thr,macro,0.951110,0.000292,3,0.951446,0.950941,0.950941
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,cal_slope,macro,0.799475,0.060069,3,0.780810,0.866661,0.750955
+tcn,clean,a,(a) unfiltered train / unfiltered eval,clean,clean_fold9,ece,macro,0.040786,0.011992,3,0.036203,0.031761,0.054394
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,NORM,0.909605,0.004682,3,0.908379,0.914778,0.905659
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,MI,0.877017,0.006129,3,0.878762,0.882085,0.870205
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,STTC,0.895001,0.013476,3,0.881447,0.908397,0.895159
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,CD,0.896222,0.005835,3,0.901719,0.896849,0.890100
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,HYP,0.761882,0.005767,3,0.761002,0.768039,0.756605
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,auroc,macro,0.867946,0.005441,3,0.866262,0.874030,0.863545
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,NORM,0.149174,0.011086,3,0.161209,0.146935,0.139379
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,MI,0.840183,0.040432,3,0.874844,0.795766,0.849938
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,STTC,0.777297,0.044191,3,0.796044,0.726823,0.809023
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,CD,0.918837,0.068363,3,0.840097,0.953362,0.963053
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,HYP,0.680689,0.128878,3,0.592119,0.828541,0.621406
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,far95,macro,0.804251,0.025815,3,0.775776,0.826123,0.810855
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.795113,0.031973,3,0.826178,0.796859,0.762304
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,MI,0.992593,0.001852,3,0.992593,0.994444,0.990741
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.999369,0.001093,3,1.000000,0.998106,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,CD,0.998653,0.002333,3,0.995960,1.000000,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.937811,0.044202,3,0.910448,0.988806,0.914179
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,sens_at_thr,macro,0.982106,0.011484,3,0.974750,0.995339,0.976230
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,cal_slope,macro,1.326594,0.155353,3,1.268174,1.502687,1.208921
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_+0dB,clean_fold9,ece,macro,0.102606,0.016137,3,0.119752,0.087716,0.100350
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,NORM,0.834018,0.020063,3,0.815895,0.855577,0.830582
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,MI,0.783335,0.022359,3,0.776824,0.808227,0.764955
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,STTC,0.803973,0.021480,3,0.782089,0.825026,0.804803
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,CD,0.819732,0.016496,3,0.813187,0.838496,0.807513
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,HYP,0.668452,0.021716,3,0.650581,0.692621,0.662154
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,auroc,macro,0.781902,0.019385,3,0.767715,0.803990,0.774001
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,NORM,0.061853,0.036351,3,0.103275,0.047019,0.035264
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,MI,0.996887,0.002714,3,0.998755,0.998132,0.993773
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,STTC,0.992995,0.002340,3,0.991347,0.995674,0.991965
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,CD,0.997779,0.003847,3,0.993337,1.000000,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,HYP,0.832623,0.145445,3,0.781150,0.996805,0.719915
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,far95,macro,0.955071,0.037605,3,0.941147,0.997653,0.926413
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.368237,0.095399,3,0.472251,0.347644,0.284817
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,STTC,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,CD,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.929104,0.069105,3,0.925373,1.000000,0.861940
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,sens_at_thr,macro,0.982276,0.017276,3,0.981343,1.000000,0.965485
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,cal_slope,macro,1.538502,0.362558,3,1.316453,1.956884,1.342168
+tcn,clean,a,(a) unfiltered train / unfiltered eval,mixed_-6dB,clean_fold9,ece,macro,0.168150,0.019015,3,0.189867,0.160094,0.154489
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,NORM,0.940263,0.002161,3,0.937821,0.941039,0.941929
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,MI,0.928067,0.003828,3,0.929605,0.923709,0.930888
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,STTC,0.930130,0.002671,3,0.930830,0.932381,0.927179
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,CD,0.938445,0.001378,3,0.940029,0.937782,0.937522
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,HYP,0.836047,0.002226,3,0.834282,0.835311,0.838548
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,auroc,macro,0.914590,0.000588,3,0.914513,0.914044,0.915213
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,NORM,0.221103,0.008410,3,0.224181,0.211587,0.227540
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,MI,0.326899,0.010910,3,0.326276,0.316314,0.338107
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,STTC,0.269056,0.010746,3,0.265142,0.260816,0.281211
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,CD,0.309913,0.023508,3,0.306481,0.288310,0.334949
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,HYP,0.583777,0.030390,3,0.572417,0.618211,0.560703
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,far95,macro,0.372411,0.005731,3,0.367579,0.370913,0.378742
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.951389,0.001093,3,0.952652,0.950758,0.950758
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,CD,0.952862,0.002333,3,0.951515,0.951515,0.955556
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,macro,0.951436,0.000505,3,0.951415,0.950941,0.951951
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,cal_slope,macro,0.769131,0.048671,3,0.749724,0.824512,0.733158
+tcn,clean,b,(b) unfiltered train / band-pass eval,clean_bp,clean_fold9_bp,ece,macro,0.041625,0.005981,3,0.044794,0.034727,0.045355
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,NORM,0.919656,0.002371,3,0.917127,0.921829,0.920014
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,MI,0.897294,0.001951,3,0.895105,0.898847,0.897931
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,STTC,0.890501,0.013273,3,0.878185,0.904560,0.888757
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,CD,0.918265,0.003756,3,0.922435,0.917210,0.915149
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,HYP,0.777100,0.010841,3,0.767204,0.788687,0.775407
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,macro,0.880563,0.005198,3,0.876011,0.886226,0.879452
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,NORM,0.090120,0.005957,3,0.096558,0.089001,0.084803
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,MI,0.810295,0.041267,3,0.847447,0.765878,0.817559
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,STTC,0.731150,0.059278,3,0.744747,0.666255,0.782447
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,CD,0.719564,0.086957,3,0.634161,0.716535,0.807995
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,HYP,0.554668,0.127581,3,0.416933,0.668797,0.578275
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.703919,0.042875,3,0.660822,0.704366,0.746569
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.688307,0.010062,3,0.697382,0.690052,0.677487
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,0.996914,0.002138,3,0.998148,0.994444,0.998148
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.996212,0.003788,3,0.996212,0.992424,1.000000
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.986532,0.005084,3,0.981818,0.985859,0.991919
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.891791,0.078978,3,0.802239,0.951493,0.921642
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,macro,0.967862,0.020203,3,0.944604,0.981055,0.977927
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,cal_slope,macro,1.165338,0.092119,3,1.128675,1.270143,1.097196
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,ece,macro,0.107758,0.030070,3,0.141767,0.084690,0.096819
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,NORM,0.880436,0.009466,3,0.870139,0.888760,0.882410
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,MI,0.838347,0.007967,3,0.830193,0.846113,0.838736
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,STTC,0.813796,0.024386,3,0.798523,0.841919,0.800945
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,CD,0.868551,0.004381,3,0.870779,0.871371,0.863504
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,HYP,0.747449,0.023765,3,0.722871,0.770308,0.749167
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,macro,0.829716,0.012822,3,0.818501,0.843694,0.826952
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,NORM,0.005598,0.003179,3,0.009236,0.003359,0.004198
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,MI,0.993358,0.004504,3,0.995641,0.988169,0.996264
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,STTC,0.975072,0.013057,3,0.973424,0.962917,0.988875
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,CD,0.979205,0.024002,3,0.951545,0.991520,0.994549
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,HYP,0.716542,0.279746,3,0.395634,0.908946,0.845048
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,macro,0.916044,0.075404,3,0.829061,0.962888,0.956184
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.160908,0.039878,3,0.204188,0.152880,0.125654
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.998737,0.001093,3,0.998106,0.998106,1.000000
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,0.999327,0.001166,3,0.997980,1.000000,1.000000
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.891791,0.161959,3,0.705224,0.996269,0.973881
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,macro,0.972464,0.040902,3,0.925327,0.998594,0.993470
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,cal_slope,macro,1.619671,0.193212,3,1.479026,1.839977,1.540009
+tcn,clean,b,(b) unfiltered train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,ece,macro,0.196303,0.026299,3,0.224587,0.172588,0.191734
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,NORM,0.940056,0.001230,3,0.939680,0.941431,0.939058
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,MI,0.927329,0.002072,3,0.925881,0.926403,0.929703
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,STTC,0.932345,0.001121,3,0.931051,0.933027,0.932955
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,CD,0.939884,0.001482,3,0.938414,0.941378,0.939861
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,HYP,0.836858,0.003920,3,0.835041,0.834177,0.841357
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,auroc,macro,0.915294,0.001287,3,0.914013,0.915283,0.916587
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,NORM,0.219423,0.003496,3,0.218304,0.216625,0.223342
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,MI,0.341220,0.009045,3,0.349938,0.331880,0.341843
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,STTC,0.265760,0.007493,3,0.270087,0.270087,0.257108
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,CD,0.294569,0.014350,3,0.302241,0.303452,0.278013
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,HYP,0.580760,0.029611,3,0.605431,0.588924,0.547923
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,far95,macro,0.370577,0.013113,3,0.381924,0.373586,0.356222
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,MI,0.950617,0.001069,3,0.950000,0.950000,0.951852
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.951389,0.001093,3,0.950758,0.952652,0.950758
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,CD,0.952189,0.001166,3,0.951515,0.953535,0.951515
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,sens_at_thr,macro,0.951422,0.000490,3,0.950941,0.951920,0.951404
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,cal_slope,macro,0.886288,0.037352,3,0.908332,0.907371,0.843162
+tcn,clean,c,(c) bandpass_train / band-pass eval,clean_bp,clean_fold9_bp,ece,macro,0.036342,0.007835,3,0.036807,0.043935,0.028286
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,NORM,0.913469,0.002066,3,0.915379,0.911276,0.913751
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,MI,0.891657,0.004799,3,0.896715,0.887167,0.891090
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,STTC,0.860498,0.019907,3,0.837533,0.872863,0.871096
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,CD,0.907124,0.002948,3,0.910390,0.906322,0.904660
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,HYP,0.764226,0.003242,3,0.767964,0.762542,0.762173
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,auroc,macro,0.867395,0.001579,3,0.865596,0.868034,0.868554
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,NORM,0.080884,0.022061,3,0.094039,0.055416,0.093199
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,MI,0.898506,0.017132,3,0.897883,0.915940,0.881694
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,STTC,0.833539,0.020314,3,0.815204,0.855377,0.830037
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,CD,0.841308,0.063995,3,0.878256,0.878256,0.767414
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,HYP,0.392084,0.114646,3,0.356763,0.520234,0.299255
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.741359,0.049070,3,0.737026,0.792452,0.694600
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.630366,0.081642,3,0.675393,0.536126,0.679581
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.994318,0.006829,3,0.986742,1.000000,0.996212
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.993266,0.005084,3,0.993939,0.997980,0.987879
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.764925,0.089630,3,0.735075,0.865672,0.694030
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,macro,0.938127,0.024518,3,0.928939,0.965913,0.919530
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,cal_slope,macro,1.490316,0.044045,3,1.507531,1.523154,1.440264
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_+0dB_bp,clean_fold9_bp,ece,macro,0.125526,0.021286,3,0.132098,0.101729,0.142750
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,NORM,0.859949,0.004192,3,0.863583,0.860901,0.855364
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,MI,0.822132,0.009763,3,0.831237,0.823337,0.811824
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,STTC,0.745770,0.026999,3,0.715587,0.767621,0.754102
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,CD,0.835255,0.010163,3,0.840599,0.841630,0.823535
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,HYP,0.705323,0.005351,3,0.711096,0.704345,0.700529
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,auroc,macro,0.793686,0.005361,3,0.792420,0.799567,0.789071
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,NORM,0.003359,0.002519,3,0.003359,0.000840,0.005877
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,MI,0.999585,0.000359,3,0.999377,1.000000,0.999377
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,STTC,0.990935,0.006551,3,0.983931,0.996910,0.991965
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,CD,0.997173,0.004382,3,0.999394,1.000000,0.992126
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,HYP,0.325701,0.160821,3,0.206070,0.508520,0.262513
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,far95,macro,0.828349,0.042187,3,0.797193,0.876357,0.811496
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,0.099127,0.057299,3,0.124607,0.033508,0.139267
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.999369,0.001093,3,0.998106,1.000000,1.000000
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,0.606965,0.160506,3,0.496269,0.791045,0.533582
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,macro,0.901583,0.040290,3,0.873594,0.947761,0.883396
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,cal_slope,macro,1.957256,0.132755,3,1.999790,2.063532,1.808447
+tcn,clean,c,(c) bandpass_train / band-pass eval,mixed_-6dB_bp,clean_fold9_bp,ece,macro,0.201431,0.018012,3,0.208138,0.181028,0.215128
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,NORM,0.940263,0.002161,3,0.937821,0.941039,0.941929
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,MI,0.928067,0.003828,3,0.929605,0.923709,0.930888
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,STTC,0.930130,0.002671,3,0.930830,0.932381,0.927179
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,CD,0.938445,0.001378,3,0.940029,0.937782,0.937522
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,HYP,0.836047,0.002226,3,0.834282,0.835311,0.838548
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,auroc,macro,0.914590,0.000588,3,0.914513,0.914044,0.915213
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,NORM,0.208508,0.009362,3,0.204870,0.201511,0.219144
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,MI,0.390826,0.018859,3,0.399128,0.369240,0.404110
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,STTC,0.225587,0.024348,3,0.233004,0.198393,0.245365
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,CD,0.311528,0.023320,3,0.311326,0.288310,0.334949
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,HYP,0.574547,0.047606,3,0.537806,0.628328,0.557508
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,far95,macro,0.375622,0.008548,3,0.370316,0.371068,0.385483
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,NORM,0.940314,0.001814,3,0.938220,0.941361,0.941361
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,MI,0.964198,0.001069,3,0.964815,0.962963,0.964815
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,STTC,0.928662,0.004374,3,0.933712,0.926136,0.926136
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,CD,0.952862,0.002333,3,0.951515,0.951515,0.955556
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,HYP,0.947761,0.003731,3,0.944030,0.951493,0.947761
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,sens_at_thr,macro,0.948371,0.000299,3,0.948518,0.948027,0.948567
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,cal_slope,macro,0.769131,0.048671,3,0.749724,0.824512,0.733158
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,clean_bp,clean_fold9,ece,macro,0.041625,0.005981,3,0.044794,0.034727,0.045355
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,NORM,0.919656,0.002371,3,0.917127,0.921829,0.920014
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,MI,0.897294,0.001951,3,0.895105,0.898847,0.897931
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,STTC,0.890501,0.013273,3,0.878185,0.904560,0.888757
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,CD,0.918265,0.003756,3,0.922435,0.917210,0.915149
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,HYP,0.777100,0.010841,3,0.767204,0.788687,0.775407
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,auroc,macro,0.880563,0.005198,3,0.876011,0.886226,0.879452
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,NORM,0.079485,0.001283,3,0.079765,0.080605,0.078086
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,MI,0.872354,0.038227,3,0.907846,0.831880,0.877335
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,STTC,0.642975,0.089705,3,0.676143,0.541409,0.711372
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,CD,0.722592,0.083086,3,0.642035,0.717747,0.807995
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,HYP,0.536741,0.173115,3,0.349308,0.690628,0.570288
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,far95,macro,0.693666,0.048981,3,0.643833,0.695416,0.741747
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,NORM,0.639791,0.008947,3,0.649215,0.631414,0.638743
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,MI,0.998148,0.001852,3,1.000000,0.996296,0.998148
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,STTC,0.989268,0.005786,3,0.990530,0.982955,0.994318
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,CD,0.987205,0.004205,3,0.983838,0.985859,0.991919
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,HYP,0.868159,0.126334,3,0.723881,0.958955,0.921642
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,sens_at_thr,macro,0.960695,0.031373,3,0.924562,0.981016,0.976507
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,cal_slope,macro,1.165338,0.092119,3,1.128675,1.270143,1.097196
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_+0dB_bp,clean_fold9,ece,macro,0.107758,0.030070,3,0.141767,0.084690,0.096819
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,NORM,0.880436,0.009466,3,0.870139,0.888760,0.882410
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,MI,0.838347,0.007967,3,0.830193,0.846113,0.838736
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,STTC,0.813796,0.024386,3,0.798523,0.841919,0.800945
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,CD,0.868551,0.004381,3,0.870779,0.871371,0.863504
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,HYP,0.747449,0.023765,3,0.722871,0.770308,0.749167
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,auroc,macro,0.829716,0.012822,3,0.818501,0.843694,0.826952
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,NORM,0.003079,0.000485,3,0.003359,0.003359,0.002519
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,MI,0.997094,0.002357,3,0.998755,0.994396,0.998132
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,STTC,0.934281,0.057253,3,0.949938,0.870828,0.982077
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,CD,0.980416,0.022413,3,0.954573,0.992126,0.994549
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,HYP,0.681931,0.350800,3,0.280618,0.930245,0.834931
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,far95,macro,0.898431,0.088776,3,0.795971,0.946899,0.952422
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,NORM,0.116230,0.018935,3,0.134031,0.118325,0.096335
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,STTC,0.998106,0.001894,3,0.998106,0.996212,1.000000
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,CD,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,HYP,0.856965,0.222174,3,0.600746,0.996269,0.973881
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,sens_at_thr,macro,0.963768,0.055522,3,0.899713,0.998120,0.993470
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,cal_slope,macro,1.619671,0.193212,3,1.479026,1.839977,1.540009
+tcn,clean,b*,(b) D-46 diagnostic: clean_fold9 thr,mixed_-6dB_bp,clean_fold9,ece,macro,0.196303,0.026299,3,0.224587,0.172588,0.191734
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,NORM,0.940056,0.001230,3,0.939680,0.941431,0.939058
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,MI,0.927329,0.002072,3,0.925881,0.926403,0.929703
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,STTC,0.932345,0.001121,3,0.931051,0.933027,0.932955
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,CD,0.939884,0.001482,3,0.938414,0.941378,0.939861
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,HYP,0.836858,0.003920,3,0.835041,0.834177,0.841357
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,auroc,macro,0.915294,0.001287,3,0.914013,0.915283,0.916587
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,NORM,0.267003,0.039131,3,0.255248,0.310663,0.235097
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,MI,0.281029,0.017056,3,0.299502,0.277709,0.265878
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,STTC,0.192213,0.015842,3,0.207046,0.175525,0.194067
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,CD,0.258429,0.028054,3,0.250757,0.235009,0.289522
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,HYP,0.669152,0.037642,3,0.650692,0.644302,0.712460
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,far95,macro,0.350206,0.016247,3,0.351999,0.333136,0.365482
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,NORM,0.970681,0.011660,3,0.972775,0.981152,0.958115
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,MI,0.925309,0.006503,3,0.931481,0.918519,0.925926
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,STTC,0.915404,0.013303,3,0.928030,0.901515,0.916667
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,CD,0.940741,0.016822,3,0.935354,0.927273,0.959596
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,HYP,0.966418,0.007463,3,0.958955,0.966418,0.973881
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,sens_at_thr,macro,0.936968,0.007899,3,0.938455,0.928431,0.944017
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,cal_slope,macro,0.886288,0.037352,3,0.908332,0.907371,0.843162
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),clean_bp,clean_fold9,ece,macro,0.036342,0.007835,3,0.036807,0.043935,0.028286
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,NORM,0.913469,0.002066,3,0.915379,0.911276,0.913751
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,MI,0.891657,0.004799,3,0.896715,0.887167,0.891090
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,STTC,0.860498,0.019907,3,0.837533,0.872863,0.871096
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,CD,0.907124,0.002948,3,0.910390,0.906322,0.904660
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,HYP,0.764226,0.003242,3,0.767964,0.762542,0.762173
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,auroc,macro,0.867395,0.001579,3,0.865596,0.868034,0.868554
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,NORM,0.137699,0.021091,3,0.149454,0.150294,0.113350
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,MI,0.822748,0.037928,3,0.844956,0.844334,0.778954
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,STTC,0.676349,0.026231,3,0.697775,0.647095,0.684178
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,CD,0.772461,0.032782,3,0.780133,0.736523,0.800727
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,HYP,0.614661,0.125197,3,0.472311,0.664004,0.707668
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,far95,macro,0.721555,0.022079,3,0.698794,0.722989,0.742882
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,NORM,0.779058,0.048304,3,0.816754,0.795812,0.724607
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,MI,0.996914,0.001069,3,0.998148,0.996296,0.996296
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,STTC,0.982323,0.006651,3,0.975379,0.988636,0.982955
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,CD,0.987879,0.000000,3,0.987879,0.987879,0.987879
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,HYP,0.883085,0.066887,3,0.805970,0.925373,0.917910
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,sens_at_thr,macro,0.962550,0.018007,3,0.941844,0.974546,0.971260
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,cal_slope,macro,1.490316,0.044045,3,1.507531,1.523154,1.440264
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_+0dB_bp,clean_fold9,ece,macro,0.125526,0.021286,3,0.132098,0.101729,0.142750
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,NORM,0.859949,0.004192,3,0.863583,0.860901,0.855364
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,MI,0.822132,0.009763,3,0.831237,0.823337,0.811824
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,STTC,0.745770,0.026999,3,0.715587,0.767621,0.754102
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,CD,0.835255,0.010163,3,0.840599,0.841630,0.823535
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,HYP,0.705323,0.005351,3,0.711096,0.704345,0.700529
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,auroc,macro,0.793686,0.005361,3,0.792420,0.799567,0.789071
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,NORM,0.018472,0.005817,3,0.025189,0.015113,0.015113
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,MI,0.998132,0.001078,3,0.998755,0.998755,0.996887
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,STTC,0.958591,0.011792,3,0.947466,0.957355,0.970952
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,CD,0.995356,0.002127,3,0.997577,0.993337,0.995154
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,HYP,0.679979,0.244082,3,0.401491,0.781683,0.856763
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,far95,macro,0.908014,0.063068,3,0.836322,0.932782,0.954939
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,NORM,0.241885,0.035786,3,0.279581,0.237696,0.208377
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,MI,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,STTC,0.996212,0.003788,3,0.992424,1.000000,0.996212
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,CD,1.000000,0.000000,3,1.000000,1.000000,1.000000
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,HYP,0.859453,0.160506,3,0.675373,0.932836,0.970149
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,sens_at_thr,macro,0.963916,0.040890,3,0.916949,0.983209,0.991590
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,cal_slope,macro,1.957256,0.132755,3,1.999790,2.063532,1.808447
+tcn,clean,c*,(c) D-46 diagnostic: clean_fold9 thr (locked on unfiltered input),mixed_-6dB_bp,clean_fold9,ece,macro,0.201431,0.018012,3,0.208138,0.181028,0.215128
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,auroc,macro,0.000704,0.001045,3,-0.000500,0.001239,0.001374
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,far95,macro,-0.001834,0.018842,3,0.014345,0.002673,-0.022521
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,NORM,0.000000,0.000000,3,0.000000,0.000000,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,MI,0.000617,0.001069,3,0.000000,0.000000,0.001852
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,STTC,0.000000,0.001894,3,-0.001894,0.001894,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,CD,-0.000673,0.003086,3,0.000000,0.002020,-0.004040
+tcn,clean,c_minus_b,"(c) − (b), paired",clean_bp,clean_fold9_bp,sens_at_thr,HYP,0.000000,0.000000,3,0.000000,0.000000,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,auroc,macro,-0.013168,0.004358,3,-0.010415,-0.018192,-0.010898
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,far95,macro,0.037440,0.077659,3,0.076204,0.088086,-0.051969
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,NORM,-0.057941,0.083994,3,-0.021990,-0.153927,0.002094
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,MI,0.003086,0.002138,3,0.001852,0.005556,0.001852
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,STTC,-0.001894,0.008679,3,-0.009470,0.007576,-0.003788
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,CD,0.006734,0.009331,3,0.012121,0.012121,-0.004040
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_+0dB_bp,clean_fold9_bp,sens_at_thr,HYP,-0.126866,0.087746,3,-0.067164,-0.085821,-0.227612
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,auroc,macro,-0.036030,0.009165,3,-0.026080,-0.044127,-0.037881
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,far95,macro,-0.087696,0.056419,3,-0.031868,-0.086531,-0.144688
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,NORM,-0.061780,0.068256,3,-0.079581,-0.119372,0.013613
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,MI,0.000000,0.000000,3,0.000000,0.000000,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,STTC,0.000631,0.001093,3,0.000000,0.001894,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,CD,0.000673,0.001166,3,0.002020,0.000000,0.000000
+tcn,clean,c_minus_b,"(c) − (b), paired",mixed_-6dB_bp,clean_fold9_bp,sens_at_thr,HYP,-0.284826,0.134656,3,-0.208955,-0.205224,-0.440299
