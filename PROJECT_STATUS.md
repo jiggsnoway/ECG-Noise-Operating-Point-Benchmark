@@ -1,8 +1,8 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-06. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-07. Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Next phase: Phase 4B-2.3 — BiMamba-2 3 clean deterministic finals (`run_final --regime clean`), then 4B-2.4 (3 noise-aware finals), both from the HPO commit (D-57)**, each only after PI approval. BiMamba-2 HPO (10 + 4 trials, chunks 4B-2.1 / 2.2a / 2.2b) is complete and awaiting PI review.
+**Phase 4 is complete (all six architectures: HPO + 6 deterministic finals each, Fold-9 validation only). Next: Phase 5, only after PI approval and scope decision** (recommended: FAR-aware `fa_asymmetric` loss ablation + `bandpass_train=True` pipeline check; `docs/PHASE_4B2_REPORT.md` §8). Fold 10 remains sealed.
 
 ---
 
@@ -51,7 +51,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 4B-1b | S4D 6 final runs (all `1776f9d`, `dirty: false`, exit 0, zero stalls, 115 min); 5-model comparison | `e88b582` | `docs/PHASE_4B1b_REPORT.md` |
 | 4B-2a | D-55/D-56; Colab install policy (keep platform torch, missing-only installs, time-limited Triton-only mamba-ssm), Drive resume snapshots, clean BiMamba-2 upload bundle | `449602d` | this file, `docs/decision_log.md` |
 | 4B-2.1 | D-57 (BiMamba-2 local, chunked); `--stage all`, `--stop-after-trials`, `--regime` flags + sampler-state resume; noise-aware HPO trials 0–4 | `bc50ace` (pre-HPO) | `docs/PHASE_4B2_HPO_REPORT.md` |
-| 4B-2.2a/b | BiMamba-2 noise-aware trials 5–9 (resumed study) + 4 clean trials; tuned configs; zero standby stalls | commit after (configs + report) | `docs/PHASE_4B2_HPO_REPORT.md` |
+| 4B-2.2a/b | BiMamba-2 noise-aware trials 5–9 (resumed study) + 4 clean trials; tuned configs; zero standby stalls | `6fc8ff5` | `docs/PHASE_4B2_HPO_REPORT.md` |
+| 4B-2.3 / 4B-2.4 | BiMamba-2 3 clean + 3 noise-aware deterministic finals (two chunks, one commit), all `dirty: false`; 6-model Fold-9 comparison | `6fc8ff5` (runs); commit after (tables + report) | `docs/PHASE_4B2_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -152,19 +153,29 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 - 7.45 h over 3 sessions, epoch median 153.25 s (HPO mode), peak VRAM 3.14 GB, GPU ≤ 64 °C, zero standby stalls (clean trial 3 slowed by interactive laptop use; timing only).
 - Finals projection: 3 clean ~2.3–3.0 h, 3 noise-aware ~3.1–4.5 h, ceiling ~7.4 h per chunk.
 
+## 5i. Verified Fold-9 headline results — BiMamba-2 (protocol D-38, max 50 epochs D-44; `results/tables/phase4b2_val_bimamba2_summary.md`)
+| Metric | clean | noise_aware |
+|---|---|---|
+| Clean AUROC | 0.9071 ± 0.0003 | 0.9098 ± 0.0021 |
+| 0 dB / −6 dB AUROC | 0.8566 / 0.7638 | 0.8976 / 0.8760 |
+| Clean / 0 dB / −6 dB FAR@95 | 0.4240 / 0.7328 / 0.8581 | 0.4073 / 0.5232 / 0.6666 |
+| −6 dB calibration slope | 0.975 ± 0.149 | 0.829 ± 0.043 |
+- Clean-trained BiMamba-2 is clearly more noise-robust than clean-trained S4D (−6 dB AUROC 0.764 vs 0.706, disease sensitivity kept, slope near 1); noise-aware, the two SSMs converge (−6 dB AUROC 0.876 vs 0.875). Noise-aware BiMamba-2 has the highest −6 dB FAR of the six models (0.667 ± 0.101; ResNet18-1D lowest at 0.563), with −6 dB macro sensitivity 0.976 at the clean thresholds. Per-class sensitivity: `results/tables/phase4b2_sens_bimamba2.md`; 6-model table: `results/tables/phase4_val_6models.md`.
+- Cost: deterministic epoch ~153 s (3.3× S4D), VRAM 3.13 GB, 6 finals 5.9 h; zero standby stalls.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
-| Decision log (D-01…D-52) | `docs/decision_log.md` |
+| Decision log (D-01…D-57) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
-| Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/bilstm_{clean,noise_aware}.yaml` (max 50) |
+| Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/{bilstm,s4d,bimamba2}_{clean,noise_aware}.yaml` (max 50) |
 | Frozen data/noise config | `configs/phase1_data_noise.yaml`, `data/splits/nstdb_partitions.json` |
-| HPO logs | `results/hpo/{resnet1d18,tcn,transformer1d,bilstm}_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
+| HPO logs | `results/hpo/{resnet1d18,tcn,transformer1d,bilstm,s4d,bimamba2}_hpo.csv`, `results/hpo/trials/` (Optuna `.db` git-ignored) |
 | Active final runs | `results/runs/final_<model>_<regime>_bce_s<seed>/` (7 files incl. `best.pt`; git-ignored) |
 | Archived cosine runs (superseded, D-42) | `results/runs/_archive_cosine_resnet18/`; tables `results/tables/phase3a1_cosine_*`; logs `logs/_archive_cosine_resnet18/` |
 | Superseded dirty run (kept) | `results/runs/_superseded_dirty/final_resnet1d18_clean_bce_s42/` |
-| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a2_{val,train,sens}_tcn.*`, `phase3b1_{val,train,sens}_transformer1d.*`, `phase3b2_{val,train,sens}_bilstm.*`, `phase3a_val_cnn_baselines.{csv,md}`, `phase3_val_baselines.{csv,md}` (cumulative), `phase3a1b_before_after_resnet18.md` |
+| Aggregated tables | `results/tables/phase3a1_{val,train,sens}_resnet18.*`, `phase3a2_{val,train,sens}_tcn.*`, `phase3b1_{val,train,sens}_transformer1d.*`, `phase3b2_{val,train,sens}_bilstm.*`, `phase3a_val_cnn_baselines.{csv,md}`, `phase3_val_baselines.{csv,md}`, `phase4b1_{val,train,sens}_s4d.*`, `phase4b2_{val,train,sens}_bimamba2.*`, `phase4_val_6models.{csv,md}` (cumulative, all 6), `phase3a1b_before_after_resnet18.md` |
 | Phase 1 benchmark (epoch time / VRAM, all models) | `results/tables/phase1_epoch_benchmark.json`, `docs/computational_feasibility.md` |
 | Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
@@ -192,8 +203,9 @@ Approved or explicitly scheduled by the PI:
 - **4B-1b:** S4D 6 deterministic final runs (local) — done, approved (D-55).
 - **4B-2a:** Colab pre-upload audit + bundle — done; Colab placement superseded by D-57 (kit kept for Phase 7).
 - **4B-2.1:** BiMamba-2 local noise-aware HPO trials 0–4 (D-57) — done, approved.
-- **4B-2.2a / 4B-2.2b:** noise-aware trials 5–9 + 4 clean trials, tuned configs committed — done (awaiting PI review).
-- **4B-2.3 / 4B-2.4:** 3 clean, then 3 noise-aware deterministic finals (same clean commit). **NEXT, after approval.**
+- **4B-2.2a / 4B-2.2b:** noise-aware trials 5–9 + 4 clean trials, tuned configs committed — done, approved.
+- **4B-2.3 / 4B-2.4:** 3 clean, then 3 noise-aware deterministic finals (same clean commit) + 6-model comparison — done (awaiting PI review). **Phase 4 complete.**
+- **5:** scope to be decided by the PI (recommendation in `docs/PHASE_4B2_REPORT.md` §8). **NEXT, after approval.**
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **5:** `bandpass_train=True` training runs (deferred from Phase 3, D-30).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
