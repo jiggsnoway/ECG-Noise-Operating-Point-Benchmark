@@ -29,8 +29,10 @@ def _diff(a, b, path=""):
 
 
 # ============================================================ configs: exactly one key changed
-@pytest.mark.parametrize("model", MODELS)
-@pytest.mark.parametrize("ablation", sorted(ABLATIONS))
+CONFIG_CASES = [(m, ab) for m in MODELS for ab in sorted(ABLATIONS)] + [("bimamba2", "fa_loss")]   # 5B: D-59
+
+
+@pytest.mark.parametrize("model,ablation", CONFIG_CASES)
 def test_ablation_config_changes_exactly_one_key(model, ablation):
     spec = ABLATIONS[ablation]
     tuned = _load(ROOT / "configs" / "tuned" / f"{run_ablation.SHORT[model]}_{spec['regime']}.yaml")
@@ -45,6 +47,21 @@ def test_ablation_config_changes_exactly_one_key(model, ablation):
 def test_ablation_configs_on_disk_match_generator():
     from scripts.make_ablation_configs import main
     assert main(["--check"]) == 0
+    assert main(["--check", "--models", "bimamba2", "--ablations", "fa_loss"]) == 0
+
+
+def test_bimamba2_fa_config_phase5b_scope():
+    """D-59: BiMamba-2 gets only the fa_loss ablation (no bandpass_train config), inherits max 50 epochs and the
+    locked Phase 2 loss parameters, and its runs get distinct ablation_ ids."""
+    cfg = _load(ablation_config_path("bimamba2", "fa_loss"))
+    assert cfg["experiment"]["loss"] == "fa_asymmetric" and cfg["experiment"]["regime"] == "noise_aware"
+    assert cfg["optim"]["epochs"] == 50 and cfg["data"]["bandpass_train"] is False
+    assert cfg["loss_params"]["fa_asymmetric"] == {"gamma_pos": 0.0, "gamma_neg": 2.0, "margin": 0.05}
+    assert ablation_config_path("bimamba2", "fa_loss").read_text(encoding="utf-8").startswith("# Phase 5B ablation")
+    assert not ablation_config_path("bimamba2", "bandpass_train").exists()
+    assert [j[0] for j in plan(["bimamba2"], ["fa_loss"], [42, 123, 456])] == [
+        "ablation_bimamba2_noise_aware_fa_s42", "ablation_bimamba2_noise_aware_fa_s123",
+        "ablation_bimamba2_noise_aware_fa_s456"]
 
 
 # ============================================================ run ids never collide with core runs
@@ -192,3 +209,13 @@ def test_threshold_policy_table_matches_run_artifacts():
                    & (df["class"] == "macro")].iloc[0]
             assert [r["s42"], r["s123"], r["s456"]] == pytest.approx(per_seed, abs=1e-12)
             assert r["mean"] == pytest.approx(np.mean(per_seed), abs=1e-12)
+
+
+def test_phase5a_fa_table_unchanged_by_3model_support():
+    """Generalising fa_loss() for the 3-model table must not change the committed Phase 5A table."""
+    from experiments.phase5a_tables import FA3_METRICS, fa_loss
+    _, md, _ = fa_loss(None)
+    committed = (ROOT / "results" / "tables" / "phase5a_val_fa_loss.md").read_text(encoding="utf-8").splitlines()
+    assert md == committed[-len(md):]
+    df3, md3, _ = fa_loss(None, ("resnet1d18", "tcn"), FA3_METRICS)
+    assert {"clean_fold9", "mixed_snr_fold9"} <= set(df3.policy) and len(md3) == len(FA3_METRICS) + 2

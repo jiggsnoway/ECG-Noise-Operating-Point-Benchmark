@@ -9,6 +9,7 @@ Same mechanics as run_final: verified runs are skipped, one subprocess per run (
 logs/ablation_<...>.log, keep-awake guard for the whole batch.
 
 Usage: python -m experiments.run_ablation --models resnet1d18 tcn --ablations fa_loss bandpass_train [--seeds 42 123 456]
+       python -m experiments.run_ablation --models bimamba2 --ablations fa_loss          (Phase 5B, D-59)
 """
 from __future__ import annotations
 

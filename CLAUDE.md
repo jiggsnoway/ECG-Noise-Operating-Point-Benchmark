@@ -27,6 +27,8 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 # Phase 5 ablations (D-58): tuned config with ONE key changed (configs/ablations/), run ids ablation_*
 .\.venv\Scripts\python.exe scripts\make_ablation_configs.py --check
 .\.venv\Scripts\python.exe -u -m experiments.run_ablation --models resnet1d18 tcn --ablations fa_loss bandpass_train *> logs\phase5a_ablations.log
+.\.venv\Scripts\python.exe -u -m experiments.run_ablation --models bimamba2 --ablations fa_loss *> logs\phase5b_bimamba2_fa.log   # 5B (D-59)
+.\.venv\Scripts\python.exe -m experiments.phase5a_tables --only fa_loss_3models   # -> results/tables/phase5_val_fa_loss_3models.*
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
