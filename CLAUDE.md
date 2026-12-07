@@ -24,6 +24,10 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -u -m experiments.run_final --model tcn *> logs\final_tcn_driver.log
 #   --regime clean | noise_aware runs one regime's 3 seeds (both chunks must launch from one clean commit)
 
+# Phase 5 ablations (D-58): tuned config with ONE key changed (configs/ablations/), run ids ablation_*
+.\.venv\Scripts\python.exe scripts\make_ablation_configs.py --check
+.\.venv\Scripts\python.exe -u -m experiments.run_ablation --models resnet1d18 tcn --ablations fa_loss bandpass_train *> logs\phase5a_ablations.log
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 

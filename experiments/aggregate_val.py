@@ -34,8 +34,9 @@ def _hist_at(hist: pd.DataFrame, epoch, col):
     return float(r.iloc[0]) if len(r) else float("nan")
 
 
-def collect(model: str, loss: str = "bce", runs_root: Path | None = None):
-    runs = sorted((runs_root or RUNS).glob(f"final_{model}_*_{loss}_s*"))
+def collect(model: str, loss: str = "bce", runs_root: Path | None = None, prefix: str = "final"):
+    """prefix 'final' = core runs (default); 'ablation' with loss tag 'fa' / 'bp' = Phase 5 ablation runs (D-58)."""
+    runs = sorted((runs_root or RUNS).glob(f"{prefix}_{model}_*_{loss}_s*"))
     rows, train = [], []
     for r in runs:
         if not is_run_verified(r):

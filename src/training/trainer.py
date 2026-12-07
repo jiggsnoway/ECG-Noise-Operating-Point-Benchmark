@@ -112,20 +112,23 @@ class Trainer:
         self._load_common()
         c, n = self.cfg, self.cfg["noise"]
         noise_aware = self.regime == "noise_aware"
+        # bandpass_train (Phase 5A-2, D-58): the same 0.5-40 Hz zero-phase filter on the training folds AND on the
+        # per-epoch Fold-9 selection sets, so early stopping / LR plateau see the matched pipeline
+        self.bandpass_train = bool(c["data"].get("bandpass_train", False))
         train_ds = PTBXLNoiseDataset(
             self.signals, self.sig_ids, self.meta, self.labels, "train",
             self.bank if noise_aware else None,
             train_noise_prob=n["train_noise_prob"] if noise_aware else 0.0,
             train_noise_types=tuple(n["train_types"]), train_snr_range=tuple(n["train_snr_range"]),
-            rho=n.get("rho", 0.0), base_seed=self.seed, bandpass=c["data"].get("bandpass_train", False))
+            rho=n.get("rho", 0.0), base_seed=self.seed, bandpass=self.bandpass_train)
         w = int(c["data"]["num_workers"])
         self.train_dl = DataLoader(
             train_ds, batch_size=int(c["data"]["batch_size"]), shuffle=True, drop_last=True,
             num_workers=w, pin_memory=self.device.type == "cuda", persistent_workers=w > 0,
             worker_init_fn=worker_init_fn if w > 0 else None, generator=self.gen)
         # fixed per-epoch validation sets (deterministic noise -> materialise once)
-        v_clean = self._val_ds()
-        v_mixed = self._val_ds("mixed", "cycle")
+        v_clean = self._val_ds(bandpass=self.bandpass_train)
+        v_mixed = self._val_ds("mixed", "cycle", bandpass=self.bandpass_train)
         self.val_ids, self.val_pids = v_clean.ids, v_clean.patient_ids
         self.val_native_noisy = quality_flags(self.meta).loc[self.val_ids, "any_quality_flag"].values.astype(bool)
         self.val_sets = {"clean": self._materialise(v_clean), "mixed_snr": self._materialise(v_mixed)}
@@ -251,6 +254,15 @@ class Trainer:
                 "final_lr": self.lr_ctl.lr, "stopped_early": bool(stop)}
 
     # ------------------------------------------------------------------ final Fold 9 evaluation
+    def _cond_data(self, name: str, nt, snr, bp: bool) -> tuple[torch.Tensor, torch.Tensor]:
+        """Fold-9 inputs for one evaluation condition. A cached selection set is reused only when its filtering
+        matches the condition: the cache holds the unfiltered sets by default and the band-passed sets when
+        bandpass_train is on (then 'clean_bp' reuses the cached 'clean' set and unfiltered 'clean' is rebuilt)."""
+        cached = name[:-3] if bp and name.endswith("_bp") else name
+        if cached in self.val_sets and bool(bp) == self.bandpass_train:
+            return self.val_sets[cached]
+        return self._materialise(self._val_ds(nt, snr, bp))
+
     def evaluate_fold9(self) -> dict:
         ev = self.cfg["eval"]
         conds: dict[str, tuple] = {"clean": (None, None, False), "mixed_snr": ("mixed", "cycle", False)}
@@ -263,10 +275,7 @@ class Trainer:
         y_ref = None
         for name, (nt, snr, bp) in conds.items():
             t0 = time.perf_counter()
-            if name in self.val_sets and not bp:
-                x, y = self.val_sets[name]
-            else:
-                x, y = self._materialise(self._val_ds(nt, snr, bp))
+            x, y = self._cond_data(name, nt, snr, bp)
             logits = self.predict(x)
             preds[name] = {"logits": logits, "probs": 1 / (1 + np.exp(-logits))}
             y_ref = y.numpy() if y_ref is None else y_ref
