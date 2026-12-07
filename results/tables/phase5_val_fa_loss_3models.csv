@@ -1,0 +1,397 @@
+model,regime,loss,row,view,policy,metric,class,mean,std,n,s42,s123,s456
+resnet1d18,noise_aware,bce,clean AUROC,clean,clean_fold9,auroc,macro,0.906155,0.001228,3,0.904755,0.906666,0.907046
+resnet1d18,noise_aware,fa_asymmetric,clean AUROC,clean,clean_fold9,auroc,macro,0.903446,0.000047,3,0.903433,0.903498,0.903406
+resnet1d18,noise_aware,delta_fa_minus_bce,clean AUROC,clean,clean_fold9,auroc,macro,-0.002710,0.001225,3,-0.001322,-0.003168,-0.003640
+tcn,noise_aware,bce,clean AUROC,clean,clean_fold9,auroc,macro,0.911394,0.001132,3,0.912319,0.910132,0.911732
+tcn,noise_aware,fa_asymmetric,clean AUROC,clean,clean_fold9,auroc,macro,0.909431,0.000696,3,0.910053,0.909559,0.908680
+tcn,noise_aware,delta_fa_minus_bce,clean AUROC,clean,clean_fold9,auroc,macro,-0.001964,0.001268,3,-0.002266,-0.000572,-0.003053
+bimamba2,noise_aware,bce,clean AUROC,clean,clean_fold9,auroc,macro,0.909814,0.002071,3,0.911437,0.907482,0.910524
+bimamba2,noise_aware,fa_asymmetric,clean AUROC,clean,clean_fold9,auroc,macro,0.907190,0.000501,3,0.907044,0.906778,0.907747
+bimamba2,noise_aware,delta_fa_minus_bce,clean AUROC,clean,clean_fold9,auroc,macro,-0.002625,0.001850,3,-0.004393,-0.000704,-0.002777
+resnet1d18,noise_aware,bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.895849,0.002683,3,0.893234,0.895717,0.898596
+resnet1d18,noise_aware,fa_asymmetric,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.893027,0.002181,3,0.895350,0.892706,0.891024
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,-0.002822,0.004846,3,0.002116,-0.003011,-0.007571
+tcn,noise_aware,bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.901161,0.001132,3,0.902446,0.900313,0.900725
+tcn,noise_aware,fa_asymmetric,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.899187,0.000829,3,0.898449,0.900085,0.899027
+tcn,noise_aware,delta_fa_minus_bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,-0.001974,0.001899,3,-0.003997,-0.000229,-0.001698
+bimamba2,noise_aware,bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.897642,0.002068,3,0.899214,0.895300,0.898413
+bimamba2,noise_aware,fa_asymmetric,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,0.896546,0.000690,3,0.896828,0.895760,0.897051
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB AUROC,mixed_+0dB,clean_fold9,auroc,macro,-0.001096,0.001442,3,-0.002386,0.000460,-0.001362
+resnet1d18,noise_aware,bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.878015,0.001074,3,0.877321,0.877471,0.879252
+resnet1d18,noise_aware,fa_asymmetric,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.876000,0.000058,3,0.875964,0.875970,0.876067
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,-0.002015,0.001016,3,-0.001357,-0.001502,-0.003185
+tcn,noise_aware,bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.885270,0.001404,3,0.886236,0.883660,0.885915
+tcn,noise_aware,fa_asymmetric,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.881910,0.001039,3,0.880858,0.881935,0.882936
+tcn,noise_aware,delta_fa_minus_bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,-0.003361,0.001856,3,-0.005378,-0.001724,-0.002979
+bimamba2,noise_aware,bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.876004,0.002640,3,0.873020,0.876953,0.878038
+bimamba2,noise_aware,fa_asymmetric,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,0.873623,0.004252,3,0.868744,0.876540,0.875584
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB AUROC,mixed_-6dB,clean_fold9,auroc,macro,-0.002381,0.001933,3,-0.004276,-0.000413,-0.002454
+resnet1d18,noise_aware,bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.401005,0.014871,3,0.413192,0.405390,0.384435
+resnet1d18,noise_aware,fa_asymmetric,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.427955,0.008876,3,0.432144,0.417759,0.433961
+resnet1d18,noise_aware,delta_fa_minus_bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.026949,0.019827,3,0.018952,0.012369,0.049526
+tcn,noise_aware,bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.388974,0.010525,3,0.383149,0.401124,0.382650
+tcn,noise_aware,fa_asymmetric,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.407780,0.011008,3,0.408844,0.396278,0.418216
+tcn,noise_aware,delta_fa_minus_bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.018805,0.021069,3,0.025695,-0.004846,0.035566
+bimamba2,noise_aware,bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.407299,0.014497,3,0.421327,0.408195,0.392374
+bimamba2,noise_aware,fa_asymmetric,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.424933,0.008842,3,0.419829,0.419827,0.435143
+bimamba2,noise_aware,delta_fa_minus_bce,clean FAR@95 (clean_fold9 thr),clean,clean_fold9,far95,macro,0.017635,0.022736,3,-0.001497,0.011632,0.042769
+resnet1d18,noise_aware,bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.448532,0.005969,3,0.454357,0.442429,0.448811
+resnet1d18,noise_aware,fa_asymmetric,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.488716,0.039392,3,0.519035,0.444192,0.502923
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.040184,0.033691,3,0.064678,0.001762,0.054112
+tcn,noise_aware,bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.470420,0.008888,3,0.480653,0.464613,0.465996
+tcn,noise_aware,fa_asymmetric,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.524607,0.025775,3,0.538640,0.494860,0.540320
+tcn,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.054186,0.022283,3,0.057987,0.030247,0.074324
+bimamba2,noise_aware,bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.523205,0.062286,3,0.595027,0.484019,0.490570
+bimamba2,noise_aware,fa_asymmetric,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.548613,0.062120,3,0.600833,0.479916,0.565091
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (clean_fold9 thr),mixed_+0dB,clean_fold9,far95,macro,0.025408,0.042820,3,0.005806,-0.004103,0.074520
+resnet1d18,noise_aware,bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.563383,0.023331,3,0.578992,0.536562,0.574595
+resnet1d18,noise_aware,fa_asymmetric,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.600788,0.075332,3,0.668496,0.519641,0.614228
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.037406,0.053247,3,0.089504,-0.016921,0.039633
+tcn,noise_aware,bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.616626,0.049730,3,0.667668,0.568321,0.613887
+tcn,noise_aware,fa_asymmetric,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.700112,0.037900,3,0.733663,0.659002,0.707671
+tcn,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.083487,0.015228,3,0.065995,0.090681,0.093784
+bimamba2,noise_aware,bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.666590,0.101419,3,0.782330,0.593262,0.624177
+bimamba2,noise_aware,fa_asymmetric,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.718081,0.098559,3,0.792742,0.606365,0.755136
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (clean_fold9 thr),mixed_-6dB,clean_fold9,far95,macro,0.051491,0.068834,3,0.010413,0.013103,0.130959
+resnet1d18,noise_aware,bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.405507,0.024089,3,0.420859,0.417919,0.377743
+resnet1d18,noise_aware,fa_asymmetric,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.421117,0.017330,3,0.406262,0.440156,0.416933
+resnet1d18,noise_aware,delta_fa_minus_bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.015610,0.027499,3,-0.014597,0.022237,0.039190
+tcn,noise_aware,bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.353938,0.013210,3,0.339032,0.364197,0.358586
+tcn,noise_aware,fa_asymmetric,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.364321,0.002901,3,0.361308,0.364562,0.367095
+tcn,noise_aware,delta_fa_minus_bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.010383,0.011075,3,0.022275,0.000365,0.008508
+bimamba2,noise_aware,bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.382074,0.025843,3,0.364119,0.411693,0.370409
+bimamba2,noise_aware,fa_asymmetric,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.383501,0.027720,3,0.351512,0.398514,0.400476
+bimamba2,noise_aware,delta_fa_minus_bce,clean FAR@95 (mixed_snr_fold9 thr),clean,mixed_snr_fold9,far95,macro,0.001427,0.024804,3,-0.012607,-0.013179,0.030066
+resnet1d18,noise_aware,bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.452047,0.013428,3,0.464955,0.453032,0.438153
+resnet1d18,noise_aware,fa_asymmetric,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.476517,0.010703,3,0.481889,0.464192,0.483470
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.024470,0.018283,3,0.016933,0.011161,0.045317
+tcn,noise_aware,bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.424027,0.008986,3,0.423520,0.415305,0.433255
+tcn,noise_aware,fa_asymmetric,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.464636,0.015457,3,0.476247,0.447091,0.470569
+tcn,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.040609,0.010853,3,0.052727,0.031786,0.037313
+bimamba2,noise_aware,bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.485562,0.033648,3,0.516840,0.489883,0.449961
+bimamba2,noise_aware,fa_asymmetric,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.496629,0.037813,3,0.517583,0.452978,0.519327
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB FAR@95 (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,far95,macro,0.011068,0.053883,3,0.000743,-0.036906,0.069366
+resnet1d18,noise_aware,bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.567701,0.023887,3,0.594319,0.548132,0.560650
+resnet1d18,noise_aware,fa_asymmetric,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.587932,0.039285,3,0.625928,0.547473,0.590396
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.020232,0.018115,3,0.031608,-0.000658,0.029746
+tcn,noise_aware,bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.556772,0.032476,3,0.582922,0.520419,0.566975
+tcn,noise_aware,fa_asymmetric,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.622125,0.030665,3,0.650486,0.589584,0.626306
+tcn,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.065354,0.005276,3,0.067564,0.069165,0.059332
+bimamba2,noise_aware,bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.625161,0.066305,3,0.701434,0.592786,0.581263
+bimamba2,noise_aware,fa_asymmetric,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.662001,0.078145,3,0.706397,0.571771,0.707835
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB FAR@95 (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,far95,macro,0.036840,0.078788,3,0.004963,-0.021015,0.126572
+resnet1d18,noise_aware,bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+resnet1d18,noise_aware,fa_asymmetric,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+resnet1d18,noise_aware,delta_fa_minus_bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.000000,0.000000,3,0.000000,0.000000,0.000000
+tcn,noise_aware,bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.951134,0.000605,3,0.951832,0.950785,0.950785
+tcn,noise_aware,fa_asymmetric,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+tcn,noise_aware,delta_fa_minus_bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,-0.000349,0.000605,3,-0.001047,0.000000,0.000000
+bimamba2,noise_aware,bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+bimamba2,noise_aware,fa_asymmetric,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.950785,0.000000,3,0.950785,0.950785,0.950785
+bimamba2,noise_aware,delta_fa_minus_bce,clean sens NORM (clean_fold9 thr),clean,clean_fold9,sens_at_thr,NORM,0.000000,0.000000,3,0.000000,0.000000,0.000000
+resnet1d18,noise_aware,bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+resnet1d18,noise_aware,fa_asymmetric,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950617,0.001069,3,0.951852,0.950000,0.950000
+resnet1d18,noise_aware,delta_fa_minus_bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.000617,0.001069,3,0.001852,0.000000,0.000000
+tcn,noise_aware,bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+tcn,noise_aware,fa_asymmetric,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950617,0.001069,3,0.951852,0.950000,0.950000
+tcn,noise_aware,delta_fa_minus_bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.000617,0.001069,3,0.001852,0.000000,0.000000
+bimamba2,noise_aware,bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+bimamba2,noise_aware,fa_asymmetric,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.950000,0.000000,3,0.950000,0.950000,0.950000
+bimamba2,noise_aware,delta_fa_minus_bce,clean sens MI (clean_fold9 thr),clean,clean_fold9,sens_at_thr,MI,0.000000,0.000000,3,0.000000,0.000000,0.000000
+resnet1d18,noise_aware,bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+resnet1d18,noise_aware,fa_asymmetric,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+resnet1d18,noise_aware,delta_fa_minus_bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.000000,0.000000,3,0.000000,0.000000,0.000000
+tcn,noise_aware,bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+tcn,noise_aware,fa_asymmetric,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.951389,0.001093,3,0.952652,0.950758,0.950758
+tcn,noise_aware,delta_fa_minus_bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.000631,0.001093,3,0.001894,0.000000,0.000000
+bimamba2,noise_aware,bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.951389,0.001093,3,0.950758,0.950758,0.952652
+bimamba2,noise_aware,fa_asymmetric,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,0.950758,0.000000,3,0.950758,0.950758,0.950758
+bimamba2,noise_aware,delta_fa_minus_bce,clean sens STTC (clean_fold9 thr),clean,clean_fold9,sens_at_thr,STTC,-0.000631,0.001093,3,0.000000,0.000000,-0.001894
+resnet1d18,noise_aware,bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+resnet1d18,noise_aware,fa_asymmetric,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.952862,0.001166,3,0.953535,0.951515,0.953535
+resnet1d18,noise_aware,delta_fa_minus_bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.001347,0.001166,3,0.002020,0.000000,0.002020
+tcn,noise_aware,bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+tcn,noise_aware,fa_asymmetric,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+tcn,noise_aware,delta_fa_minus_bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.000000,0.000000,3,0.000000,0.000000,0.000000
+bimamba2,noise_aware,bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.951515,0.000000,3,0.951515,0.951515,0.951515
+bimamba2,noise_aware,fa_asymmetric,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.952189,0.001166,3,0.951515,0.953535,0.951515
+bimamba2,noise_aware,delta_fa_minus_bce,clean sens CD (clean_fold9 thr),clean,clean_fold9,sens_at_thr,CD,0.000673,0.001166,3,0.000000,0.002020,0.000000
+resnet1d18,noise_aware,bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+resnet1d18,noise_aware,fa_asymmetric,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.952736,0.002154,3,0.951493,0.951493,0.955224
+resnet1d18,noise_aware,delta_fa_minus_bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.001244,0.002154,3,0.000000,0.000000,0.003731
+tcn,noise_aware,bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+tcn,noise_aware,fa_asymmetric,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.951493,0.000000,3,0.951493,0.951493,0.951493
+tcn,noise_aware,delta_fa_minus_bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.000000,0.000000,3,0.000000,0.000000,0.000000
+bimamba2,noise_aware,bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.952736,0.002154,3,0.951493,0.955224,0.951493
+bimamba2,noise_aware,fa_asymmetric,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.955224,0.003731,3,0.951493,0.955224,0.958955
+bimamba2,noise_aware,delta_fa_minus_bce,clean sens HYP (clean_fold9 thr),clean,clean_fold9,sens_at_thr,HYP,0.002488,0.004309,3,0.000000,0.000000,0.007463
+resnet1d18,noise_aware,bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.963351,0.008571,3,0.956021,0.972775,0.961257
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.965794,0.011582,3,0.964398,0.978010,0.954974
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.002443,0.007718,3,0.008377,0.005236,-0.006283
+tcn,noise_aware,bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.956370,0.007859,3,0.948691,0.964398,0.956021
+tcn,noise_aware,fa_asymmetric,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.963351,0.009307,3,0.952880,0.970681,0.966492
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.006981,0.003199,3,0.004188,0.006283,0.010471
+bimamba2,noise_aware,bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.951134,0.019904,3,0.930890,0.970681,0.951832
+bimamba2,noise_aware,fa_asymmetric,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.958464,0.012226,3,0.947644,0.971728,0.956021
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens NORM (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,NORM,0.007330,0.008311,3,0.016754,0.001047,0.004188
+resnet1d18,noise_aware,bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.943827,0.005346,3,0.940741,0.940741,0.950000
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.946914,0.006503,3,0.953704,0.946296,0.940741
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.003086,0.011315,3,0.012963,0.005556,-0.009259
+tcn,noise_aware,bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.956173,0.006503,3,0.962963,0.955556,0.950000
+tcn,noise_aware,fa_asymmetric,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.959259,0.011111,3,0.970370,0.948148,0.959259
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.003086,0.009135,3,0.007407,-0.007407,0.009259
+bimamba2,noise_aware,bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.966049,0.002138,3,0.964815,0.968519,0.964815
+bimamba2,noise_aware,fa_asymmetric,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,0.958642,0.002138,3,0.957407,0.961111,0.957407
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens MI (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,MI,-0.007407,0.000000,3,-0.007407,-0.007407,-0.007407
+resnet1d18,noise_aware,bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.974116,0.007885,3,0.982955,0.971591,0.967803
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.968434,0.007170,3,0.971591,0.960227,0.973485
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,-0.005682,0.009841,3,-0.011364,-0.011364,0.005682
+tcn,noise_aware,bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.969697,0.003788,3,0.969697,0.965909,0.973485
+tcn,noise_aware,fa_asymmetric,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.971591,0.000000,3,0.971591,0.971591,0.971591
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.001894,0.003788,3,0.001894,0.005682,-0.001894
+bimamba2,noise_aware,bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.972222,0.012610,3,0.982955,0.958333,0.975379
+bimamba2,noise_aware,fa_asymmetric,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,0.969697,0.007576,3,0.977273,0.962121,0.969697
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens STTC (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,STTC,-0.002525,0.005467,3,-0.005682,0.003788,-0.005682
+resnet1d18,noise_aware,bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.943434,0.008806,3,0.933333,0.949495,0.947475
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.951515,0.008806,3,0.961616,0.947475,0.945455
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.008081,0.017495,3,0.028283,-0.002020,-0.002020
+tcn,noise_aware,bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.957576,0.005345,3,0.959596,0.951515,0.961616
+tcn,noise_aware,fa_asymmetric,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.969024,0.008165,3,0.961616,0.967677,0.977778
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.011448,0.008165,3,0.002020,0.016162,0.016162
+bimamba2,noise_aware,bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.966330,0.012988,3,0.975758,0.951515,0.971717
+bimamba2,noise_aware,fa_asymmetric,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.968350,0.015692,3,0.985859,0.955556,0.963636
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens CD (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,CD,0.002020,0.009258,3,0.010101,0.004040,-0.008081
+resnet1d18,noise_aware,bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.929104,0.013454,3,0.932836,0.914179,0.940299
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.961443,0.037746,3,0.985075,0.917910,0.981343
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.032338,0.025399,3,0.052239,0.003731,0.041045
+tcn,noise_aware,bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.976368,0.009390,3,0.977612,0.985075,0.966418
+tcn,noise_aware,fa_asymmetric,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.976368,0.007767,3,0.970149,0.973881,0.985075
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.000000,0.016265,3,-0.007463,-0.011194,0.018657
+bimamba2,noise_aware,bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.957711,0.026208,3,0.985075,0.932836,0.955224
+bimamba2,noise_aware,fa_asymmetric,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.978856,0.017234,3,0.988806,0.958955,0.988806
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens HYP (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,HYP,0.021144,0.015535,3,0.003731,0.026119,0.033582
+resnet1d18,noise_aware,bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.954625,0.018056,3,0.935079,0.970681,0.958115
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.966841,0.016960,3,0.956021,0.986387,0.958115
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.012216,0.010899,3,0.020942,0.015707,0.000000
+tcn,noise_aware,bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.956021,0.008947,3,0.947644,0.965445,0.954974
+tcn,noise_aware,fa_asymmetric,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.967539,0.007330,3,0.959162,0.972775,0.970681
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.011518,0.004188,3,0.011518,0.007330,0.015707
+bimamba2,noise_aware,bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.944154,0.040370,3,0.898429,0.974869,0.959162
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,0.931937,0.052638,3,0.876440,0.981152,0.938220
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,NORM,-0.012216,0.016029,3,-0.021990,0.006283,-0.020942
+resnet1d18,noise_aware,bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.958025,0.012330,3,0.961111,0.944444,0.968519
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.960494,0.012605,3,0.964815,0.946296,0.970370
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.002469,0.001069,3,0.003704,0.001852,0.001852
+tcn,noise_aware,bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.978395,0.005658,3,0.983333,0.972222,0.979630
+tcn,noise_aware,fa_asymmetric,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.972222,0.012963,3,0.985185,0.959259,0.972222
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,-0.006173,0.007484,3,0.001852,-0.012963,-0.007407
+bimamba2,noise_aware,bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.980247,0.010199,3,0.990741,0.979630,0.970370
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.980247,0.005953,3,0.987037,0.977778,0.975926
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens MI (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,MI,0.000000,0.004900,3,-0.003704,-0.001852,0.005556
+resnet1d18,noise_aware,bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.989268,0.004766,3,0.994318,0.988636,0.984848
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.987374,0.001093,3,0.986742,0.986742,0.988636
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,-0.001894,0.005682,3,-0.007576,-0.001894,0.003788
+tcn,noise_aware,bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.986742,0.003280,3,0.990530,0.984848,0.984848
+tcn,noise_aware,fa_asymmetric,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.991162,0.003943,3,0.992424,0.986742,0.994318
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.004419,0.004374,3,0.001894,0.001894,0.009470
+bimamba2,noise_aware,bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.985480,0.013303,3,0.998106,0.971591,0.986742
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,0.982323,0.012892,3,0.992424,0.967803,0.986742
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,STTC,-0.003157,0.002893,3,-0.005682,-0.003788,0.000000
+resnet1d18,noise_aware,bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.948822,0.011664,3,0.935354,0.955556,0.955556
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.954209,0.030660,3,0.981818,0.921212,0.959596
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.005387,0.040421,3,0.046465,-0.034343,0.004040
+tcn,noise_aware,bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.965657,0.028066,3,0.983838,0.933333,0.979798
+tcn,noise_aware,fa_asymmetric,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.986532,0.009331,3,0.991919,0.975758,0.991919
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.020875,0.018771,3,0.008081,0.042424,0.012121
+bimamba2,noise_aware,bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.977778,0.015252,3,0.991919,0.961616,0.979798
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.983165,0.018771,3,0.991919,0.961616,0.995960
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens CD (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,CD,0.005387,0.009331,3,0.000000,0.000000,0.016162
+resnet1d18,noise_aware,bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.942786,0.028983,3,0.951493,0.910448,0.966418
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.966418,0.038777,3,0.988806,0.921642,0.988806
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.023632,0.013104,3,0.037313,0.011194,0.022388
+tcn,noise_aware,bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.986318,0.011399,3,0.996269,0.988806,0.973881
+tcn,noise_aware,fa_asymmetric,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.990050,0.002154,3,0.988806,0.992537,0.988806
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.003731,0.011194,3,-0.007463,0.003731,0.014925
+bimamba2,noise_aware,bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.958955,0.032314,3,0.996269,0.940299,0.940299
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.978856,0.024845,3,1.000000,0.951493,0.985075
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,HYP,0.019900,0.021864,3,0.003731,0.011194,0.044776
+resnet1d18,noise_aware,bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.947621,0.003699,3,0.947466,0.944001,0.951394
+resnet1d18,noise_aware,fa_asymmetric,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.957076,0.012809,3,0.967996,0.942977,0.960256
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.009456,0.010790,3,0.020530,-0.001024,0.008862
+tcn,noise_aware,bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.964953,0.002325,3,0.967467,0.964514,0.962880
+tcn,noise_aware,fa_asymmetric,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.969060,0.004087,3,0.968432,0.965324,0.973426
+tcn,noise_aware,delta_fa_minus_bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.004107,0.005577,3,0.000965,0.000810,0.010546
+bimamba2,noise_aware,bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.965578,0.012220,3,0.977150,0.952801,0.966784
+bimamba2,noise_aware,fa_asymmetric,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.968886,0.008992,3,0.977336,0.959436,0.969887
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB macro sens (clean_fold9 thr),mixed_+0dB,clean_fold9,sens_at_thr,macro,0.003308,0.003230,3,0.000186,0.006635,0.003103
+resnet1d18,noise_aware,bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.959725,0.009560,3,0.960569,0.949771,0.968835
+resnet1d18,noise_aware,fa_asymmetric,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.967124,0.020134,3,0.980545,0.943973,0.976852
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.007399,0.012898,3,0.019977,-0.005798,0.008017
+tcn,noise_aware,bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.979278,0.009348,3,0.988493,0.969803,0.979539
+tcn,noise_aware,fa_asymmetric,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.984991,0.005727,3,0.989584,0.978574,0.986816
+tcn,noise_aware,delta_fa_minus_bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.005713,0.004072,3,0.001091,0.008772,0.007277
+bimamba2,noise_aware,bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.975615,0.016424,3,0.994259,0.963284,0.969302
+bimamba2,noise_aware,fa_asymmetric,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.981148,0.014682,3,0.992845,0.964672,0.985926
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB macro sens (clean_fold9 thr),mixed_-6dB,clean_fold9,sens_at_thr,macro,0.005533,0.009706,3,-0.001414,0.001389,0.016623
+resnet1d18,noise_aware,bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.955323,0.010170,3,0.946597,0.966492,0.952880
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.958464,0.008464,3,0.957068,0.967539,0.950785
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.003141,0.006539,3,0.010471,0.001047,-0.002094
+tcn,noise_aware,bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.955323,0.003677,3,0.954974,0.959162,0.951832
+tcn,noise_aware,fa_asymmetric,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.953229,0.003366,3,0.951832,0.957068,0.950785
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,-0.002094,0.001047,3,-0.003141,-0.002094,-0.001047
+bimamba2,noise_aware,bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.947295,0.012271,3,0.938220,0.961257,0.942408
+bimamba2,noise_aware,fa_asymmetric,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.954625,0.002635,3,0.954974,0.957068,0.951832
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens NORM (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,NORM,0.007330,0.010627,3,0.016754,-0.004188,0.009424
+resnet1d18,noise_aware,bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.949383,0.008350,3,0.940741,0.957407,0.950000
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.945062,0.003855,3,0.948148,0.946296,0.940741
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,-0.004321,0.010199,3,0.007407,-0.011111,-0.009259
+tcn,noise_aware,bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.941358,0.005953,3,0.937037,0.948148,0.938889
+tcn,noise_aware,fa_asymmetric,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.948765,0.007710,3,0.957407,0.942593,0.946296
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.007407,0.012963,3,0.020370,-0.005556,0.007407
+bimamba2,noise_aware,bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.959877,0.004277,3,0.957407,0.964815,0.957407
+bimamba2,noise_aware,fa_asymmetric,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,0.949383,0.005953,3,0.942593,0.953704,0.951852
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens MI (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,MI,-0.010494,0.004660,3,-0.014815,-0.011111,-0.005556
+resnet1d18,noise_aware,bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.962121,0.007576,3,0.969697,0.954545,0.962121
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.953914,0.002893,3,0.956439,0.954545,0.950758
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,-0.008207,0.007170,3,-0.013258,0.000000,-0.011364
+tcn,noise_aware,bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.949495,0.003943,3,0.950758,0.952652,0.945076
+tcn,noise_aware,fa_asymmetric,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.954545,0.003280,3,0.952652,0.952652,0.958333
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.005051,0.007170,3,0.001894,0.000000,0.013258
+bimamba2,noise_aware,bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.959596,0.022436,3,0.973485,0.933712,0.971591
+bimamba2,noise_aware,fa_asymmetric,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.964015,0.005011,3,0.967803,0.958333,0.965909
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens STTC (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,STTC,0.004419,0.017495,3,-0.005682,0.024621,-0.005682
+resnet1d18,noise_aware,bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.946801,0.001166,3,0.947475,0.947475,0.945455
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.948822,0.004205,3,0.945455,0.953535,0.947475
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.002020,0.004040,3,-0.002020,0.006061,0.002020
+tcn,noise_aware,bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.956902,0.003086,3,0.957576,0.953535,0.959596
+tcn,noise_aware,fa_asymmetric,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.961616,0.003499,3,0.959596,0.959596,0.965657
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.004714,0.002333,3,0.002020,0.006061,0.006061
+bimamba2,noise_aware,bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.960269,0.008411,3,0.957576,0.969697,0.953535
+bimamba2,noise_aware,fa_asymmetric,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,0.958249,0.008165,3,0.965657,0.949495,0.959596
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens CD (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,CD,-0.002020,0.015778,3,0.008081,-0.020202,0.006061
+resnet1d18,noise_aware,bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.941542,0.002154,3,0.944030,0.940299,0.940299
+resnet1d18,noise_aware,fa_asymmetric,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.961443,0.025399,3,0.981343,0.932836,0.970149
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.019900,0.023989,3,0.037313,-0.007463,0.029851
+tcn,noise_aware,bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.966418,0.000000,3,0.966418,0.966418,0.966418
+tcn,noise_aware,fa_asymmetric,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.961443,0.011399,3,0.958955,0.973881,0.951493
+tcn,noise_aware,delta_fa_minus_bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,-0.004975,0.011399,3,-0.007463,0.007463,-0.014925
+bimamba2,noise_aware,bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.956468,0.020551,3,0.977612,0.936567,0.955224
+bimamba2,noise_aware,fa_asymmetric,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.965174,0.009390,3,0.966418,0.955224,0.973881
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB sens HYP (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,HYP,0.008706,0.017234,3,-0.011194,0.018657,0.018657
+resnet1d18,noise_aware,bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.942059,0.013666,3,0.927749,0.954974,0.943455
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.957068,0.019051,3,0.945550,0.979058,0.946597
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.015009,0.010747,3,0.017801,0.024084,0.003141
+tcn,noise_aware,bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.955672,0.003964,3,0.952880,0.960209,0.953927
+tcn,noise_aware,fa_asymmetric,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.960908,0.003199,3,0.958115,0.960209,0.964398
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.005236,0.005236,3,0.005236,0.000000,0.010471
+bimamba2,noise_aware,bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.944503,0.029188,3,0.912042,0.968586,0.952880
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,0.929843,0.028810,3,0.900524,0.958115,0.930890
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens NORM (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,NORM,-0.014660,0.006369,3,-0.011518,-0.010471,-0.021990
+resnet1d18,noise_aware,bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.962963,0.004900,3,0.961111,0.959259,0.968519
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.956173,0.010199,3,0.955556,0.946296,0.966667
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,-0.006790,0.005658,3,-0.005556,-0.012963,-0.001852
+tcn,noise_aware,bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.971605,0.007484,3,0.975926,0.962963,0.975926
+tcn,noise_aware,fa_asymmetric,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.964815,0.020621,3,0.983333,0.942593,0.968519
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,-0.006790,0.013899,3,0.007407,-0.020370,-0.007407
+bimamba2,noise_aware,bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.970988,0.011162,3,0.981481,0.972222,0.959259
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.972840,0.007484,3,0.979630,0.964815,0.974074
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens MI (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,MI,0.001852,0.011565,3,-0.001852,-0.007407,0.014815
+resnet1d18,noise_aware,bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.984217,0.005467,3,0.990530,0.981061,0.981061
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.982323,0.003943,3,0.979167,0.986742,0.981061
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,-0.001894,0.008679,3,-0.011364,0.005682,0.000000
+tcn,noise_aware,bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.976641,0.003943,3,0.981061,0.975379,0.973485
+tcn,noise_aware,fa_asymmetric,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.984217,0.006088,3,0.986742,0.977273,0.988636
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.007576,0.006829,3,0.005682,0.001894,0.015152
+bimamba2,noise_aware,bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.972854,0.015884,3,0.981061,0.954545,0.982955
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.977273,0.009841,3,0.982955,0.965909,0.982955
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens STTC (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,STTC,0.004419,0.006088,3,0.001894,0.011364,0.000000
+resnet1d18,noise_aware,bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.948148,0.005832,3,0.941414,0.951515,0.951515
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.958249,0.014891,3,0.969697,0.941414,0.963636
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.010101,0.019271,3,0.028283,-0.010101,0.012121
+tcn,noise_aware,bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.962290,0.016454,3,0.969697,0.943434,0.973737
+tcn,noise_aware,fa_asymmetric,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.972391,0.009547,3,0.979798,0.961616,0.975758
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.010101,0.008081,3,0.010101,0.018182,0.002020
+bimamba2,noise_aware,bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.973064,0.005084,3,0.977778,0.973737,0.967677
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,0.971717,0.020202,3,0.971717,0.951515,0.991919
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens CD (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,CD,-0.001347,0.023588,3,-0.006061,-0.022222,0.024242
+resnet1d18,noise_aware,bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.951493,0.009872,3,0.955224,0.940299,0.958955
+resnet1d18,noise_aware,fa_asymmetric,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.970149,0.022697,3,0.985075,0.944030,0.981343
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.018657,0.013454,3,0.029851,0.003731,0.022388
+tcn,noise_aware,bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.977612,0.003731,3,0.981343,0.977612,0.973881
+tcn,noise_aware,fa_asymmetric,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.981343,0.009872,3,0.977612,0.992537,0.973881
+tcn,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.003731,0.009872,3,-0.003731,0.014925,0.000000
+bimamba2,noise_aware,bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.963930,0.028006,3,0.996269,0.947761,0.947761
+bimamba2,noise_aware,fa_asymmetric,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.968905,0.021864,3,0.985075,0.944030,0.977612
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB sens HYP (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,HYP,0.004975,0.021864,3,-0.011194,-0.003731,0.029851
+resnet1d18,noise_aware,bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.949962,0.000509,3,0.950486,0.949932,0.949469
+resnet1d18,noise_aware,fa_asymmetric,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.952310,0.005522,3,0.957846,0.946803,0.952281
+resnet1d18,noise_aware,delta_fa_minus_bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.002348,0.005260,3,0.007361,-0.003128,0.002812
+tcn,noise_aware,bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.953543,0.001442,3,0.952947,0.955188,0.952495
+tcn,noise_aware,fa_asymmetric,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.956592,0.000994,3,0.957153,0.957180,0.955445
+tcn,noise_aware,delta_fa_minus_bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.003049,0.001110,3,0.004205,0.001992,0.002950
+bimamba2,noise_aware,bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.959052,0.007668,3,0.966520,0.951198,0.959439
+bimamba2,noise_aware,fa_asymmetric,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.959205,0.004480,3,0.960618,0.954189,0.962809
+bimamba2,noise_aware,delta_fa_minus_bce,0 dB macro sens (mixed_snr_fold9 thr),mixed_+0dB,mixed_snr_fold9,sens_at_thr,macro,0.000153,0.005248,3,-0.005902,0.002991,0.003370
+resnet1d18,noise_aware,bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.961705,0.003504,3,0.962070,0.958033,0.965012
+resnet1d18,noise_aware,fa_asymmetric,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.966724,0.010489,3,0.972373,0.954621,0.973177
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.005018,0.007379,3,0.010304,-0.003413,0.008164
+tcn,noise_aware,bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.972037,0.006377,3,0.977007,0.964847,0.974257
+tcn,noise_aware,fa_asymmetric,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.975691,0.006740,3,0.981871,0.968505,0.976698
+tcn,noise_aware,delta_fa_minus_bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.003654,0.001212,3,0.004865,0.003658,0.002441
+bimamba2,noise_aware,bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.970209,0.012128,3,0.984147,0.962067,0.964413
+bimamba2,noise_aware,fa_asymmetric,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.972684,0.013986,3,0.979844,0.956567,0.981640
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB macro sens (mixed_snr_fold9 thr),mixed_-6dB,mixed_snr_fold9,sens_at_thr,macro,0.002475,0.012790,3,-0.004303,-0.005499,0.017227
+resnet1d18,noise_aware,bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.833767,0.022778,3,0.859116,0.815019,0.827167
+resnet1d18,noise_aware,fa_asymmetric,Clean cal. slope,clean,clean_fold9,cal_slope,macro,1.271557,0.048555,3,1.259445,1.325022,1.230205
+resnet1d18,noise_aware,delta_fa_minus_bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.437790,0.062553,3,0.400328,0.510003,0.403038
+tcn,noise_aware,bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.775953,0.052307,3,0.715577,0.807561,0.804723
+tcn,noise_aware,fa_asymmetric,Clean cal. slope,clean,clean_fold9,cal_slope,macro,1.177315,0.141200,3,1.116384,1.076812,1.338750
+tcn,noise_aware,delta_fa_minus_bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.401362,0.132389,3,0.400807,0.269252,0.534027
+bimamba2,noise_aware,bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.656772,0.032014,3,0.693542,0.635092,0.641682
+bimamba2,noise_aware,fa_asymmetric,Clean cal. slope,clean,clean_fold9,cal_slope,macro,1.172744,0.149945,3,1.088959,1.083417,1.345857
+bimamba2,noise_aware,delta_fa_minus_bce,Clean cal. slope,clean,clean_fold9,cal_slope,macro,0.515972,0.165121,3,0.395417,0.448325,0.704174
+resnet1d18,noise_aware,bce,Clean ECE,clean,clean_fold9,ece,macro,0.042953,0.006676,3,0.047856,0.045653,0.035351
+resnet1d18,noise_aware,fa_asymmetric,Clean ECE,clean,clean_fold9,ece,macro,0.156585,0.011904,3,0.143730,0.167229,0.158797
+resnet1d18,noise_aware,delta_fa_minus_bce,Clean ECE,clean,clean_fold9,ece,macro,0.113632,0.015407,3,0.095874,0.121576,0.123446
+tcn,noise_aware,bce,Clean ECE,clean,clean_fold9,ece,macro,0.041014,0.009719,3,0.052179,0.034455,0.036407
+tcn,noise_aware,fa_asymmetric,Clean ECE,clean,clean_fold9,ece,macro,0.135963,0.015762,3,0.153789,0.130232,0.123868
+tcn,noise_aware,delta_fa_minus_bce,Clean ECE,clean,clean_fold9,ece,macro,0.094949,0.007110,3,0.101609,0.095777,0.087461
+bimamba2,noise_aware,bce,Clean ECE,clean,clean_fold9,ece,macro,0.052435,0.003492,3,0.054254,0.048409,0.054643
+bimamba2,noise_aware,fa_asymmetric,Clean ECE,clean,clean_fold9,ece,macro,0.132991,0.018696,3,0.116005,0.129944,0.153023
+bimamba2,noise_aware,delta_fa_minus_bce,Clean ECE,clean,clean_fold9,ece,macro,0.080555,0.018334,3,0.061752,0.081534,0.098380
+resnet1d18,noise_aware,bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,1.086963,0.041974,3,1.113388,1.038564,1.108937
+resnet1d18,noise_aware,fa_asymmetric,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,1.949935,0.087046,3,1.911061,2.049644,1.889100
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,0.862972,0.128564,3,0.797672,1.011080,0.780163
+tcn,noise_aware,bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,1.137241,0.058675,3,1.091453,1.116887,1.203383
+tcn,noise_aware,fa_asymmetric,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,2.037392,0.204995,3,1.994076,1.857516,2.260583
+tcn,noise_aware,delta_fa_minus_bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,0.900151,0.158300,3,0.902623,0.740629,1.057200
+bimamba2,noise_aware,bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,0.828480,0.043123,3,0.877790,0.797829,0.809821
+bimamba2,noise_aware,fa_asymmetric,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,1.664304,0.317225,3,1.442140,1.523166,2.027604
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB cal. slope,mixed_-6dB,clean_fold9,cal_slope,macro,0.835824,0.340440,3,0.564350,0.725337,1.217783
+resnet1d18,noise_aware,bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.048720,0.002018,3,0.051050,0.047520,0.047590
+resnet1d18,noise_aware,fa_asymmetric,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.177082,0.005899,3,0.170276,0.180262,0.180709
+resnet1d18,noise_aware,delta_fa_minus_bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.128362,0.007914,3,0.119226,0.132741,0.133118
+tcn,noise_aware,bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.041039,0.002954,3,0.038683,0.040081,0.044353
+tcn,noise_aware,fa_asymmetric,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.175222,0.018796,3,0.196820,0.162571,0.166274
+tcn,noise_aware,delta_fa_minus_bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.134182,0.020747,3,0.158137,0.122489,0.121921
+bimamba2,noise_aware,bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.046713,0.004275,3,0.051068,0.042522,0.046550
+bimamba2,noise_aware,fa_asymmetric,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.167142,0.017883,3,0.161428,0.152813,0.187184
+bimamba2,noise_aware,delta_fa_minus_bce,−6 dB ECE,mixed_-6dB,clean_fold9,ece,macro,0.120428,0.017499,3,0.110360,0.110291,0.140634
+resnet1d18,noise_aware,bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.906001,0.003131,3,0.902428,0.908264,0.907310
+resnet1d18,noise_aware,fa_asymmetric,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.900765,0.000685,3,0.900614,0.900169,0.901513
+resnet1d18,noise_aware,delta_fa_minus_bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,-0.005236,0.003178,3,-0.001814,-0.008095,-0.005797
+tcn,noise_aware,bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.906928,0.000597,3,0.907299,0.907245,0.906239
+tcn,noise_aware,fa_asymmetric,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.904760,0.003520,3,0.908386,0.904538,0.901356
+tcn,noise_aware,delta_fa_minus_bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,-0.002168,0.003021,3,0.001087,-0.002708,-0.004883
+bimamba2,noise_aware,bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.907157,0.002430,3,0.909513,0.904660,0.907298
+bimamba2,noise_aware,fa_asymmetric,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,0.905779,0.003644,3,0.909339,0.905941,0.902057
+bimamba2,noise_aware,delta_fa_minus_bce,Native-noisy AUROC,clean@native_noisy,clean_fold9,auroc,macro,-0.001378,0.003423,3,-0.000174,0.001282,-0.005240
+resnet1d18,noise_aware,bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.399169,0.013390,3,0.411714,0.400722,0.385070
+resnet1d18,noise_aware,fa_asymmetric,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.435565,0.011196,3,0.442909,0.422679,0.441107
+resnet1d18,noise_aware,delta_fa_minus_bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.036396,0.017625,3,0.031194,0.021956,0.056037
+tcn,noise_aware,bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.396101,0.010877,3,0.392035,0.408426,0.387843
+tcn,noise_aware,fa_asymmetric,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.413481,0.015121,3,0.410847,0.399850,0.429746
+tcn,noise_aware,delta_fa_minus_bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.017380,0.025270,3,0.018812,-0.008576,0.041903
+bimamba2,noise_aware,bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.420378,0.013267,3,0.434980,0.417088,0.409065
+bimamba2,noise_aware,fa_asymmetric,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.433252,0.010910,3,0.431921,0.423069,0.444767
+bimamba2,noise_aware,delta_fa_minus_bce,Native-noisy FAR@95,clean@native_noisy,clean_fold9,far95,macro,0.012875,0.020280,3,-0.003059,0.005981,0.035703

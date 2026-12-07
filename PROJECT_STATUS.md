@@ -1,8 +1,8 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-07 (Phase 5A). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-08 (Phase 5B, Phase 5 closed). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Phase 5A is complete (threshold-policy audit + 12 ablation runs on ResNet18-1D/TCN; Fold-9 validation only). Next: Phase 5B (BiMamba-2 `fa_asymmetric`, noise-aware), only after PI review of `docs/PHASE_5A_REPORT.md`** (§7 recommends no BiMamba-2 `bandpass_train`). Fold 10 remains sealed.
+**Phase 5 is complete (5A: threshold-policy audit + 12 ablation runs on ResNet18-1D/TCN; 5B: BiMamba-2 `fa_asymmetric`, 3 runs; Fold-9 validation only). Next: Phase 6 (one-time Fold-10 unlock + frozen-threshold test inference), only after PI review of `docs/PHASE_5B_REPORT.md`.** Fold 10 remains sealed.
 
 ---
 
@@ -53,7 +53,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 4B-2.1 | D-57 (BiMamba-2 local, chunked); `--stage all`, `--stop-after-trials`, `--regime` flags + sampler-state resume; noise-aware HPO trials 0–4 | `bc50ace` (pre-HPO) | `docs/PHASE_4B2_HPO_REPORT.md` |
 | 4B-2.2a/b | BiMamba-2 noise-aware trials 5–9 (resumed study) + 4 clean trials; tuned configs; zero standby stalls | `6fc8ff5` | `docs/PHASE_4B2_HPO_REPORT.md` |
 | 4B-2.3 / 4B-2.4 | BiMamba-2 3 clean + 3 noise-aware deterministic finals (two chunks, one commit), all `dirty: false`; 6-model Fold-9 comparison | `6fc8ff5` (runs); `447f2a8` (tables + report) | `docs/PHASE_4B2_REPORT.md` |
-| 5A | D-58; `bandpass_train` selection-set fix; single-key ablation configs + driver; read-only threshold-policy audit; 12 ablation runs (FA loss NA, bandpass_train clean; ResNet18-1D + TCN), all `dirty: false` | `400234f` (code + runs); commit after (tables + report) | `docs/PHASE_5A_REPORT.md` |
+| 5A | D-58; `bandpass_train` selection-set fix; single-key ablation configs + driver; read-only threshold-policy audit; 12 ablation runs (FA loss NA, bandpass_train clean; ResNet18-1D + TCN), all `dirty: false` | `400234f` (code + runs); `391dffa` (tables + report) | `docs/PHASE_5A_REPORT.md` |
+| 5B | D-59; BiMamba-2 `fa_asymmetric` noise-aware, 3 seeds (all `9958143`, `dirty: false`, exit 0, zero stalls, 174.8 min); 3-model FA table. **Phase 5 closed.** | `9958143` (config + runs); commit after (table + report) | `docs/PHASE_5B_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -168,11 +169,12 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 - **Threshold policy (read-only):** `mixed_snr_fold9` locking lowers BiMamba-2's −6 dB FAR only 0.667 → 0.625 (−0.041 ± 0.040; macro sens 0.976 → 0.970); TCN −0.060, ResNet18-1D/Transformer slightly worse. Not a fix.
 - **5A-1 `fa_asymmetric` (γ₊ 0, γ₋ 2, m 0.05), noise-aware:** FAR worse everywhere (−6 dB: ResNet18-1D 0.563 → 0.601, TCN 0.617 → 0.700), AUROC −0.002 to −0.005, calibration broken (−6 dB slope ~2.0, ECE ~0.18). H5 not supported for these two models.
 - **5A-2 matched `bandpass_train`, clean:** −6 dB AUROC below inference-only filtering (ResNet18-1D 0.766 vs 0.790, TCN 0.794 vs 0.830); TCN's lower FAR (0.828) comes with HYP sens 0.607 and NORM 0.099. Band-pass harm is not a mismatch artefact.
+- **5B `fa_asymmetric` on BiMamba-2 (D-59, `phase5_val_fa_loss_3models.md`):** −6 dB FAR@95 0.667 → 0.718 (Δ +0.051 ± 0.069, per seed +0.010/+0.013/+0.131; `mixed_snr_fold9` 0.625 → 0.662), −6 dB AUROC 0.876 → 0.874, −6 dB cal. slope 0.828 → 1.664, ECE 0.047 → 0.167; −6 dB macro sens 0.976 → 0.981. H5 not supported for any of the 3 models at the locked parameterisation (γ₋/m grid not searched — scope note).
 
 ## 6. Important paths
 | What | Path |
 |---|---|
-| Decision log (D-01…D-58) | `docs/decision_log.md` |
+| Decision log (D-01…D-59) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
 | Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/{bilstm,s4d,bimamba2}_{clean,noise_aware}.yaml` (max 50) |
@@ -186,7 +188,7 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 | Exit-crash evidence | `logs/phase2_exit_crash_evidence.txt` |
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
 | Cloud kit (Phase 4) | `cloud/build_bundle.py`, `cloud/run_cloud_phase4.py`, `cloud/phase4_ssm_runner.ipynb`, `cloud/split_checksums.json`, `scripts/verify_mamba2_equivalence.py`, `scripts/import_cloud_runs.py`; bundles go to `cloud/dist/` (git-ignored) |
-| Ablations (Phase 5) | `configs/ablations/` (from `scripts/make_ablation_configs.py`), `experiments/run_ablation.py`, `experiments/phase5a_tables.py`, tables `results/tables/phase5a_*` |
+| Ablations (Phase 5) | `configs/ablations/` (from `scripts/make_ablation_configs.py`), `experiments/run_ablation.py`, `experiments/phase5a_tables.py`, tables `results/tables/phase5a_*`, `results/tables/phase5_{val,train}_fa_loss_3models.*` |
 | Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/compare_baselines.py`, `experiments/inspect_run.py` |
 
 ## 7. Known limitations (to report)
@@ -213,8 +215,9 @@ Approved or explicitly scheduled by the PI:
 - **4B-2.2a / 4B-2.2b:** noise-aware trials 5–9 + 4 clean trials, tuned configs committed — done, approved.
 - **4B-2.3 / 4B-2.4:** 3 clean, then 3 noise-aware deterministic finals (same clean commit) + 6-model comparison — done, approved. **Phase 4 complete.**
 - **4 (gate):** approved (D-58).
-- **5A:** threshold-policy audit + FA-loss and bandpass_train ablations on ResNet18-1D/TCN — done (awaiting PI review).
-- **5B:** BiMamba-2 `fa_asymmetric` noise-aware (3 seeds); BiMamba-2 `bandpass_train` only if warranted (5A says no). **NEXT, after approval.**
+- **5A:** threshold-policy audit + FA-loss and bandpass_train ablations on ResNet18-1D/TCN — done, approved (D-59).
+- **5B:** BiMamba-2 `fa_asymmetric` noise-aware (3 seeds; no BiMamba-2 `bandpass_train`, D-59) — done (awaiting PI review). **Phase 5 complete.**
+- **6:** one-time Fold-10 unlock, frozen-threshold inference over 36 core + 15 ablation runs, paired statistical tests, calibration/failure-mode analyses (checklist in `docs/PHASE_5B_REPORT.md` §6). **NEXT, after PI approval.**
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.
