@@ -205,16 +205,50 @@ def test_tab5_matches_posthoc_csv():
         assert f"{r.mean:.3f}\\,$\\pm$\\,{r.sd:.3f}" in t
 
 
-def test_confirmatory_table_unchanged_by_phase7b():
-    """The exploratory check must not touch the D-60 confirmatory table (byte-identical to the Phase 7A commit)."""
+def _signed4(x: float) -> str:
+    """CSV value written the way tab1 prints it: 4 decimals, explicit sign, LaTeX minus."""
+    s = f"{abs(x):.4f}"
+    return f"$-${s}" if x < 0 and float(s) != 0 else f"+{s}"
+
+
+_DATA_TOKEN = re.compile(r"\d[\d,]*\.\d+|\d{1,3}(?:,\d{3})+")
+
+
+def _tabular_data_tokens(text: str) -> list[str]:
+    body = text.replace("\r\n", "\n").split("\\begin{tabular}", 1)[1].split("\\end{tabular}", 1)[0]
+    return _DATA_TOKEN.findall(body)
+
+
+def test_confirmatory_table_regenerates_and_matches_csv(tmp_path):
+    """D-63 relabelled tab1 (FAR_tau95, internal pre-specification) without touching a number:
+    (1) the committed tab1 is reproduced byte-for-byte by the generator from the committed CSVs;
+    (2) every numerical cell equals phase6_test_confirmatory.csv verbatim (delta, CI, Holm p, decision);
+    (3) the numeric cells are identical, in order, to the Phase 7A version (033551d), before the relabel."""
     import subprocess
+    from experiments import generate_phase7_artifacts as g
+    committed = (LATEX / "tab1_confirmatory_d60.tex").read_text(encoding="utf-8").replace("\r\n", "\n")
+    assert g.tab1(g.load()) == committed
+    c = pd.read_csv(TABLES / "phase6_test_confirmatory.csv")
+    rows = [ln for ln in committed.splitlines() if re.match(r"F\d\.\d+ &", ln)]
+    assert len(rows) == len(c) == 17
+    for ln, (_, r) in zip(rows, c.iterrows()):
+        cells = [x.strip() for x in ln.rstrip("\\ ").split("&")]
+        assert cells[0] == r["id"]
+        assert ("FAR}_{\\tau_{95}}" in cells[3]) == (r["metric"] == "far95") and "FAR@95" not in cells[3]
+        assert cells[5] == _signed4(r["delta"])
+        ni = r["test"] == "noninferiority"
+        hi = "$\\infty$)" if ni else _signed4(r["ci_hi"]) + "]"
+        assert cells[6] == f"[{_signed4(r['ci_lo'])}, {hi}"
+        assert cells[7] == ("$<$0.001" if r["p_holm"] < 0.001 else f"{r['p_holm']:.3f}")
+        assert cells[8] == (("NI shown" if r["reject_h0"] else "NI not shown") if ni
+                            else ("reject $H_0$" if r["reject_h0"] else "n.s."))
     git = r"C:\Program Files\Git\cmd\git.exe"
     if not Path(git).exists():
         git = "git"
-    committed = subprocess.run([git, "show", "033551d:results/tables/latex/tab1_confirmatory_d60.tex"], cwd=ROOT,
-                               capture_output=True, check=True).stdout
-    now = (LATEX / "tab1_confirmatory_d60.tex").read_bytes()
-    assert now.replace(b"\r\n", b"\n") == committed.replace(b"\r\n", b"\n")
+    phase7a = subprocess.run([git, "show", "033551d:results/tables/latex/tab1_confirmatory_d60.tex"], cwd=ROOT,
+                             capture_output=True, check=True).stdout.decode("utf-8")
+    assert _tabular_data_tokens(committed) == _tabular_data_tokens(phase7a)
+    assert "Preregistered" not in committed and "pre-specified prior to test unlock" in committed
 
 
 def test_profile_csv_six_architectures_positive():

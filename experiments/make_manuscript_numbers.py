@@ -75,8 +75,12 @@ def section_provenance() -> list[str]:
     return ["## 0. Provenance and Fold-10 seal", "",
             f"- Fold 10 was unlocked exactly once (Phase 6B, D-60): `logs/test_unlock_audit.log` holds "
             f"{len(lines)} entry, unlock commit `94a5d69`, SHA-256 `{sha}`.",
-            "- Preregistered analysis plan: `src/evaluation/phase6_plan.py` (frozen at `eec3e74`); decision log "
-            "D-60 (statistics), D-61 (Phase 7A), D-62 (Phase 7B).",
+            "- Analysis plan internally pre-specified prior to test unlock (local Git history, no external registry): "
+            "`src/evaluation/phase6_plan.py` (frozen at `eec3e74`); decision log "
+            "D-60 (statistics), D-61 (Phase 7A), D-62 (Phase 7B), D-63 (terminology, pre-specification framing).",
+            "- Terminology (D-63): in this sheet `FAR@95` at frozen thresholds is the manuscript's clean-locked FAR "
+            "(FAR_tau95; mixed-SNR-locked / SNR-matched where stated); `oracle` rows are the manuscript's oracle "
+            "iso-sensitivity FAR@95%.",
             "- Everything labelled *exploratory* below is outside the 17 confirmatory tests.", ""]
 
 

@@ -6,13 +6,17 @@ Every number comes from committed tables (read-only):
                               snr_grid}.csv
   results/tables/phase7_deployment_profile.csv, results/tables/phase7_test_posthoc_exploratory.csv
 Figures (results/figures/, .pdf + 300 DPI .png; Okabe-Ito palette + per-model markers):
-  fig1_snr_degradation                  macro-AUROC and macro FAR@95 vs SNR, clean-trained vs noise-aware (Fold 10)
-  fig2_threshold_shift_and_sensitivity  (a) −6 dB frozen vs oracle FAR; (b) per-class sensitivity heatmap at −6 dB
+  fig1_snr_degradation                  macro-AUROC and clean-locked FAR vs SNR, clean-trained vs noise-aware (Fold 10)
+  fig2_threshold_shift_and_sensitivity  (a) −6 dB clean-locked vs oracle FAR@95%; (b) per-class sensitivity at −6 dB
   fig3_single_noise_and_calibration     (a) bw/ma/em −6 dB FAR; (b) ECE and (c) slope vs SNR; (d) FA mean-P shift
   fig4_pareto_efficiency                −6 dB FAR / AUROC vs GPU batch-1 latency (log), marker area ∝ params
   fig5_confirmatory_forest              the 17 D-60 confirmatory contrasts (zero line, −0.01 NI margin)
 LaTeX (results/tables/latex/, booktabs): tab1_confirmatory_d60, tab2_fold10_6models, tab3_ablations_and_oracle,
   tab4_deployment_profile, tab5_posthoc_exploratory (EXPLORATORY post-hoc check, D-62; never confirmatory).
+Terminology (D-63, labels only; every number unchanged): clean-locked FAR = FAR_tau95, the macro false-alarm rate at
+per-class thresholds frozen at 95% sensitivity on clean Fold 9 (also mixed-SNR-locked and Fold-9 SNR-matched FAR);
+"Oracle FAR@95%" (iso-sensitivity) is reserved for the in-sample Fold-10 oracle that re-locks thresholds on the test
+condition. The confirmatory analysis is "internally pre-specified prior to test unlock" (not externally registered).
 Usage: python -m experiments.generate_phase7_artifacts
 """
 from __future__ import annotations
@@ -48,6 +52,12 @@ FIGURES = ("fig1_snr_degradation", "fig2_threshold_shift_and_sensitivity", "fig3
 TEX = ("tab1_confirmatory_d60", "tab2_fold10_6models", "tab3_ablations_and_oracle", "tab4_deployment_profile",
        "tab5_posthoc_exploratory")
 INK, MUTED, GRID = "#222222", "#666666", "#DDDDDD"
+# D-63 display labels (matplotlib mathtext / LaTeX)
+FT = r"$\mathrm{FAR}_{\tau_{95}}$"                 # clean-locked FAR (figures)
+FT_TEX = r"$\mathrm{FAR}_{\tau_{95}}$"             # same symbol in the LaTeX tables
+TAU_NOTE = (r"$\mathrm{FAR}_{\tau_{95}}$ = clean-locked FAR: macro false-alarm rate over MI/STTC/CD/HYP at "
+            r"per-class thresholds $\tau_{95}$ frozen at 95\% sensitivity on clean Fold 9, read together with the "
+            r"realised Fold-10 sensitivity.")
 
 
 def arm(model: str, regime: str = "noise_aware", tag: str = "bce") -> str:
@@ -137,11 +147,11 @@ def fig1(d, plt) -> None:
                 ax.fill_between(x, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
                 ax.plot(x, mu, color=COLOR[m], marker=MARKER[m])
         axes[0, j].set_title(f"({'ab'[j]}) {REGIME[reg]}: macro-AUROC")
-        axes[1, j].set_title(f"({'cd'[j]}) {REGIME[reg]}: macro FAR@95%Sens")
+        axes[1, j].set_title(f"({'cd'[j]}) {REGIME[reg]}: clean-locked FAR (" + FT + ")")
         axes[1, j].set_xticks(x, SNR_LABEL)
         axes[1, j].set_xlabel("SNR (dB), mixed NSTDB noise")
     axes[0, 0].set_ylabel("macro-AUROC")
-    axes[1, 0].set_ylabel("FAR@95%Sens (MI/STTC/CD/HYP)\nfrozen clean Fold-9 thresholds")
+    axes[1, 0].set_ylabel("Clean-locked FAR (" + FT + "), MI/STTC/CD/HYP\nthresholds frozen on clean Fold 9")
     _model_legend(fig, plt)
     fig.tight_layout()
     _save(fig, FIGURES[0])
@@ -165,8 +175,8 @@ def fig2(d, plt) -> None:
         ax.scatter([fz], [y], s=26, color=COLOR[m], marker=MARKER[m], zorder=3, edgecolor="white", lw=0.5)
     ax.set_yticks(range(len(rows)), [f"{NAME[m]} {'NA' if r == 'noise_aware' else 'clean'}" for m, r in rows][::-1])
     ax.axhline(5.5, color=MUTED, lw=0.6)
-    ax.set_xlabel("−6 dB macro FAR@95%Sens")
-    ax.set_title("(a) frozen clean-Fold-9 (filled) vs\noracle same-condition (open) thresholds")
+    ax.set_xlabel("−6 dB macro false-alarm rate")
+    ax.set_title("(a) Clean-locked FAR (" + FT + ", filled) vs\nOracle FAR@95% (iso-sensitivity, open)")
     ax.grid(axis="y", visible=False)
     ax2 = fig.add_subplot(gs[1])
     mat = np.array([[one(sens, arm=arm(m, r), view="mixed_-6dB", policy="clean_fold9")[f"sens_{c}_mean"]
@@ -201,7 +211,7 @@ def fig3(d, plt) -> None:
         ax.bar(np.arange(3) + (k - 2.5) * w, mu, w * 0.9, yerr=sd, color=COLOR[m], label=NAME[m],
                error_kw={"lw": 0.7, "ecolor": MUTED, "capsize": 1.5})
     ax.set_xticks(range(3), [lab for _, lab in noises])
-    ax.set_ylabel("−6 dB macro FAR@95%Sens")
+    ax.set_ylabel("−6 dB clean-locked FAR (" + FT + ")")
     ax.set_title("(a) single-artifact NSTDB noise at −6 dB (noise-aware)")
     ax.grid(axis="x", visible=False)
     x = np.arange(len(SNR_COND))
@@ -268,8 +278,8 @@ def fig4(d, plt) -> None:
     lat = np.array([one(prof, model=m)["gpu_b1_median_ms"] for m in MODELS])
     par = np.array([one(prof, model=m)["params"] for m in MODELS], float)
     size = 25 + 120 * par / par.max()
-    for ax, col, lab, better in ((axes[0], "−6 dB FAR", "−6 dB macro FAR@95%Sens (lower is better)", "low"),
-                                 (axes[1], "−6 dB AUROC", "−6 dB macro-AUROC (higher is better)", "high")):
+    for ax, col, lab, better in ((axes[0], "−6 dB FAR", "−6 dB clean-locked FAR (" + FT + ")\n(lower is better)", "low"),
+                                 (axes[1], "−6 dB AUROC", "−6 dB macro-AUROC\n(higher is better)", "high")):
         mu = np.array([one(six, model=m, regime="noise_aware")[f"{col} mean"] for m in MODELS])
         sd = np.array([one(six, model=m, regime="noise_aware")[f"{col} sd"] for m in MODELS])
         finite(lat, mu, sd)
@@ -297,7 +307,7 @@ def fig4(d, plt) -> None:
 
 
 def _contrast_label(r) -> str:
-    ep = {"far95": "FAR", "auroc": "AUROC"}[r["metric"]]
+    ep = {"far95": FT, "auroc": "AUROC"}[r["metric"]]
     view = {"mixed_-6dB": "−6 dB", "clean": "clean", "clean@native_noisy": "native-noisy"}.get(r["view"], r["view"])
     return f"{r['id']}  {arm_label(r['arm_a'])} − {arm_label(r['arm_b'])}  [{view} {ep}]"
 
@@ -306,7 +316,7 @@ def fig5(d, plt) -> None:
     c = d["confirmatory"]
     if len(c) != 17:
         raise ValueError(f"expected 17 confirmatory contrasts, got {len(c)}")
-    groups = (("far95", "(a) FAR@95%Sens contrasts (two-sided; Δ < 0 favours arm A)"),
+    groups = (("far95", "(a) clean-locked FAR (" + FT + ") contrasts (two-sided; Δ < 0 favours arm A)"),
               ("auroc", "(b) macro-AUROC contrasts (NI margin −0.01, one-sided)"))
     n = [int((c["metric"] == g).sum()) for g, _ in groups]
     fig, axes = plt.subplots(2, 1, figsize=(7.0, 5.6), gridspec_kw={"height_ratios": n})
@@ -384,7 +394,7 @@ def tab1(d) -> str:
         if fam_prev is not None and r["family"] != fam_prev:
             body.append("\\midrule")
         fam_prev = r["family"]
-        ep = {"far95": "FAR@95", "auroc": "AUROC"}[r["metric"]]
+        ep = {"far95": FT_TEX, "auroc": "AUROC"}[r["metric"]]
         view = {"mixed_-6dB": "$-$6 dB", "clean": "clean", "clean@native_noisy": "native-noisy"}[r["view"]]
         ni = r["test"] == "noninferiority"
         ci = f"[{num(r['ci_lo'], 4, True)}, $\\infty$)" if ni else \
@@ -394,11 +404,11 @@ def tab1(d) -> str:
         body.append(f"{r['id']} & {tex_esc(arm_label(r['arm_a']))} & {tex_esc(arm_label(r['arm_b']))} & "
                     f"{view} {ep} & {'NI ($-$0.01)' if ni else 'two-sided'} & {num(r['delta'], 4, True)} & {ci} & "
                     f"{pval(r['p_holm'])} & {dec} \\\\")
-    cap = ("Preregistered D-60 confirmatory contrasts on Fold 10 (held-out test). $\\Delta$ = arm A $-$ arm B, "
+    cap = ("D-60 confirmatory contrasts on Fold 10 (held-out test), internally pre-specified prior to test unlock. "
+           "$\\Delta$ = arm A $-$ arm B, "
            "seed-averaged (seeds 42/123/456); patient-level bootstrap 95\\% CI ($B=2000$); Holm correction within "
            "family (F1: $H_1$ architecture, F2: $H_2$ clean non-inferiority, F3: $H_4$ threshold transfer, "
-           "F4: $H_5$ loss). FAR@95 = macro false-alarm rate at 95\\% sensitivity over MI/STTC/CD/HYP, frozen "
-           "clean Fold-9 thresholds. NA = noise-aware training; FA = false-alarm-asymmetric loss.")
+           "F4: $H_5$ loss). " + TAU_NOTE + " NA = noise-aware training; FA = false-alarm-asymmetric loss.")
     return _wrap(body, cap, "tab:confirmatory", "lllllrlrl")
 
 
@@ -407,7 +417,7 @@ def tab2(d) -> str:
     cols = [("clean AUROC", "AUROC clean"), ("−6 dB AUROC", "AUROC $-$6"), ("clean FAR", "FAR clean"),
             ("0 dB FAR", "FAR 0"), ("−6 dB FAR", "FAR $-$6"), ("SNR-avg FAR", "FAR avg")]
     cols += [(f"−6 dB sens {k}", k) for k in CLASSES]
-    body = [" & & \\multicolumn{2}{c}{macro-AUROC} & \\multicolumn{4}{c}{macro FAR@95\\%Sens} & "
+    body = [" & & \\multicolumn{2}{c}{macro-AUROC} & \\multicolumn{4}{c}{clean-locked FAR (" + FT_TEX + ")} & "
             "\\multicolumn{5}{c}{sensitivity at $-$6 dB} \\\\",
             "\\cmidrule(lr){3-4}\\cmidrule(lr){5-8}\\cmidrule(lr){9-13}",
             "Model & Regime & clean & $-$6 dB & clean & 0 dB & $-$6 dB & SNR-avg & "
@@ -420,8 +430,8 @@ def tab2(d) -> str:
         if reg == "clean":
             body.append("\\midrule")
     cap = ("Fold-10 test results for the six architectures (single models, mean $\\pm$ SD over seeds 42/123/456). "
-           "FAR@95 = macro false-alarm rate at 95\\% sensitivity over MI/STTC/CD/HYP with frozen clean Fold-9 "
-           "thresholds; per-class sensitivity at those thresholds under $-$6 dB mixed NSTDB noise (target 0.95). "
+           + TAU_NOTE + " Realised per-class sensitivity at $\\tau_{95}$ under $-$6 dB mixed NSTDB noise "
+           "(target 0.95). "
            "SNR-avg = mean over the $-$6\\ldots24 dB grid (descriptive). NA = noise-aware training.")
     return _wrap(body, cap, "tab:fold10", "ll" + "c" * len(cols), size="\\tiny")
 
@@ -433,7 +443,7 @@ def tab3(d) -> str:
     f4 = c[c["family"].str.startswith("F4")]
     for _, r in f4.iterrows():
         m, _, _ = parse_arm(r["arm_a"])
-        ep = "$-$6 dB FAR@95" if r["metric"] == "far95" else "clean AUROC"
+        ep = "$-$6 dB " + FT_TEX if r["metric"] == "far95" else "clean AUROC"
         ni = r["test"] == "noninferiority"
         ci = f"[{num(r['ci_lo'], 4, True)}, $\\infty$)" if ni else \
             f"[{num(r['ci_lo'], 4, True)}, {num(r['ci_hi'], 4, True)}]"
@@ -452,21 +462,24 @@ def tab3(d) -> str:
     body += ["\\midrule",
              "\\multicolumn{7}{l}{\\textit{(C) Threshold transfer at $-$6 dB (noise-aware): frozen vs oracle "
              "thresholds}} \\\\",
-             "Model & & clean Fold-9 & mixed-SNR Fold-9 & oracle & shift error & \\\\", "\\midrule"]
+             "Model & & clean-locked " + FT_TEX + " & mixed-SNR-locked & Oracle FAR@95\\% & shift error & \\\\",
+             "\\midrule"]
     for m in MODELS:
         a = arm(m)
         fz = one(orc, arm=a, condition="mixed_-6dB", policy="clean_fold9")
         mx = one(orc, arm=a, condition="mixed_-6dB", policy="mixed_snr_fold9")
         oc = one(orc, arm=a, condition="mixed_-6dB", policy="oracle_same_condition")
-        body.append(f"{NAME[m]} & FAR@95 & {pm(fz['far95_macro_mean'], fz['far95_macro_sd'])} & "
+        body.append(f"{NAME[m]} & macro FAR & {pm(fz['far95_macro_mean'], fz['far95_macro_sd'])} & "
                     f"{pm(mx['far95_macro_mean'], mx['far95_macro_sd'])} & "
                     f"{pm(oc['far95_macro_mean'], oc['far95_macro_sd'])} & "
                     f"{num(fz['threshold_shift_error'], 3, True)} & \\\\")
     cap = ("Fold-10 ablations and threshold-transfer diagnostics (mean $\\pm$ SD over seeds). (A) FA loss: "
            "$\\Delta$ with patient-bootstrap 95\\% CI and Holm-adjusted $p$ (F4 family; AUROC rows are one-sided "
            "non-inferiority, margin $-$0.01). (B) exploratory band-pass comparison (X5, Holm within family). "
-           "(C) macro FAR@95 under the frozen clean Fold-9, frozen mixed-SNR Fold-9 and oracle same-condition "
-           "thresholds; shift error = frozen clean-Fold-9 FAR $-$ oracle FAR (seed-averaged).")
+           "(C) macro FAR at thresholds frozen on clean Fold 9 (clean-locked, " + FT_TEX + ") or on mixed-SNR "
+           "Fold 9 (mixed-SNR-locked), and the in-sample Oracle FAR@95\\% (iso-sensitivity: thresholds re-locked "
+           "to 95\\% sensitivity on the Fold-10 condition itself; not deployable); shift error = clean-locked FAR "
+           "$-$ oracle FAR (seed-averaged). " + TAU_NOTE)
     return _wrap(body, cap, "tab:ablations", "llccrlr")
 
 
@@ -501,9 +514,9 @@ def tab5(d) -> str:
         raise ValueError("missing FAR-invariance rows")
     pols = ("clean_fold9", "mixed_snr_fold9", "snr_matched_fold9", "oracle_fold10")
     body = [r"\multicolumn{7}{l}{\textit{(A) Threshold policies at $-$6 dB on Fold 10 (noise-aware models); "
-            r"macro FAR@95\%Sens}} \\",
-            r"Model & clean Fold-9 & mixed-SNR Fold-9 & $-$6 dB Fold-9 & oracle Fold-10 & sens.\ ($-$6 dB Fold-9) & "
-            r"gap ($-$6 dB Fold-9) \\", r"\midrule"]
+            r"macro false-alarm rate}} \\",
+            r"Model & clean-locked " + FT_TEX + r" & mixed-SNR-locked & Fold-9 SNR-matched & Oracle FAR@95\% & "
+            r"sens.\ (SNR-matched) & gap (SNR-matched) \\", r"\midrule"]
     for m in MODELS:
         am = arm(m)
         f = [one(a, arm=am, policy=p, metric="far95") for p in pols]
@@ -526,13 +539,15 @@ def tab5(d) -> str:
                             f"{num(r['cal_intercept'], 3, True)} & {num(r['cal_slope'])} & {num(r['ece'])} & "
                             f"{num(r['mean_prob'])} " + r"\\")
     prev = one(b, arm=arm("resnet1d18", tag="fa"), condition="clean", policy="none", metric="prevalence")["mean"]
-    cap = (r"EXPLORATORY post-hoc mechanism check (not preregistered; does not alter Table~\ref{tab:confirmatory}). "
-           r"Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Per-class "
-           r"95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 at $-$6 dB "
-           r"(new patients, disjoint NSTDB noise), against the frozen clean/mixed-SNR Fold-9 policies and an in-sample "
-           r"Fold-10 oracle; sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. "
+    cap = (r"EXPLORATORY post-hoc mechanism check (not pre-specified; does not alter Table~\ref{tab:confirmatory}). "
+           r"Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Fold-9 SNR-matched "
+           r"FAR: per-class 95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 "
+           r"at $-$6 dB (new patients, disjoint NSTDB noise), against the clean-locked (" + FT_TEX + r") and "
+           r"mixed-SNR-locked policies and the in-sample Fold-10 Oracle FAR@95\% (iso-sensitivity, not deployable); "
+           r"sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. "
            f"(B) Temperature and Platt scaling per class; prevalence {num(prev)}. Monotone recalibration leaves "
-           f"FAR@95 unchanged (maximum absolute change {inv.max():.0f} over all arms, seeds and settings).")
+           f"the clean-locked and mixed-SNR-locked FAR unchanged (thresholds re-locked on the recalibrated Fold-9 "
+           f"scores; maximum absolute change {inv.max():.0f} over all arms, seeds and settings).")
     return _wrap(body, cap, "tab:posthoc", "lcccccc")
 
 

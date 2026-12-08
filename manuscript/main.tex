@@ -27,7 +27,10 @@
 \renewcommand{\textfraction}{0.08}
 
 % ---- notation -----------------------------------------------------------------------------------------------
-\newcommand{\farns}{FAR@95\%Sens}
+% D-63: clean-locked FAR = false-alarm rate at per-class thresholds frozen at 95% sensitivity on clean Fold 9;
+% "oracle FAR@95%" (iso-sensitivity) is reserved for the in-sample Fold-10 oracle that re-locks thresholds.
+\newcommand{\fartau}{\ensuremath{\mathrm{FAR}_{\tau_{95}}}}
+\newcommand{\faroracle}{\ensuremath{\mathrm{FAR}@95\%}}
 \newcommand{\NA}{NA}
 \newcommand{\dB}{\,dB}
 \newcommand{\mdb}[1]{$-$#1\,dB}
@@ -36,7 +39,7 @@
 
 \begin{document}
 
-\title{Noise Moves the Operating Point: A Preregistered Benchmark of State-Space Models for High-Sensitivity 12-Lead ECG Classification}
+\title{Noise Moves the Operating Point: A Pre-Specified Benchmark of State-Space Models for High-Sensitivity 12-Lead ECG Classification}
 
 % ---- AUTHOR METADATA ----------------------------------------------------------------------------------------
 % Affiliation block printed under the name; funding and code statements stay as first-page footnotes.
@@ -50,7 +53,7 @@ available upon publication.}%
 }
 
 \markboth{IEEE Journal of Biomedical and Health Informatics (draft)}%
-{Noise Moves the Operating Point: Preregistered ECG Benchmark}
+{Noise Moves the Operating Point: Pre-Specified ECG Benchmark}
 
 \maketitle
 

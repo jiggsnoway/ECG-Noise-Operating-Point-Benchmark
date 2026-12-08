@@ -4,13 +4,13 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\caption{EXPLORATORY post-hoc mechanism check (not preregistered; does not alter Table~\ref{tab:confirmatory}). Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Per-class 95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 at $-$6 dB (new patients, disjoint NSTDB noise), against the frozen clean/mixed-SNR Fold-9 policies and an in-sample Fold-10 oracle; sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. (B) Temperature and Platt scaling per class; prevalence 0.259. Monotone recalibration leaves FAR@95 unchanged (maximum absolute change 0 over all arms, seeds and settings).}
+\caption{EXPLORATORY post-hoc mechanism check (not pre-specified; does not alter Table~\ref{tab:confirmatory}). Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Fold-9 SNR-matched FAR: per-class 95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 at $-$6 dB (new patients, disjoint NSTDB noise), against the clean-locked ($\mathrm{FAR}_{\tau_{95}}$) and mixed-SNR-locked policies and the in-sample Fold-10 Oracle FAR@95\% (iso-sensitivity, not deployable); sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. (B) Temperature and Platt scaling per class; prevalence 0.259. Monotone recalibration leaves the clean-locked and mixed-SNR-locked FAR unchanged (thresholds re-locked on the recalibrated Fold-9 scores; maximum absolute change 0 over all arms, seeds and settings).}
 \label{tab:posthoc}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lcccccc}
 \toprule
-\multicolumn{7}{l}{\textit{(A) Threshold policies at $-$6 dB on Fold 10 (noise-aware models); macro FAR@95\%Sens}} \\
-Model & clean Fold-9 & mixed-SNR Fold-9 & $-$6 dB Fold-9 & oracle Fold-10 & sens.\ ($-$6 dB Fold-9) & gap ($-$6 dB Fold-9) \\
+\multicolumn{7}{l}{\textit{(A) Threshold policies at $-$6 dB on Fold 10 (noise-aware models); macro false-alarm rate}} \\
+Model & clean-locked $\mathrm{FAR}_{\tau_{95}}$ & mixed-SNR-locked & Fold-9 SNR-matched & Oracle FAR@95\% & sens.\ (SNR-matched) & gap (SNR-matched) \\
 \midrule
 ResNet18-1D & 0.568\,$\pm$\,0.030 & 0.573\,$\pm$\,0.028 & 0.524\,$\pm$\,0.024 & 0.564\,$\pm$\,0.012 & 0.939\,$\pm$\,0.006 & $-$0.040 \\
 TCN & 0.654\,$\pm$\,0.047 & 0.586\,$\pm$\,0.038 & 0.500\,$\pm$\,0.008 & 0.527\,$\pm$\,0.017 & 0.942\,$\pm$\,0.002 & $-$0.027 \\

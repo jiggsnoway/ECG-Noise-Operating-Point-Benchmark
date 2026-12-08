@@ -1,6 +1,6 @@
 # Manuscript bundle (Phase 8, IEEEtran journal)
 
-Title: *Noise Moves the Operating Point: A Preregistered Benchmark of State-Space Models for High-Sensitivity
+Title: *Noise Moves the Operating Point: A Pre-Specified Benchmark of State-Space Models for High-Sensitivity
 12-Lead ECG Classification*. Author: Jigyashman Hazarika (`24ug1byai019@bmsit.in`), Dept. of AIML, BMSIT&M,
 Bengaluru, India. Both are set in `main.tex` (author block under the name, not a footnote).
 

@@ -95,7 +95,7 @@ def table_a1_perclass() -> str:
              "\\begin{table*}[!t]\n\\centering\n\\scriptsize\n",
              "\\caption{Per-class sensitivity on Fold 10 at the frozen clean Fold-9 thresholds (target 0.95), "
              "clean input and mixed NSTDB noise at 0 and $-$6\\,dB; mean $\\pm$ SD over seeds 42/123/456. "
-             "Reference table accompanying every \\farns{} value (D-40).}\n",
+             "Realised sensitivity accompanying every clean-locked \\fartau{} value (D-40, D-63).}\n",
              "\\label{tab:perclass}\n\\begin{adjustbox}{max width=\\textwidth}\n",
              "\\begin{tabular}{lll" + "c" * len(CLASSES) + "}\n\\toprule\n",
              "Model & Regime & Condition & " + " & ".join(CLASSES) + " \\\\\n\\midrule\n"]
@@ -118,12 +118,13 @@ def table_a2_warmup() -> str:
     """D-43 warmup sensitivity check (Fold 9 only, 1D-Transformer noise-aware)."""
     src = "results/tables/phase7_val_transformer_warmup.csv"
     df = pd.read_csv(ROOT / src)
-    cols = [("clean AUROC", "clean AUROC"), ("−6 dB AUROC", "$-$6\\,dB AUROC"), ("clean FAR", "clean FAR@95"),
-            ("−6 dB FAR", "$-$6\\,dB FAR@95"), ("−6 dB ECE", "$-$6\\,dB ECE")]
+    cols = [("clean AUROC", "clean AUROC"), ("−6 dB AUROC", "$-$6\\,dB AUROC"), ("clean FAR", "clean \\fartau{}"),
+            ("−6 dB FAR", "$-$6\\,dB \\fartau{}"), ("−6 dB ECE", "$-$6\\,dB ECE")]
     lines = [GEN_HEADER.format(src=src),
              "\\begin{table*}[!t]\n\\centering\n\\footnotesize\n",
              "\\caption{D-43 warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; "
-             "warmup 3 = frozen final runs). Mean $\\pm$ SD.}\n",
+             "warmup 3 = frozen final runs). Mean $\\pm$ SD; \\fartau{} = FAR at thresholds frozen at 95\\% "
+             "sensitivity on clean Fold 9.}\n",
              "\\label{tab:warmup}\n\\begin{adjustbox}{max width=\\textwidth}\n",
              "\\begin{tabular}{l" + "c" * (len(cols) + 1) + "}\n\\toprule\n",
              "Warmup & " + " & ".join(c[1] for c in cols) + " & best epoch \\\\\n\\midrule\n"]

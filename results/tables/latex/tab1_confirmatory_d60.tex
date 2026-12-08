@@ -2,29 +2,29 @@
 \begin{table*}[t]
 \centering
 \scriptsize
-\caption{Preregistered D-60 confirmatory contrasts on Fold 10 (held-out test). $\Delta$ = arm A $-$ arm B, seed-averaged (seeds 42/123/456); patient-level bootstrap 95\% CI ($B=2000$); Holm correction within family (F1: $H_1$ architecture, F2: $H_2$ clean non-inferiority, F3: $H_4$ threshold transfer, F4: $H_5$ loss). FAR@95 = macro false-alarm rate at 95\% sensitivity over MI/STTC/CD/HYP, frozen clean Fold-9 thresholds. NA = noise-aware training; FA = false-alarm-asymmetric loss.}
+\caption{D-60 confirmatory contrasts on Fold 10 (held-out test), internally pre-specified prior to test unlock. $\Delta$ = arm A $-$ arm B, seed-averaged (seeds 42/123/456); patient-level bootstrap 95\% CI ($B=2000$); Holm correction within family (F1: $H_1$ architecture, F2: $H_2$ clean non-inferiority, F3: $H_4$ threshold transfer, F4: $H_5$ loss). $\mathrm{FAR}_{\tau_{95}}$ = clean-locked FAR: macro false-alarm rate over MI/STTC/CD/HYP at per-class thresholds $\tau_{95}$ frozen at 95\% sensitivity on clean Fold 9, read together with the realised Fold-10 sensitivity. NA = noise-aware training; FA = false-alarm-asymmetric loss.}
 \label{tab:confirmatory}
 \begin{tabular}{lllllrlrl}
 \toprule
 ID & Arm A & Arm B & Endpoint & Test & $\Delta$ & 95\% CI & $p_\mathrm{Holm}$ & Decision \\
 \midrule
-F1.1 & BiMamba-2 NA & ResNet18-1D NA & $-$6 dB FAR@95 & two-sided & +0.1179 & [+0.0646, +0.1433] & 0.004 & reject $H_0$ \\
+F1.1 & BiMamba-2 NA & ResNet18-1D NA & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.1179 & [+0.0646, +0.1433] & 0.004 & reject $H_0$ \\
 F1.2 & BiMamba-2 NA & ResNet18-1D NA & $-$6 dB AUROC & two-sided & $-$0.0002 & [$-$0.0040, +0.0037] & 1.000 & n.s. \\
-F1.3 & BiMamba-2 NA & ResNet18-1D NA & native-noisy FAR@95 & two-sided & +0.0251 & [$-$0.0130, +0.0505] & 0.615 & n.s. \\
-F1.4 & BiMamba-2 NA & ResNet18-1D NA & clean FAR@95 & two-sided & +0.0129 & [$-$0.0248, +0.0359] & 1.000 & n.s. \\
+F1.3 & BiMamba-2 NA & ResNet18-1D NA & native-noisy $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.0251 & [$-$0.0130, +0.0505] & 0.615 & n.s. \\
+F1.4 & BiMamba-2 NA & ResNet18-1D NA & clean $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.0129 & [$-$0.0248, +0.0359] & 1.000 & n.s. \\
 \midrule
 F2.1 & BiMamba-2 NA & TCN clean & clean AUROC & NI ($-$0.01) & $-$0.0020 & [$-$0.0048, $\infty$) & $<$0.001 & NI shown \\
 \midrule
-F3.1 & ResNet18-1D NA & ResNet18-1D clean & $-$6 dB FAR@95 & two-sided & $-$0.2816 & [$-$0.3201, $-$0.2118] & 0.006 & reject $H_0$ \\
-F3.2 & TCN NA & TCN clean & $-$6 dB FAR@95 & two-sided & $-$0.3041 & [$-$0.3665, $-$0.2450] & 0.006 & reject $H_0$ \\
-F3.3 & 1D-Transformer NA & 1D-Transformer clean & $-$6 dB FAR@95 & two-sided & $-$0.2669 & [$-$0.2958, $-$0.2237] & 0.006 & reject $H_0$ \\
-F3.4 & Bi-LSTM NA & Bi-LSTM clean & $-$6 dB FAR@95 & two-sided & $-$0.2862 & [$-$0.3198, $-$0.2205] & 0.006 & reject $H_0$ \\
-F3.5 & S4D NA & S4D clean & $-$6 dB FAR@95 & two-sided & $-$0.1349 & [$-$0.1825, $-$0.0849] & 0.006 & reject $H_0$ \\
-F3.6 & BiMamba-2 NA & BiMamba-2 clean & $-$6 dB FAR@95 & two-sided & $-$0.1762 & [$-$0.2169, $-$0.1314] & 0.006 & reject $H_0$ \\
+F3.1 & ResNet18-1D NA & ResNet18-1D clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.2816 & [$-$0.3201, $-$0.2118] & 0.006 & reject $H_0$ \\
+F3.2 & TCN NA & TCN clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.3041 & [$-$0.3665, $-$0.2450] & 0.006 & reject $H_0$ \\
+F3.3 & 1D-Transformer NA & 1D-Transformer clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.2669 & [$-$0.2958, $-$0.2237] & 0.006 & reject $H_0$ \\
+F3.4 & Bi-LSTM NA & Bi-LSTM clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.2862 & [$-$0.3198, $-$0.2205] & 0.006 & reject $H_0$ \\
+F3.5 & S4D NA & S4D clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.1349 & [$-$0.1825, $-$0.0849] & 0.006 & reject $H_0$ \\
+F3.6 & BiMamba-2 NA & BiMamba-2 clean & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & $-$0.1762 & [$-$0.2169, $-$0.1314] & 0.006 & reject $H_0$ \\
 \midrule
-F4.1 & ResNet18-1D NA FA & ResNet18-1D NA & $-$6 dB FAR@95 & two-sided & +0.0356 & [$-$0.0134, +0.0506] & 0.250 & n.s. \\
-F4.2 & TCN NA FA & TCN NA & $-$6 dB FAR@95 & two-sided & +0.0774 & [+0.0382, +0.1041] & 0.003 & reject $H_0$ \\
-F4.3 & BiMamba-2 NA FA & BiMamba-2 NA & $-$6 dB FAR@95 & two-sided & +0.0430 & [+0.0069, +0.0774] & 0.042 & reject $H_0$ \\
+F4.1 & ResNet18-1D NA FA & ResNet18-1D NA & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.0356 & [$-$0.0134, +0.0506] & 0.250 & n.s. \\
+F4.2 & TCN NA FA & TCN NA & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.0774 & [+0.0382, +0.1041] & 0.003 & reject $H_0$ \\
+F4.3 & BiMamba-2 NA FA & BiMamba-2 NA & $-$6 dB $\mathrm{FAR}_{\tau_{95}}$ & two-sided & +0.0430 & [+0.0069, +0.0774] & 0.042 & reject $H_0$ \\
 F4.4 & ResNet18-1D NA FA & ResNet18-1D NA & clean AUROC & NI ($-$0.01) & $-$0.0037 & [$-$0.0055, $\infty$) & 0.003 & NI shown \\
 F4.5 & TCN NA FA & TCN NA & clean AUROC & NI ($-$0.01) & $-$0.0016 & [$-$0.0030, $\infty$) & 0.003 & NI shown \\
 F4.6 & BiMamba-2 NA FA & BiMamba-2 NA & clean AUROC & NI ($-$0.01) & $-$0.0040 & [$-$0.0062, $\infty$) & 0.003 & NI shown \\

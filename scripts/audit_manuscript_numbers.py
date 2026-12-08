@@ -11,6 +11,7 @@ Checks (exit 1 if any FAIL):
   7. logs/test_unlock_audit.log is byte-identical to the Phase 6B entry (SHA-256, 1 line);
   8. every .tex/.bib in the bundle is pure ASCII (pdfLaTeX-safe);
   9. no author-metadata placeholder (``*_PLACEHOLDER``, ``AUTHOR~NAME~n``, ...) remains in main.tex/sections.
+ 10. D-63 wording: no "preregist*" claims, FAR@95 only as the oracle label, abstract <= 250 words.
 Also prints per-section word counts.
 
     python scripts/audit_manuscript_numbers.py [--json report.json]
@@ -275,6 +276,45 @@ def check_seal() -> list[str]:
     return errors
 
 
+ABSTRACT_MAX_WORDS = 250
+
+
+def check_terminology() -> list[str]:
+    """D-63 wording rules (comments ignored):
+    - no 'preregistered' / 'pre-registered' / 'preregistration' claims (the plan was internally pre-specified);
+    - the retired \\farns macro is not used;
+    - a literal FAR@95 appears only as the oracle iso-sensitivity label (the word 'oracle' earlier on the line,
+      or the \\faroracle definition), never for frozen-threshold values;
+    - \\faroracle is always introduced as 'oracle' or 'iso-sensitivity';
+    - the abstract stays within ABSTRACT_MAX_WORDS words."""
+    errors = []
+    for f in tex_files():
+        rel = f.relative_to(MS)
+        prev = ""
+        for i, raw in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            line = strip_comments(raw)
+            ctx_prev, prev = prev, line          # qualifier may sit at the end of the previous source line
+            if re.search(r"pre-?regist", line, re.I):
+                errors.append(f"{rel}:{i}: 'preregist*' wording (use 'internally pre-specified', D-63)")
+            if "\\farns" in line:
+                errors.append(f"{rel}:{i}: retired macro \\farns (use \\fartau or \\faroracle, D-63)")
+            for m in re.finditer(r"FAR\}?@95", line):
+                if "\\newcommand{\\faroracle}" not in line and not re.search(r"oracle", line[:m.start()], re.I):
+                    errors.append(f"{rel}:{i}: FAR@95 label without 'oracle' (frozen thresholds = FAR_tau95)")
+            for m in re.finditer(r"\\faroracle\b", line):
+                if line.startswith("\\newcommand"):
+                    continue
+                before = (ctx_prev.rstrip() + " " + line[:m.start()])[-40:]
+                if not re.search(r"oracle|iso-sensitivity", before, re.I):
+                    errors.append(f"{rel}:{i}: \\faroracle not introduced as oracle / iso-sensitivity")
+    abstract = (MS / "sections" / "00_abstract.tex").read_text(encoding="utf-8")
+    body = abstract.split("\\begin{abstract}", 1)[-1].split("\\end{abstract}", 1)[0]
+    n = word_count(body)
+    if n > ABSTRACT_MAX_WORDS:
+        errors.append(f"sections/00_abstract.tex: abstract has {n} words (> {ABSTRACT_MAX_WORDS})")
+    return errors
+
+
 def word_count(text: str) -> int:
     t = strip_comments(text)
     t = re.sub(r"\\(label|ref|cite|input|includegraphics)(\[[^\]]*\])?\{[^}]*\}", " ", t)
@@ -300,6 +340,8 @@ def run() -> tuple[bool, dict]:
     checks["seal"] = check_seal()
     # Phase 8C: every bibliography entry must be verified; any remaining TODO_VERIFY_BIB flag fails the audit
     checks["unverified_bib"] = [f"references.bib: {k} still flagged TODO_VERIFY_BIB" for k in sorted(todo)]
+    # Phase 9A (D-63): FAR terminology and pre-specification wording; abstract length
+    checks["terminology"] = check_terminology()
     report["checks"] = checks
     report["cited_keys"] = cited
     report["todo_verify_bib"] = todo

@@ -2,7 +2,13 @@
 
 Noise-stress, FAR-controlled multi-label ECG benchmark (PTB-XL superclasses, NSTDB noise; selective SSMs vs baselines).
 Status, phase history and per-phase commits are in `PROJECT_STATUS.md` (section 3). The rationale for every
-protocol choice is in `docs/decision_log.md` (D-01 … D-62). Headline numbers for writing: `docs/MANUSCRIPT_NUMBERS.md`.
+protocol choice is in `docs/decision_log.md` (D-01 … D-63). Headline numbers for writing: `docs/MANUSCRIPT_NUMBERS.md`.
+
+Terminology (D-63): **clean-locked FAR** ($\mathrm{FAR}_{\tau_{95}}$) = macro false-alarm rate (MI/STTC/CD/HYP) at
+per-class thresholds frozen at 95 % sensitivity on clean Fold 9, read with the realised test sensitivity; also
+mixed-SNR-locked and Fold-9 SNR-matched FAR. **Oracle FAR@95%** (iso-sensitivity) is only the in-sample Fold-10
+reference. CSV columns keep their historical names (`far95`, `far95_macro_*`). The confirmatory analysis was
+**internally pre-specified prior to test unlock** (local Git history), not deposited in an external registry.
 
 ## 1. Stack
 | Item | Value (source) |
@@ -26,7 +32,8 @@ agent shells on the development machine (see `CLAUDE.md`).
 
 ## 3. Fold-10 seal audit trail
 1. Phases 0–5: Fold 10 sealed (`src/data/seal.py`; `--allow-sealed-test` never passed).
-2. `eec3e74` (Phase 6A): evaluation engine and the D-60 preregistration draft; analysis plan frozen in
+2. `eec3e74` (Phase 6A): evaluation engine and the D-60 analysis-plan draft (the decision log calls it the
+   "preregistration"; D-63 clarifies it is an internal pre-specification); analysis plan frozen in
    `src/evaluation/phase6_plan.py`.
 3. `94a5d69` (Phase 6B): PI sign-off of D-60 and the single authorised unlock,
    `experiments.eval_test_fold10 --split test --allow-sealed-test --include-single-noise` over 51 frozen runs.
@@ -35,6 +42,26 @@ agent shells on the development machine (see `CLAUDE.md`).
    `tests/test_phase6_eval.py`, `tests/test_phase7a_sensitivity.py`, `tests/test_phase7_artifacts.py`).
 4. Phase 7A/7B: no Fold-10 inference. Fold-10 numbers come only from the stored `test_preds.npz` /
    `test_metrics.json` of step 3, read-only (D-61, D-62).
+5. `logs/` is git-ignored, so a byte-identical, read-only copy of the one-line audit record is tracked at
+   `docs/test_unlock_audit_record.txt` (no end-of-line conversion, `.gitattributes`). The original
+   `logs/test_unlock_audit.log` is never edited.
+
+### Verifying the pre-unlock chronology from a public clone
+The protocol was pre-specified internally (local Git commits), not in an external timestamped registry, so the
+chronology is checked from the released, un-squashed history:
+```powershell
+git clone <public repository URL>; cd <repository>
+git log --oneline --reverse                       # full history; must not be squashed or rewritten
+git merge-base --is-ancestor eec3e74 94a5d69; $?  # True: analysis plan (Phase 6A) precedes the unlock commit
+git log --format="%h %ad %s" --date=iso -- src/evaluation/phase6_plan.py   # plan frozen before 94a5d69
+git show 94a5d69 --stat                           # the unlock commit (PI sign-off of D-60)
+Get-FileHash docs\test_unlock_audit_record.txt -Algorithm SHA256
+#   expect 318CB9536129F2BBBF197A376E63B52CE535C0FAF93DCA41061C8C044442E200
+Get-Content docs\test_unlock_audit_record.txt     # one line: timestamp, commit=94a5d69..., runs=51
+```
+Every `results/runs/<exp_id>/env_meta.json` (released with the archived results, e.g. on Zenodo) records the
+exact commit and `dirty: false`, so each frozen run can be placed in the history relative to `eec3e74` and
+`94a5d69`. `tests/test_phase7_artifacts.py` and `tests/test_phase8_manuscript.py` check the audit-log hash.
 
 ## 4. Rebuilding the results
 ```powershell
@@ -68,8 +95,8 @@ an exact (line-ending-normalised) match.
 ### Figures (`results/figures/`, `.pdf` + 300 DPI `.png`)
 | Artifact | Content | Source tables | Command |
 |---|---|---|---|
-| `fig1_snr_degradation` | macro-AUROC and macro FAR@95 over clean + 24…−6 dB, clean-trained vs noise-aware, ± seed SD | `phase6_test_snr_grid.csv` | `phase7_snr_grid`, then `generate_phase7_artifacts` |
-| `fig2_threshold_shift_and_sensitivity` | (a) −6 dB frozen vs oracle FAR; (b) per-class sensitivity heatmap at −6 dB | `phase6_test_diag_oracle.csv`, `phase6_test_diag_sensitivity.csv` | `generate_phase7_artifacts` |
+| `fig1_snr_degradation` | macro-AUROC and clean-locked FAR over clean + 24…−6 dB, clean-trained vs noise-aware, ± seed SD | `phase6_test_snr_grid.csv` | `phase7_snr_grid`, then `generate_phase7_artifacts` |
+| `fig2_threshold_shift_and_sensitivity` | (a) −6 dB clean-locked FAR vs Oracle FAR@95% (iso-sensitivity); (b) per-class sensitivity heatmap at −6 dB | `phase6_test_diag_oracle.csv`, `phase6_test_diag_sensitivity.csv` | `generate_phase7_artifacts` |
 | `fig3_single_noise_and_calibration` | single-artifact FAR; ECE and slope vs SNR; FA probability shift | `phase6_test_6models.csv`, `phase6_test_diag_calibration.csv` | `generate_phase7_artifacts` |
 | `fig4_pareto_efficiency` | −6 dB FAR / AUROC vs GPU batch-1 latency | `phase6_test_6models.csv`, `phase7_deployment_profile.csv` | `generate_phase7_artifacts` |
 | `fig5_confirmatory_forest` | the 17 D-60 confirmatory contrasts | `phase6_test_confirmatory.csv` | `generate_phase7_artifacts` |
@@ -102,4 +129,5 @@ an exact (line-ending-normalised) match.
 | `docs/MANUSCRIPT_NUMBERS.md` | every headline number with its source CSV (script-generated) |
 | `docs/PHASE_6B_REPORT.md` | Fold-10 confirmatory and exploratory results |
 | `docs/PHASE_7A_REPORT.md`, `docs/PHASE_7B_REPORT.md` | deployment, D-43, 500 Hz, figures, post-hoc check |
-| `docs/decision_log.md` | all protocol decisions (D-60 preregistration, D-61, D-62) |
+| `docs/decision_log.md` | all protocol decisions (D-60 analysis plan, D-61, D-62, D-63 terminology and pre-specification framing) |
+| `docs/test_unlock_audit_record.txt` | tracked byte-identical copy of the one-line Fold-10 unlock audit record |

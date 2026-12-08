@@ -2,3 +2,5 @@
 *.tex text eol=lf
 *.bib text eol=lf
 *.pdf binary
+# Tracked copy of the one-line Fold-10 unlock audit record: keep bytes exactly (no EOL conversion)
+docs/test_unlock_audit_record.txt -text

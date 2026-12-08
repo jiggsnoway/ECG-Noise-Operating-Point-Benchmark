@@ -2,10 +2,10 @@
 \label{sec:discussion}
 
 \subsection{Principal findings}
-The preregistered test of the SSM hypothesis was negative: under heavy noise, noise-aware BiMamba-2 produced
-more false alarms at 95\% sensitivity than noise-aware ResNet18-1D, although the two ranked records equally
-well. Two confirmatory results were positive and larger than any architecture effect. Noise-aware training
-lowered $-$6\,dB \farns{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
+The internally pre-specified test of the SSM hypothesis was negative: under heavy noise, noise-aware BiMamba-2
+produced more false alarms at its clean-locked thresholds than noise-aware ResNet18-1D, although the two ranked
+records equally well. Two confirmatory results were positive and larger than any architecture effect. Noise-aware training
+lowered $-$6\,dB \fartau{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
 non-inferior on clean AUROC. A loss function that penalises false positives did not lower false alarms at its
 locked parameters. In this benchmark, the training regime and the placement of the operating point mattered
 more than the choice of sequence model.
@@ -15,8 +15,9 @@ AUROC is invariant to any monotone transformation of a model's scores. A deploye
 in contrast, depends on where those scores fall relative to a fixed threshold. The exploratory decomposition
 indicates that noise moved BiMamba-2's and TCN's scores relative to their clean-locked thresholds (shift errors
 +0.120 and +0.127), which pushed sensitivity above target and raised false alarms, while ResNet18-1D's operating
-point barely moved (+0.004). Selecting a model by clean or even noisy AUROC would not have revealed this. The
-seed spread points the same way: the BiMamba-2 $-$6\,dB \farns{} varied far more across seeds (SD 0.099) than
+point barely moved (+0.004). Selecting a model by clean or even noisy AUROC, or by an iso-sensitivity
+\faroracle{} that re-tunes thresholds on the evaluation data, would not have revealed this. The
+seed spread points the same way: the BiMamba-2 $-$6\,dB \fartau{} varied far more across seeds (SD 0.099) than
 its AUROC did (SD 0.002), so a single-seed evaluation could have produced either conclusion. Benchmarks
 intended to inform clinical deployment should report operating-point metrics at thresholds frozen on separate
 data, with per-class sensitivity, across graded noise levels and several seeds.
@@ -28,17 +29,25 @@ failure in which NORM sensitivity collapsed and nearly every record was flagged.
 rate is meaningful only with sensitivity alongside it: clean-trained S4D appeared quiet under heavy noise
 because it missed STTC, CD and HYP. Third, operating points could be conditioned on signal quality. In the
 exploratory analysis, thresholds fitted on Fold 9 at the matching SNR transferred to new patients and new
-noise segments and lowered BiMamba-2's $-$6\,dB \farns{} from 0.686 to 0.554. Deploying this needs a run-time
+noise segments and lowered BiMamba-2's $-$6\,dB false-alarm rate from 0.686 (\fartau{}) to 0.554 (Fold-9
+SNR-matched FAR). Deploying this needs a run-time
 estimate of the SNR or a signal-quality index, and it lowered pathology-macro sensitivity to 0.939--0.949,
 slightly below the 95\% target. Such SQI-guided thresholding is a hypothesis for prospective testing, not a
 validated method.
 
 Recalibration is not a substitute. Platt scaling repaired the FA loss's probability offset on clean data, but
-neither Platt nor temperature scaling changed \farns{}, because a monotone per-class map preserves the order of
+neither Platt nor temperature scaling changed the clean-locked FAR, because a monotone per-class map preserves the order of
 the scores and thus the 95\%-sensitivity operating point on the data it was locked on.
 
 \subsection{Limitations}
+\label{sec:limitations}
 \begin{enumerate}
+  \item \textit{Internal, not external, pre-specification.} The hypotheses, the comparator selection (decision
+        D-60) and the evaluation scripts were locked in local Git commits before the single audited Fold-10
+        unlock, but the protocol was not deposited in an external, timestamped registry (e.g., OSF) before test
+        evaluation. Independent verification of the pre-unlock chronology therefore relies on the released,
+        un-squashed Git history, the commit hashes recorded in every run's \texttt{env\_meta.json}, the one-entry
+        Fold-10 unlock audit log (Appendix~\ref{app:audit}) and the scripts that regenerate every artifact.
   \item \textit{Single cohort and synthetic noise.} All results come from PTB-XL with synthetic NSTDB noise.
         PTB-XL's own quality-flagged records were only mildly harder than clean records, and no prospective,
         wearable or external cohort was tested.

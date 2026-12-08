@@ -18,7 +18,11 @@ records~\cite{strodthoff2021benchmark,wagner2020ptbxl}. AUROC summarises how wel
 negative records. It does not say whether a threshold locked on validation data will still deliver the intended
 sensitivity, and an acceptable false-alarm rate, once signal quality drops. Two models with the same AUROC can
 behave very differently at a frozen threshold if noise shifts their scores by different amounts. This gap
-between leaderboard performance and bedside behaviour is the starting point of this study.
+between leaderboard performance and bedside behaviour is the starting point of this study. Our primary endpoint
+is therefore the clean-locked false-alarm rate, \fartau{}: the false-alarm rate evaluated at per-class thresholds
+frozen to achieve 95\% sensitivity on clean validation data (Fold 9), interpreted jointly with the realised test
+sensitivity. It is distinct from an iso-sensitivity \faroracle{}, which re-locks the thresholds on the test data
+so that sensitivity is exactly 95\%; that quantity measures ranking quality but cannot be obtained in deployment.
 
 \subsection{Why the usual fixes seemed insufficient}
 Classical 0.5--40\,Hz band-pass filtering removes much of the baseline wander, but electrode-motion and
@@ -41,11 +45,12 @@ been applied to ECG classification with competitive clean
 accuracy~\cite{mehari2022s4ecg,qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026msca}, but noise sensitivity
 of Mamba-type ECG models has been noted without quantitative testing~\cite{jiang2025ecgmamba}.
 
-\subsection{Why a preregistered, equal-budget, sealed-test design}
+\subsection{Why a pre-specified, equal-budget, sealed-test design}
 Testing whether a selective SSM actually reduces clinical false alarms, rather than winning on clean AUROC
 under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
 splits, noise partitions that never overlap between training and test, thresholds frozen on validation data,
-and a test set that is opened once under a fixed analysis plan. We built such a benchmark. Its outcome was
+and a test set that is opened once under an analysis plan fixed in advance. We built such a benchmark and
+pre-specified its confirmatory analysis internally, in version-controlled code, before the test set was unlocked. Its outcome was
 not the one the SSM hypothesis predicted: noise-aware training mattered more than architecture, and
 BiMamba-2's higher false-alarm rate under heavy noise arose mainly from a noise-induced shift of its scores
 relative to the frozen thresholds, not from worse ranking of the records.
@@ -55,13 +60,15 @@ relative to the frozen thresholds, not from worse ranking of the records.
   \item A leak-controlled noise-stress protocol for multi-label 12-lead ECG: PTB-XL patient-disjoint folds,
         MIT-BIH NSTDB noise split in time with 30-s guards, nine-electrode projection to 12 leads, and a
         record-level SNR grid from $-$6 to 24\,dB.
-  \item A preregistered comparison of six architectures under equal budgets at frozen Fold-9 operating points,
-        evaluated once on Fold 10. The primary SSM hypothesis (H1) was not supported: noise-aware BiMamba-2
-        had a significantly higher $-$6\,dB \farns{} than noise-aware ResNet18-1D at equal AUROC.
+  \item An internally pre-specified comparison of six architectures under equal budgets at frozen Fold-9
+        operating points, evaluated once on Fold 10. The primary SSM hypothesis (H1) was not supported:
+        noise-aware BiMamba-2 had a significantly higher $-$6\,dB \fartau{} than noise-aware ResNet18-1D at
+        equal AUROC.
   \item Confirmatory evidence that noise-aware training lowers heavy-noise false alarms in every architecture
         (H4), that BiMamba-2 is non-inferior on clean AUROC (H2), and that a false-alarm-asymmetric loss does not
         lower false alarms at its locked parameters (H5).
-  \item An exploratory mechanistic decomposition (oracle and SNR-matched thresholds, per-class sensitivity,
+  \item An exploratory mechanistic decomposition (oracle iso-sensitivity and Fold-9 SNR-matched thresholds,
+        per-class sensitivity,
         calibration and recalibration) together with a deployment profile of latency and memory for all six
         architectures.
 \end{itemize}

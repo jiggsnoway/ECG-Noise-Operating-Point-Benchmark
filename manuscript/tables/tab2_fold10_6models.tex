@@ -4,13 +4,13 @@
 \begin{table*}[t]
 \centering
 \tiny
-\caption{Fold-10 test results for the six architectures (single models, mean $\pm$ SD over seeds 42/123/456). FAR@95 = macro false-alarm rate at 95\% sensitivity over MI/STTC/CD/HYP with frozen clean Fold-9 thresholds; per-class sensitivity at those thresholds under $-$6 dB mixed NSTDB noise (target 0.95). SNR-avg = mean over the $-$6\ldots24 dB grid (descriptive). NA = noise-aware training.}
+\caption{Fold-10 test results for the six architectures (single models, mean $\pm$ SD over seeds 42/123/456). $\mathrm{FAR}_{\tau_{95}}$ = clean-locked FAR: macro false-alarm rate over MI/STTC/CD/HYP at per-class thresholds $\tau_{95}$ frozen at 95\% sensitivity on clean Fold 9, read together with the realised Fold-10 sensitivity. Realised per-class sensitivity at $\tau_{95}$ under $-$6 dB mixed NSTDB noise (target 0.95). SNR-avg = mean over the $-$6\ldots24 dB grid (descriptive). NA = noise-aware training.}
 \label{tab:fold10}
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{width=\textwidth}
 \begin{tabular}{llccccccccccc}
 \toprule
- & & \multicolumn{2}{c}{macro-AUROC} & \multicolumn{4}{c}{macro FAR@95\%Sens} & \multicolumn{5}{c}{sensitivity at $-$6 dB} \\
+ & & \multicolumn{2}{c}{macro-AUROC} & \multicolumn{4}{c}{clean-locked FAR ($\mathrm{FAR}_{\tau_{95}}$)} & \multicolumn{5}{c}{sensitivity at $-$6 dB} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-8}\cmidrule(lr){9-13}
 Model & Regime & clean & $-$6 dB & clean & 0 dB & $-$6 dB & SNR-avg & NORM & MI & STTC & CD & HYP \\
 \midrule

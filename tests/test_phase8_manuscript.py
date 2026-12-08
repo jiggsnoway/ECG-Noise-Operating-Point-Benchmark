@@ -74,6 +74,30 @@ def test_ascii_and_author_placeholder_checks_detect_problems(monkeypatch):
         bad.unlink()
 
 
+def test_terminology_check_detects_d63_violations(monkeypatch):
+    """D-63: 'preregistered' claims, the retired macro and a frozen-threshold FAR@95 label are all caught;
+    the oracle label and the internal pre-specification wording pass."""
+    bad = audit.MS / "sections" / "_tmp_phase9a_probe.tex"
+    bad.write_text("A preregistered plan.\nThe \\farns{} rose.\nmacro FAR@95\\%Sens at frozen thresholds\n"
+                   "Oracle FAR@95\\% and the oracle \\faroracle{}; internally pre-specified.\n", encoding="utf-8")
+    try:
+        monkeypatch.setattr(audit, "tex_files", lambda: [bad])
+        errs = audit.check_terminology()
+        assert any(":1:" in e and "preregist" in e for e in errs)
+        assert any(":2:" in e and "farns" in e for e in errs)
+        assert any(":3:" in e and "FAR@95" in e for e in errs)
+        assert not any(":4:" in e for e in errs)
+    finally:
+        bad.unlink()
+
+
+def test_tracked_audit_record_matches_log():
+    """The public, tracked copy of the one-line unlock audit record is byte-identical to logs/ (D-63)."""
+    log = ROOT / "logs" / "test_unlock_audit.log"
+    rec = ROOT / "docs" / "test_unlock_audit_record.txt"
+    assert rec.read_bytes() == log.read_bytes()
+
+
 def test_overleaf_zip_layout(tmp_path):
     from scripts import package_overleaf_zip as pkg
     import zipfile
