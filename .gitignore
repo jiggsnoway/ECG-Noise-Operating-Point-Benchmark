@@ -41,3 +41,12 @@ results/hpo/*_sampler.pkl.tmp
 
 # Overleaf upload package (Phase 8B; rebuild with scripts/package_overleaf_zip.py)
 manuscript_overleaf.zip
+
+# Compiled manuscript PDFs (Phase 8C; rebuild with scripts/build_manuscript_pdf.py) and LaTeX build files
+manuscript/main.pdf
+ECG_Noise_Robustness_Benchmark_Paper.pdf
+manuscript/*.aux
+manuscript/*.bbl
+manuscript/*.blg
+manuscript/*.log
+manuscript/*.out

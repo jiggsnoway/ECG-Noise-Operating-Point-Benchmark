@@ -40,7 +40,7 @@ Six architectures were compared: ResNet18-1D~\cite{he2016resnet}, a TCN~\cite{ba
 (stacked single-layer LSTMs with explicit dropout), S4D~\cite{gu2022s4d} with a fused bidirectional FFT
 convolution, and BiMamba-2, a bidirectional Mamba-2 network~\cite{dao2024mamba2} using a pure-PyTorch
 implementation of the state-space-duality scan. Model sizes ranged from 1,390,853 (TCN) to 2,466,005
-(ResNet18-1D) parameters (Table~\ref{tab:deployment}).
+(ResNet18-1D) parameters (Section~\ref{sec:res:deploy}).
 
 \subsection{Equal-budget tuning and final training}
 All architectures shared one hyperparameter space (learning rate, weight decay, dropout, warmup epochs and
@@ -60,6 +60,19 @@ advance and not tuned. Band-pass training (\texttt{bandpass\_train}) applied the
 training inputs of clean-trained ResNet18-1D and TCN, to test whether the effect of inference-time filtering is
 a train--test mismatch. In total, 51 frozen runs were evaluated on Fold 10: 36 core runs (6 architectures
 $\times$ 2 regimes $\times$ 3 seeds) and 15 ablation runs.
+
+% Results floats are defined here so that they reach the first Results pages (two-column floats appear at the
+% earliest on the page after their definition).
+\input{tables/tab1_confirmatory_d60}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.78\textwidth]{fig5_confirmatory_forest.pdf}
+  \caption{The 17 preregistered D-60 confirmatory contrasts on Fold 10 ($\Delta$ = arm A $-$ arm B with
+  patient-bootstrap 95\% CI, $B = 2000$; Holm correction within family). Numerical values in
+  Table~\ref{tab:confirmatory}.}
+  \label{fig:forest}
+\end{figure*}
 
 \subsection{Operating points and metrics}
 For each class, the operating threshold was the largest threshold that gave at least 95\% sensitivity on

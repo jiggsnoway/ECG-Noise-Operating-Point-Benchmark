@@ -17,6 +17,15 @@
 
 \graphicspath{{figures/}}
 
+% ---- float placement: many two-column floats; let up to three stack at a page top so they stay near the text
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+
 % ---- notation -----------------------------------------------------------------------------------------------
 \newcommand{\farns}{FAR@95\%Sens}
 \newcommand{\NA}{NA}

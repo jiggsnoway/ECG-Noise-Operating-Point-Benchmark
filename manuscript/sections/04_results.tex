@@ -10,15 +10,15 @@ verdicts.
 \subsection{Confirmatory outcomes}
 \label{sec:res:confirm}
 
-\input{tables/tab1_confirmatory_d60}
+% floats for Section IV-B (defined early so they appear next to it)
+\input{tables/tab2_fold10_6models}
 
-\begin{figure*}[t]
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.82\textwidth]{fig5_confirmatory_forest.pdf}
-  \caption{The 17 preregistered D-60 confirmatory contrasts on Fold 10 ($\Delta$ = arm A $-$ arm B with
-  patient-bootstrap 95\% CI, $B = 2000$; Holm correction within family). Numerical values in
-  Table~\ref{tab:confirmatory}.}
-  \label{fig:forest}
+  \includegraphics[width=0.78\textwidth]{fig1_snr_degradation.pdf}
+  \caption{Macro-AUROC and macro \farns{} on Fold 10 from clean input to $-$6\,dB mixed NSTDB noise, for
+  clean-trained and noise-aware models (mean $\pm$ seed SD; frozen clean Fold-9 thresholds).}
+  \label{fig:snr}
 \end{figure*}
 
 Table~\ref{tab:confirmatory} and Fig.~\ref{fig:forest} give the four confirmatory families.
@@ -47,14 +47,23 @@ $-$0.0016 and $-$0.0040).
 \subsection{Six-architecture degradation under noise}
 \label{sec:res:grid}
 
-\input{tables/tab2_fold10_6models}
-
-\begin{figure*}[t]
+% floats for Sections IV-B to IV-D, in order of first citation
+\begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.82\textwidth]{fig1_snr_degradation.pdf}
-  \caption{Macro-AUROC and macro \farns{} on Fold 10 from clean input to $-$6\,dB mixed NSTDB noise, for
-  clean-trained and noise-aware models (mean $\pm$ seed SD; frozen clean Fold-9 thresholds).}
-  \label{fig:snr}
+  \includegraphics[width=0.78\textwidth]{fig3_single_noise_and_calibration.pdf}
+  \caption{(a) Macro \farns{} under single-artifact NSTDB noise at $-$6\,dB (noise-aware models). (b) ECE and
+  (c) calibration slope across SNR (noise-aware). (d) Mean predicted probability on clean Fold 10 for BCE
+  (filled) and FA-loss (open) models, with the FA calibration intercept $\alpha$.}
+  \label{fig:calib}
+\end{figure*}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig2_threshold_shift_and_sensitivity.pdf}
+  \caption{Exploratory threshold-shift decomposition at $-$6\,dB on Fold 10. (a) \farns{} at the frozen clean
+  Fold-9 thresholds versus the in-sample oracle thresholds re-locked on the Fold-10 condition. (b) Per-class
+  sensitivity at the frozen thresholds (target 0.95).}
+  \label{fig:shift}
 \end{figure*}
 
 On clean input, the twelve architecture--regime combinations were close: macro-AUROC ranged from 0.894
@@ -81,15 +90,6 @@ of every training mix, this is not an unseen-noise test.
 \subsection{Mechanism: threshold shift and per-class sensitivity (exploratory)}
 \label{sec:res:mechanism}
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig2_threshold_shift_and_sensitivity.pdf}
-  \caption{Exploratory threshold-shift decomposition at $-$6\,dB on Fold 10. (a) \farns{} at the frozen clean
-  Fold-9 thresholds versus the in-sample oracle thresholds re-locked on the Fold-10 condition. (b) Per-class
-  sensitivity at the frozen thresholds (target 0.95).}
-  \label{fig:shift}
-\end{figure*}
-
 \input{tables/tab3_ablations_and_oracle}
 
 To separate ranking quality from operating-point placement, we compared the frozen-threshold \farns{} with an
@@ -106,6 +106,17 @@ Fold 9 reduced the BiMamba-2 $-$6\,dB \farns{} only to 0.647.
 
 \input{tables/tab5_posthoc_exploratory}
 
+% floats for Section IV-E (defined early so they do not drift past the Discussion)
+\input{tables/tab4_deployment_profile}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig4_pareto_efficiency.pdf}
+  \caption{Accuracy--latency trade-off: $-$6\,dB macro \farns{} and macro-AUROC (noise-aware, Fold 10) against
+  GPU batch-1 latency per ECG.}
+  \label{fig:pareto}
+\end{figure*}
+
 A post-hoc check tested whether the shift can be corrected out of sample (Table~\ref{tab:posthoc}A). Per-class
 95\%-sensitivity thresholds were fitted on Fold 9 at $-$6\,dB and applied unchanged to Fold 10 at $-$6\,dB,
 where both patients and noise segments are new. For BiMamba-2, \farns{} fell from 0.686 to 0.554 and the seed
@@ -115,8 +126,8 @@ sensitivity under these thresholds was 0.939--0.949, below the 0.95 target, for 
 assumes that the noise level is known at run time and does not alter the confirmatory H1 verdict.
 
 Clean training produced a different failure. At $-$6\,dB, clean-trained models lost NORM sensitivity
-(0.374--0.549), and all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP sensitivity in a
-seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
+(0.374--0.549); all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP
+sensitivity in a seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
 \farns{} of the clean-trained models (0.715), but only because it also missed disease: STTC 0.873, CD 0.893 and
 HYP 0.567. Its low false-alarm rate is a silent-miss mode, not robustness, which is why sensitivity must be
 read with every \farns{} value.
@@ -129,15 +140,6 @@ both; Table~\ref{tab:ablations}B), so the limited benefit of filtering is not a 
 % ---------------------------------------------------------------------------------------------------------
 \subsection{Calibration and the FA-loss offset (exploratory)}
 \label{sec:res:calibration}
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig3_single_noise_and_calibration.pdf}
-  \caption{(a) Macro \farns{} under single-artifact NSTDB noise at $-$6\,dB (noise-aware models). (b) ECE and
-  (c) calibration slope across SNR (noise-aware). (d) Mean predicted probability on clean Fold 10 for BCE
-  (filled) and FA-loss (open) models, with the FA calibration intercept $\alpha$.}
-  \label{fig:calib}
-\end{figure*}
 
 With BCE, noise-aware models had clean ECE between 0.0370 (1D-Transformer) and 0.0543 (BiMamba-2), and
 calibration slopes below 1 on clean input (0.661 for BiMamba-2 to 0.825 for ResNet18-1D) that rose as the SNR fell
@@ -156,16 +158,6 @@ arms, seeds and settings was 0. Calibration repair therefore does not address th
 % ---------------------------------------------------------------------------------------------------------
 \subsection{Deployment profile}
 \label{sec:res:deploy}
-
-\input{tables/tab4_deployment_profile}
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig4_pareto_efficiency.pdf}
-  \caption{Accuracy--latency trade-off: $-$6\,dB macro \farns{} and macro-AUROC (noise-aware, Fold 10) against
-  GPU batch-1 latency per ECG.}
-  \label{fig:pareto}
-\end{figure*}
 
 Table~\ref{tab:deployment} and Fig.~\ref{fig:pareto} summarise cost. On the GPU at batch size 1, latency per ECG
 ranged from 4.45\,ms (TCN) and 5.38\,ms (ResNet18-1D) to 31.37\,ms (BiMamba-2); at batch size 64 from 0.080\,ms

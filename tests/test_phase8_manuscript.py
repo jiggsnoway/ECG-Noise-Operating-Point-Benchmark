@@ -36,7 +36,7 @@ def test_synced_tables_keep_cell_contents():
         dst = (ROOT / "manuscript" / "tables" / name).read_text(encoding="utf-8")
         stripped = "\n".join(l for l in dst.split("\n")
                              if not l.startswith("% synced from") and not l.startswith("% Only change")
-                             and "adjustbox" not in l)
+                             and "adjustbox" not in l and l != "\\setlength{\\tabcolsep}{3pt}")
         assert stripped == src, name
 
 

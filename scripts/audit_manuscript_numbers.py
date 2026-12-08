@@ -3,7 +3,7 @@
 Checks (exit 1 if any FAIL):
   1. every \\input / \\includegraphics target exists inside manuscript/ (no ``../`` or absolute paths);
   2. no NaN / TODO_NUMBER / TBD / ``??`` placeholders in sections/ or tables/;
-  3. every \\cite key resolves in references.bib; lists every ``% TODO_VERIFY_BIB`` entry;
+  3. every \\cite key resolves in references.bib; any remaining ``% TODO_VERIFY_BIB`` entry FAILS (Phase 8C);
   4. headline numbers appear in the manuscript AND verbatim in docs/MANUSCRIPT_NUMBERS.md;
      every other decimal number (and integer >= 100) in the prose is found in a named source artifact;
   5. synced figures/tables match their generated sources (scripts/sync_manuscript_assets.py --check);
@@ -298,6 +298,8 @@ def run() -> tuple[bool, dict]:
     checks["ascii"] = check_ascii()
     checks["author_placeholders"] = check_author_placeholders()
     checks["seal"] = check_seal()
+    # Phase 8C: every bibliography entry must be verified; any remaining TODO_VERIFY_BIB flag fails the audit
+    checks["unverified_bib"] = [f"references.bib: {k} still flagged TODO_VERIFY_BIB" for k in sorted(todo)]
     report["checks"] = checks
     report["cited_keys"] = cited
     report["todo_verify_bib"] = todo

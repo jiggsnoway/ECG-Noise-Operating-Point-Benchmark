@@ -40,7 +40,10 @@ TABLES = [
     "tab5_posthoc_exploratory.tex",
 ]
 HEADER = ("% synced from results/tables/latex/{name} by scripts/sync_manuscript_assets.py; do not edit by hand.\n"
-          "% Only change vs the source: tabular wrapped in adjustbox (max width = \\textwidth).\n")
+          "% Only change vs the source: layout wrapper ({wrap}); cell contents untouched.\n")
+# Wide tables (many columns, tiny source font) are set with tighter column padding and scaled to the full text
+# width so that they stay readable in the two-column layout; the others only shrink if wider than the page.
+FULL_WIDTH = {"tab1_confirmatory_d60.tex", "tab2_fold10_6models.tex", "tab4_deployment_profile.tex"}
 
 
 def adapt_table(src_text: str, name: str) -> str:
@@ -51,9 +54,15 @@ def adapt_table(src_text: str, name: str) -> str:
         raise ValueError(f"{name}: expected exactly one tabular, found {n_open}/{n_close}")
     if "\\begin{table*}" not in text:
         raise ValueError(f"{name}: expected a table* float (two-column width)")
-    text = text.replace("\\begin{tabular}", "\\begin{adjustbox}{max width=\\textwidth}\n\\begin{tabular}")
+    if name in FULL_WIDTH:
+        wrap = "tabcolsep 3pt, adjustbox width = \\textwidth"
+        opening = "\\setlength{\\tabcolsep}{3pt}\n\\begin{adjustbox}{width=\\textwidth}\n\\begin{tabular}"
+    else:
+        wrap = "adjustbox max width = \\textwidth"
+        opening = "\\begin{adjustbox}{max width=\\textwidth}\n\\begin{tabular}"
+    text = text.replace("\\begin{tabular}", opening)
     text = text.replace("\\end{tabular}", "\\end{tabular}\n\\end{adjustbox}")
-    return HEADER.format(name=name) + text
+    return HEADER.format(name=name, wrap=wrap) + text
 
 
 # ---- appendix tables, generated here from committed CSVs (never hand-typed) ---------------------------------
@@ -112,17 +121,17 @@ def table_a2_warmup() -> str:
     cols = [("clean AUROC", "clean AUROC"), ("−6 dB AUROC", "$-$6\\,dB AUROC"), ("clean FAR", "clean FAR@95"),
             ("−6 dB FAR", "$-$6\\,dB FAR@95"), ("−6 dB ECE", "$-$6\\,dB ECE")]
     lines = [GEN_HEADER.format(src=src),
-             "\\begin{table}[!t]\n\\centering\n\\scriptsize\n",
+             "\\begin{table*}[!t]\n\\centering\n\\footnotesize\n",
              "\\caption{D-43 warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; "
              "warmup 3 = frozen final runs). Mean $\\pm$ SD.}\n",
-             "\\label{tab:warmup}\n\\begin{adjustbox}{max width=\\columnwidth}\n",
+             "\\label{tab:warmup}\n\\begin{adjustbox}{max width=\\textwidth}\n",
              "\\begin{tabular}{l" + "c" * (len(cols) + 1) + "}\n\\toprule\n",
              "Warmup & " + " & ".join(c[1] for c in cols) + " & best epoch \\\\\n\\midrule\n"]
     for _, row in df.iterrows():
         cells = [_pm(row[f"{c[0]} mean"], row[f"{c[0]} sd"]) for c in cols]
         best = f"{row['best epoch mean']:.1f}\\,$\\pm$\\,{row['best epoch sd']:.1f}"
         lines.append(f"{int(row['warmup'])} & " + " & ".join(cells) + f" & {best} \\\\\n")
-    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table}\n")
+    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table*}\n")
     return "".join(lines)
 
 
@@ -132,11 +141,11 @@ def table_a3_500hz() -> str:
     df = pd.read_csv(ROOT / src)
     names = dict(MODELS)
     lines = [GEN_HEADER.format(src=src),
-             "\\begin{table}[!t]\n\\centering\n\\scriptsize\n",
+             "\\begin{table*}[!t]\n\\centering\n\\footnotesize\n",
              "\\caption{500\\,Hz feasibility probe: synthetic bf16 training step, input length $L$ per lead "
              f"(1000 = 100\\,Hz, 5000 = 500\\,Hz); dedicated VRAM {df['dedicated_vram_gb'].iloc[0]:.2f}\\,GB. "
              "Projected epoch time is GPU-only.}\n",
-             "\\label{tab:500hz}\n\\begin{adjustbox}{max width=\\columnwidth}\n",
+             "\\label{tab:500hz}\n\\begin{adjustbox}{max width=\\textwidth}\n",
              "\\begin{tabular}{lrrrrrl}\n\\toprule\n",
              "Model & $L$ & Batch & Step (s) & Peak VRAM (GB) & Epoch (min) & Status \\\\\n\\midrule\n"]
     for _, row in df.iterrows():
@@ -145,7 +154,7 @@ def table_a3_500hz() -> str:
         lines.append(f"{names[row['model']]} & {int(row['L'])} & {int(row['batch'])} & {num(row['step_s'], 3)} & "
                      f"{num(row['peak_vram_gb'], 2)} & {num(row['projected_epoch_gpu_min'], 1)} & "
                      f"{row['status']} \\\\\n")
-    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table}\n")
+    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table*}\n")
     return "".join(lines)
 
 

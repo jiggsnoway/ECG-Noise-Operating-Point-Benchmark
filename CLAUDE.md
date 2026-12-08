@@ -57,6 +57,8 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe scripts\sync_manuscript_assets.py         # --check = verify only
 .\.venv\Scripts\python.exe scripts\audit_manuscript_numbers.py       # must print AUDIT PASSED
 .\.venv\Scripts\python.exe scripts\package_overleaf_zip.py           # -> manuscript_overleaf.zip (git-ignored)
+.\.venv\Scripts\python.exe scripts\build_manuscript_pdf.py           # 8C: TinyTeX (%APPDATA%\TinyTeX) pdflatex->bibtex->2x pdflatex in a temp dir
+#   -> manuscript/main.pdf + ECG_Noise_Robustness_Benchmark_Paper.pdf (both git-ignored); exit 1 on errors/undefined refs/overfull >10pt
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

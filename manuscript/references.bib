@@ -1,9 +1,7 @@
-% references.bib - Phase 8 draft.
-% Fields come from docs/literature_review.md or from the PI-verified list supplied in Phase 8B (21 entries).
-% Nothing was filled in from memory: an entry marked "% TODO_VERIFY_BIB" is missing fields (full author list,
-% volume, pages, year or DOI) that the author must verify and complete before submission. Entries without that
-% marker carry every field the local review verified; still re-check them against the publisher page.
-% scripts/audit_manuscript_numbers.py lists every TODO_VERIFY_BIB entry and checks that all \cite keys resolve.
+% references.bib - IEEE JBHI manuscript (Phase 8C).
+% Sources: docs/literature_review.md, the PI-verified lists of Phase 8B (21 entries) and Phase 8C (7 entries),
+% and the Zenodo record for menneni_wearable_nst. Nothing was filled in from memory. All 34 entries are verified;
+% scripts/audit_manuscript_numbers.py fails if an unverified-entry marker reappears or a \cite key does not resolve.
 
 % ============================ Datasets ========================================================================
 
@@ -63,37 +61,36 @@
   year         = {2026}
 }
 
-% TODO_VERIFY_BIB: add author initials; confirm ICLR 2026 proceedings details (arXiv comment only; docs/literature_review.md 1.5)
 @misc{almasud2025fm,
-  author       = {Al-Masud and {Lopez Alcaraz} and Strodthoff, N.},
+  author       = {Al-Masud, M. A. and {Lopez Alcaraz}, Juan Miguel and Strodthoff, Nils},
   title        = {Benchmarking {ECG} {FMs}: A Reality Check Across Clinical Tasks},
-  howpublished = {arXiv preprint arXiv:2509.25095},
-  year         = {2025}
+  howpublished = {Accepted at ICLR 2026; arXiv preprint arXiv:2509.25095},
+  year         = {2026}
 }
 
 % ============================ Noise robustness ===============================================================
 
-% TODO_VERIFY_BIB: add author initials; confirm PeRConAI 2026 proceedings details (docs/literature_review.md 3.2)
 @misc{ibrahim2025uad,
-  author       = {Ibrahim and Meijer and Schlaefer and Stelldinger},
+  author       = {Ibrahim, Mustafa Fuad Rifet and Meijer, Maurice and Schlaefer, Alexander and Stelldinger, Peer},
   title        = {Enhancing {ECG} Classification Robustness with Lightweight Unsupervised Anomaly Detection Filters},
-  howpublished = {arXiv preprint arXiv:2510.26501},
-  year         = {2025}
+  howpublished = {PeRConAI 2026; arXiv preprint arXiv:2510.26501},
+  year         = {2026}
 }
 
-% TODO_VERIFY_BIB: add full author list (only "Lin et al." in docs/literature_review.md 2.12; preprint)
 @misc{lin2024msecg,
-  author       = {Lin and others},
+  author       = {Lin, Jie and Chiu, I. and Wang, Kuan-Chen and Liu, Kai-Chun and Wang, Hsin-Min and Yeh, Ping-Cheng and Tsao, Yu},
   title        = {{MSECG}: Incorporating {Mamba} for Robust and Efficient {ECG} Super-Resolution},
   howpublished = {arXiv preprint arXiv:2412.04861},
   year         = {2024}
 }
 
-% TODO_VERIFY_BIB: add author initials, title of the associated medRxiv paper and year (docs/literature_review.md 3.4: code repository only)
+% Metadata from the Zenodo record resolved by doi.org/10.5281/zenodo.24042752 (concept DOI, all versions;
+% latest version v1.0.6, DOI 10.5281/zenodo.24403832, published 2026-11-20), checked in Phase 8C.
 @misc{menneni_wearable_nst,
-  author       = {Menneni},
-  title        = {Wearable single-lead {ECG} noise stress test (code repository)},
-  howpublished = {GitHub repository TSFIRE99-bot/wearable-ecg-noise-stress-test, Zenodo},
+  author       = {Menneni, Tejas},
+  title        = {ecgrobust: a framework for evaluating wearable {ECG} classifiers under real-world noise},
+  howpublished = {Software, Zenodo, version v1.0.6; code: github.com/TSFIRE99-bot/wearable-ecg-noise-stress-test},
+  year         = {2026},
   doi          = {10.5281/zenodo.24042752}
 }
 
@@ -132,11 +129,10 @@
   year      = {2022}
 }
 
-% TODO_VERIFY_BIB: add first author's initials (ML4H 2022 extended abstract, non-archival; docs/literature_review.md 2.3)
 @misc{mehari2022s4ecg,
-  author       = {Mehari and Strodthoff, N.},
+  author       = {Mehari, Temesgen and Strodthoff, Nils},
   title        = {Advancing the State-of-the-Art for {ECG} Analysis through Structured State Space Models},
-  howpublished = {ML4H 2022 extended abstract, arXiv preprint arXiv:2211.07579},
+  howpublished = {ML4H 2022 extended abstract; arXiv preprint arXiv:2211.07579},
   year         = {2022}
 }
 
@@ -157,9 +153,8 @@
   doi     = {10.1109/JTEHM.2025.3613609}
 }
 
-% TODO_VERIFY_BIB: add author initials (journal, volume, issue, article number, DOI from docs/literature_review.md 2.9)
 @article{cetintas2026msca,
-  author  = {Cetintas},
+  author  = {{\c{C}}etinta{\c{s}}, Dilber},
   title   = {{MSCA-Mamba}: A Compact Multi-Scale {Mamba} Network for Multi-Label {ECG} Classification},
   journal = {Diagnostics},
   volume  = {16},
@@ -169,12 +164,12 @@
   doi     = {10.3390/diagnostics16193135}
 }
 
-% TODO_VERIFY_BIB: add author initials (journal, volume, article number, DOI from docs/literature_review.md 2.5)
 @article{wang2026s4ecg,
-  author  = {Wang and Haverkamp and Strodthoff, N.},
+  author  = {Wang, Tiezhi and Haverkamp, Wilhelm and Strodthoff, Nils},
   title   = {Multi-Window Temporal Analysis for Enhanced Arrhythmia Classification: Leveraging Long-Range Dependencies in Electrocardiogram Signals},
   journal = {Physiological Measurement},
   volume  = {47},
+  number  = {1},
   pages   = {015010},
   year    = {2026},
   doi     = {10.1088/1361-6579/ae3937}
@@ -302,13 +297,13 @@
   doi     = {10.1371/journal.pone.0110274}
 }
 
-% TODO_VERIFY_BIB: add full author list (only "Clifford et al." in docs/literature_review.md 4.2)
 @inproceedings{clifford2015challenge,
-  author    = {Clifford and others},
+  author    = {Clifford, Gari D. and Silva, Ikaro and Moody, Benjamin and Li, Qiao and Kella, Danesh and Shahin, Abdullah and Kooistra, Tristan and Perry, Diane and Mark, Roger G.},
   title     = {The {PhysioNet}/Computing in Cardiology Challenge 2015: Reducing False Arrhythmia Alarms in the {ICU}},
-  booktitle = {Computing in Cardiology},
+  booktitle = {2015 Computing in Cardiology Conference (CinC)},
   pages     = {273--276},
-  year      = {2015}
+  year      = {2015},
+  doi       = {10.1109/CIC.2015.7408639}
 }
 
 @article{clifford2016falsealarm,
