@@ -160,9 +160,11 @@ class HistoryWriter:
 
 
 def save_val_preds(d: Path, record_ids: np.ndarray, patient_ids: np.ndarray, targets: np.ndarray,
-                   preds: dict[str, dict[str, np.ndarray]], subsets: dict[str, np.ndarray] | None = None) -> None:
+                   preds: dict[str, dict[str, np.ndarray]], subsets: dict[str, np.ndarray] | None = None,
+                   filename: str = "val_preds.npz") -> None:
     """preds: {condition: {"probs": (N,C), "logits": (N,C)}}; all conditions share record order.
-    subsets: optional boolean record masks, e.g. {"native_noisy": PTB-XL quality-flagged records}."""
+    subsets: optional boolean record masks, e.g. {"native_noisy": PTB-XL quality-flagged records}.
+    filename: "val_preds.npz" (Fold 9) or "test_preds.npz" (Phase 6 Fold 10, same schema)."""
     subsets = subsets or {}
     arrays = {"record_ids": record_ids, "patient_ids": patient_ids, "targets": targets,
               "conditions": np.array(list(preds)), "subset_names": np.array(list(subsets), dtype=str)}
@@ -171,11 +173,11 @@ def save_val_preds(d: Path, record_ids: np.ndarray, patient_ids: np.ndarray, tar
     for cond, dct in preds.items():
         arrays[f"probs__{cond}"] = dct["probs"].astype(np.float32)
         arrays[f"logits__{cond}"] = dct["logits"].astype(np.float32)
-    np.savez_compressed(d / "val_preds.npz", **arrays)
+    np.savez_compressed(d / filename, **arrays)
 
 
-def load_val_preds(d: Path) -> dict:
-    z = np.load(Path(d) / "val_preds.npz", allow_pickle=False)
+def load_val_preds(d: Path, filename: str = "val_preds.npz") -> dict:
+    z = np.load(Path(d) / filename, allow_pickle=False)
     conds = [str(c) for c in z["conditions"]]
     subs = [str(s) for s in z["subset_names"]] if "subset_names" in z.files else []
     return {"record_ids": z["record_ids"], "patient_ids": z["patient_ids"], "targets": z["targets"],

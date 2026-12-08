@@ -93,7 +93,7 @@ Values are mean ± sd over seeds 42/123/456. FAR@95 is the macro over MI/STTC/CD
    - Under `mixed_snr_fold9` the BiMamba-2 Δ is +0.037 ± 0.079. Neither interval excludes zero. Over 3 seeds this is "no benefit, possibly harm", not a measured effect size.
    - TCN shows the clearest harm (+0.083 ± 0.015 at −6 dB).
 3. **Sensitivity rises slightly when FAR rises.** At −6 dB, macro sensitivity goes 0.976 → 0.981 (HYP 0.959 → 0.979). The higher FAR therefore partly reflects thresholds that sit lower relative to the noisy score distribution. It is not a sensitivity–specificity trade the FA loss "bought".
-4. **Calibration degrades systematically in all 3 models.** At −6 dB, the calibration slope roughly doubles (BiMamba-2 0.828 → 1.664) and ECE about triples (0.047 → 0.167). This is the expected effect of down-weighting negatives with γ₋ = 2 and a 0.05 margin: scores are compressed toward zero. Any use of these models' probabilities would need recalibration.
+4. **Calibration degrades systematically in all 3 models.** At −6 dB, the calibration slope roughly doubles (BiMamba-2 0.828 → 1.664) and ECE about triples (0.047 → 0.167). Down-weighting negatives with γ₋ = 2 and a 0.05 margin shifts probabilities **upward** (over-prediction) and compresses their spread. *Correction (Phase 6A, read-only Fold-9 check, `results/tables/phase6a_val_diag_calibration.md`): this sentence originally said "compressed toward zero", which was wrong. For BiMamba-2 FA at −6 dB, mean predicted probability is 0.423 vs prevalence 0.260 (BCE 0.252), and calibration-in-the-large α is −1.02 (BCE +0.14); ResNet18-1D and TCN match. The Phase 5A wording ("compressed upward") was right.* Any use of these models' probabilities would need recalibration.
 5. **No architecture-specific advantage:** the 3-model pattern is consistent. The FA loss does not interact favourably with the selective SSM.
 
 ## 4. Phase 5 closing summary (5A + 5B, Fold 9)
@@ -106,7 +106,7 @@ Values are mean ± sd over seeds 42/123/456. FAR@95 is the macro over MI/STTC/CD
 **Implications for Phase 6:**
 - Phase 6 should evaluate the core BCE runs as the primary comparison.
 - The ablation runs should be evaluated as secondary, pre-registered contrasts.
-- The calibration-drift analysis (D-47) should include the FA runs as a reference for score compression.
+- The calibration-drift analysis (D-47) should include the FA runs as a reference for the upward probability shift.
 
 ## 5. Verification
 - **pytest:** full suite 169 passed, 0 skipped (`logs/phase5b_pytest.log`). The ablation round trip ran on the newest ablation run, `ablation_bimamba2_noise_aware_fa_s456`. It recomputed `val_metrics.json` from `val_preds.npz` to 1e-6. The core round trip ran on `final_bimamba2_noise_aware_bce_s456`.

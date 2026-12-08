@@ -1,8 +1,8 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-08 (Phase 5B, Phase 5 closed). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-08 (Phase 6A, pre-unlock). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Phase 5 is complete (5A: threshold-policy audit + 12 ablation runs on ResNet18-1D/TCN; 5B: BiMamba-2 `fa_asymmetric`, 3 runs; Fold-9 validation only). Next: Phase 6 (one-time Fold-10 unlock + frozen-threshold test inference), only after PI review of `docs/PHASE_5B_REPORT.md`.** Fold 10 remains sealed.
+**Phase 6A is complete (pre-unlock evaluation engine, D-60 preregistration draft, Fold-9 replay + synthetic dry run). Fold 10 remains SEALED. Next: Phase 6B (one audited Fold-10 unlock + frozen-threshold inference over 51 runs, B = 2000 bootstrap), only after PI sign-off of D-60 and `docs/PHASE_6A_REPORT.md`.**
 
 ---
 
@@ -54,7 +54,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 4B-2.2a/b | BiMamba-2 noise-aware trials 5–9 (resumed study) + 4 clean trials; tuned configs; zero standby stalls | `6fc8ff5` | `docs/PHASE_4B2_HPO_REPORT.md` |
 | 4B-2.3 / 4B-2.4 | BiMamba-2 3 clean + 3 noise-aware deterministic finals (two chunks, one commit), all `dirty: false`; 6-model Fold-9 comparison | `6fc8ff5` (runs); `447f2a8` (tables + report) | `docs/PHASE_4B2_REPORT.md` |
 | 5A | D-58; `bandpass_train` selection-set fix; single-key ablation configs + driver; read-only threshold-policy audit; 12 ablation runs (FA loss NA, bandpass_train clean; ResNet18-1D + TCN), all `dirty: false` | `400234f` (code + runs); `391dffa` (tables + report) | `docs/PHASE_5A_REPORT.md` |
-| 5B | D-59; BiMamba-2 `fa_asymmetric` noise-aware, 3 seeds (all `9958143`, `dirty: false`, exit 0, zero stalls, 174.8 min); 3-model FA table. **Phase 5 closed.** | `9958143` (config + runs); commit after (table + report) | `docs/PHASE_5B_REPORT.md` |
+| 5B | D-59; BiMamba-2 `fa_asymmetric` noise-aware, 3 seeds (all `9958143`, `dirty: false`, exit 0, zero stalls, 174.8 min); 3-model FA table. **Phase 5 closed.** | `9958143` (config + runs); `c7c70b2` (table + report) | `docs/PHASE_5B_REPORT.md` |
+| 6A | D-60 draft (preregistered families, joint Fold-9/Fold-10 patient bootstrap, NSTDB test-partition audit); `eval_test_fold10.py`, `phase6_stats.py`, `phase6_diagnostics.py`, `src/evaluation/phase6{,_plan}.py`; single-entry audited unlock session; Fold-9 replay exact on all 51 runs; Fold-9 diagnostics tables; 5B FA-shift wording corrected. Fold 10 sealed. | this commit | `docs/PHASE_6A_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -174,7 +175,7 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 ## 6. Important paths
 | What | Path |
 |---|---|
-| Decision log (D-01…D-59) | `docs/decision_log.md` |
+| Decision log (D-01…D-60) | `docs/decision_log.md` |
 | Phase reports | `docs/PHASE_*_REPORT.md` |
 | Base configs | `configs/base_clean.yaml`, `configs/base_noise_aware.yaml` (all 6 architectures) |
 | Tuned configs (frozen) | `configs/tuned/{resnet18,tcn,transformer1d}_{clean,noise_aware}.yaml` (max 40), `configs/tuned/{bilstm,s4d,bimamba2}_{clean,noise_aware}.yaml` (max 50) |
@@ -189,6 +190,7 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 | Code | `src/data/` (ptbxl, noise_injector, dataset, seal), `src/preprocessing/filters.py`, `src/models/` (registry), `src/evaluation/` (metrics, thresholding, bootstrap, report), `src/training/` (trainer, schedule, losses), `src/utils/` (run_io, seed) |
 | Cloud kit (Phase 4) | `cloud/build_bundle.py`, `cloud/run_cloud_phase4.py`, `cloud/phase4_ssm_runner.ipynb`, `cloud/split_checksums.json`, `scripts/verify_mamba2_equivalence.py`, `scripts/import_cloud_runs.py`; bundles go to `cloud/dist/` (git-ignored) |
 | Ablations (Phase 5) | `configs/ablations/` (from `scripts/make_ablation_configs.py`), `experiments/run_ablation.py`, `experiments/phase5a_tables.py`, tables `results/tables/phase5a_*`, `results/tables/phase5_{val,train}_fa_loss_3models.*` |
+| Phase 6 (D-60) | `experiments/eval_test_fold10.py` (only Fold-10 entry point), `experiments/phase6_stats.py`, `experiments/phase6_diagnostics.py`, plan `src/evaluation/phase6_plan.py`, engine `src/evaluation/phase6.py`; Fold-9 diagnostics `results/tables/phase6a_val_diag_*` |
 | Entry points | `experiments/train.py`, `experiments/hpo.py`, `experiments/run_final.py`, `experiments/aggregate_val.py`, `experiments/compare_protocols.py`, `experiments/compare_baselines.py`, `experiments/inspect_run.py` |
 
 ## 7. Known limitations (to report)
@@ -216,8 +218,9 @@ Approved or explicitly scheduled by the PI:
 - **4B-2.3 / 4B-2.4:** 3 clean, then 3 noise-aware deterministic finals (same clean commit) + 6-model comparison — done, approved. **Phase 4 complete.**
 - **4 (gate):** approved (D-58).
 - **5A:** threshold-policy audit + FA-loss and bandpass_train ablations on ResNet18-1D/TCN — done, approved (D-59).
-- **5B:** BiMamba-2 `fa_asymmetric` noise-aware (3 seeds; no BiMamba-2 `bandpass_train`, D-59) — done (awaiting PI review). **Phase 5 complete.**
-- **6:** one-time Fold-10 unlock, frozen-threshold inference over 36 core + 15 ablation runs, paired statistical tests, calibration/failure-mode analyses (checklist in `docs/PHASE_5B_REPORT.md` §6). **NEXT, after PI approval.**
+- **5B:** BiMamba-2 `fa_asymmetric` noise-aware (3 seeds; no BiMamba-2 `bandpass_train`, D-59) — done, approved. **Phase 5 complete.**
+- **6A:** pre-unlock engine, D-60 preregistration draft, dry runs — done (awaiting PI sign-off of D-60).
+- **6B:** one-time audited Fold-10 unlock (`eval_test_fold10 --split test --allow-sealed-test`), frozen-threshold inference over 36 core + 15 ablation runs, `phase6_stats` (17 confirmatory tests, Holm per family) and `phase6_diagnostics --split test`. **NEXT, only after PI sign-off of D-60.**
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.

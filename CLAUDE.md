@@ -30,6 +30,15 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -u -m experiments.run_ablation --models bimamba2 --ablations fa_loss *> logs\phase5b_bimamba2_fa.log   # 5B (D-59)
 .\.venv\Scripts\python.exe -m experiments.phase5a_tables --only fa_loss_3models   # -> results/tables/phase5_val_fa_loss_3models.*
 
+# Phase 6A (D-60, Fold 10 still sealed): inventory, Fold-9 replay, synthetic stats dry run, Fold-9 diagnostics
+.\.venv\Scripts\python.exe -m experiments.eval_test_fold10 --inventory-only            # 51 runs, exit 0 = ready
+.\.venv\Scripts\python.exe -u -m experiments.eval_test_fold10 --split val --include-single-noise --report <scratch>\dry.json *> logs\phase6a_dryrun_fold9.log
+.\.venv\Scripts\python.exe -m experiments.phase6_stats --synthetic --n-boot 200 --out <scratch dir>
+.\.venv\Scripts\python.exe -m experiments.phase6_diagnostics --split val               # -> results/tables/phase6a_val_diag_*
+# Phase 6B ONLY after PI sign-off of D-60 (one audited unlock; clean tree; writes test_preds.npz / test_metrics.json)
+#   .\.venv\Scripts\python.exe -u -m experiments.eval_test_fold10 --split test --allow-sealed-test [--include-single-noise]
+#   .\.venv\Scripts\python.exe -m experiments.phase6_stats ; .\.venv\Scripts\python.exe -m experiments.phase6_diagnostics --split test
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 
@@ -49,7 +58,7 @@ Model names: `resnet1d18`, `bilstm`, `tcn`, `transformer1d`, `s4d`, `bimamba2` (
 Long jobs: run in the background, redirect output to `logs/*.log` (git-ignored), and wait on an exit-marker file.
 
 ## Hard rules (non-negotiable)
-1. **Fold 10 is sealed until Phase 6.** Never pass `--allow-sealed-test`; never build `PTBXLNoiseDataset(split="test")`. All tuning, early stopping and threshold locking use Fold 9 only. `logs/test_unlock_audit.log` must not exist; check it at every phase gate.
+1. **Fold 10 is sealed until Phase 6B.** Never pass `--allow-sealed-test`; never build `PTBXLNoiseDataset(split="test")`. The only sanctioned unlock is one `experiments.eval_test_fold10 --split test --allow-sealed-test` invocation after explicit PI sign-off of D-60 (`src/evaluation/phase6_plan.py` is the frozen analysis plan). All tuning, early stopping and threshold locking use Fold 9 only. `logs/test_unlock_audit.log` must not exist; check it at every phase gate.
 2. **Provenance (D-41).** `git commit` all code and config changes **before** launching final runs; `git status --porcelain` must be empty at launch. **While a training batch is running, do not create or edit any non-ignored file in the repo.** Draft new scripts in the scratchpad and move them in after the batch exits. Every `env_meta.json` must show the exact commit with `dirty: false`; if one doesn't, move that run aside (never delete it) and re-run it.
 3. **No cuDNN multi-layer RNN dropout on Windows (D-28).** `nn.LSTM/GRU(num_layers>1, dropout>0)` crashes the process at shutdown with `0xC0000409` (reported as "exit code 9"). Use stacked single-layer RNNs with an explicit `nn.Dropout` between them. `tests/test_phase2_engine.py` enforces this.
 4. **Per-class sensitivity always accompanies FAR@95%Sens (D-40):** NORM, MI, STTC, CD, HYP at clean, 0 dB and −6 dB at minimum. Macro FAR is over MI/STTC/CD/HYP.
