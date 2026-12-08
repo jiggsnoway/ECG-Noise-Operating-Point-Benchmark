@@ -53,6 +53,10 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts  # fig1-5 + tab1-5 (run after the two above)
 .\.venv\Scripts\python.exe -m experiments.make_manuscript_numbers    # -> docs/MANUSCRIPT_NUMBERS.md (artifact map: REPRODUCIBILITY.md)
 
+# Phase 8 (manuscript, no experiments): sync generated figures/tables into manuscript/, then audit every number
+.\.venv\Scripts\python.exe scripts\sync_manuscript_assets.py         # --check = verify only
+.\.venv\Scripts\python.exe scripts\audit_manuscript_numbers.py       # must print AUDIT PASSED
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 

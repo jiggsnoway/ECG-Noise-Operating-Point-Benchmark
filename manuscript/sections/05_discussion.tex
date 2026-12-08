@@ -1,0 +1,63 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Principal findings}
+The preregistered test of the SSM hypothesis was negative: under heavy noise, noise-aware BiMamba-2 produced
+more false alarms at 95\% sensitivity than noise-aware ResNet18-1D, although the two ranked records equally
+well. Two confirmatory results were positive and larger than any architecture effect. Noise-aware training
+lowered $-$6\,dB \farns{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
+non-inferior on clean AUROC. A loss function that penalises false positives did not lower false alarms at its
+locked parameters. In this benchmark, the training regime and the placement of the operating point mattered
+more than the choice of sequence model.
+
+\subsection{Why AUROC-based model selection can mislead deployment}
+AUROC is invariant to any monotone transformation of a model's scores. A deployed high-sensitivity system,
+in contrast, depends on where those scores fall relative to a fixed threshold. The exploratory decomposition
+indicates that noise moved BiMamba-2's and TCN's scores relative to their clean-locked thresholds (shift errors
++0.120 and +0.127), which pushed sensitivity above target and raised false alarms, while ResNet18-1D's operating
+point barely moved (+0.004). Selecting a model by clean or even noisy AUROC would not have revealed this. The
+seed spread points the same way: the BiMamba-2 $-$6\,dB \farns{} varied far more across seeds (SD 0.099) than
+its AUROC did (SD 0.002), so a single-seed evaluation could have produced either conclusion. Benchmarks
+intended to inform clinical deployment should report operating-point metrics at thresholds frozen on separate
+data, with per-class sensitivity, across graded noise levels and several seeds.
+
+\subsection{Clinical implications for alarm fatigue}
+For telemetry and emergency use, the results suggest three practical points. First, exposing a model to
+realistic noise during training is the most effective lever we tested, and it removed the clean-trained
+failure in which NORM sensitivity collapsed and nearly every record was flagged. Second, a low false-alarm
+rate is meaningful only with sensitivity alongside it: clean-trained S4D appeared quiet under heavy noise
+because it missed STTC, CD and HYP. Third, operating points could be conditioned on signal quality. In the
+exploratory analysis, thresholds fitted on Fold 9 at the matching SNR transferred to new patients and new
+noise segments and lowered BiMamba-2's $-$6\,dB \farns{} from 0.686 to 0.554. Deploying this needs a run-time
+estimate of the SNR or a signal-quality index, and it lowered pathology-macro sensitivity to 0.939--0.949,
+slightly below the 95\% target. Such SQI-guided thresholding is a hypothesis for prospective testing, not a
+validated method.
+
+Recalibration is not a substitute. Platt scaling repaired the FA loss's probability offset on clean data, but
+neither Platt nor temperature scaling changed \farns{}, because a monotone per-class map preserves the order of
+the scores and thus the 95\%-sensitivity operating point on the data it was locked on.
+
+\subsection{Limitations}
+\begin{enumerate}
+  \item \textit{Single cohort and synthetic noise.} All results come from PTB-XL with synthetic NSTDB noise.
+        PTB-XL's own quality-flagged records were only mildly harder than clean records, and no prospective,
+        wearable or external cohort was tested.
+  \item \textit{Sampling rate.} At 100\,Hz the Nyquist frequency is 50\,Hz, so muscle-artifact energy above
+        50\,Hz is absent and the ma stress is milder than in raw recordings. A 500\,Hz arm was not feasible under
+        equal treatment on the available GPU.
+  \item \textit{Training from scratch.} No model was pretrained. Clean macro-AUROC is below published PTB-XL
+        values obtained with crops and multi-crop aggregation~\cite{strodthoff2021benchmark}, which are not
+        directly comparable with our single-pass protocol. Conclusions about pretrained or foundation models
+        cannot be drawn.
+  \item \textit{Locked FA-loss parameters.} The FA loss was tested only at $\gamma_{-}=2$ and margin 0.05; H5 is
+        not supported for this parameterisation, not for asymmetric losses in general.
+  \item \textit{H3 not evaluable.} Every noise type, including em, was present in training, so robustness to
+        an unseen artifact type remains untested.
+  \item \textit{Noise-level knowledge.} The SNR-matched threshold analysis is exploratory, used the true SNR,
+        and was performed after the confirmatory tests.
+  \item \textit{Implementation-dependent cost.} BiMamba-2 latency was measured with a pure-PyTorch scan on
+        Windows; fused Linux kernels would be faster. S4D CPU latency could be reduced by caching its kernel.
+        Accuracy results do not depend on these implementations, but the latency comparison does.
+  \item \textit{Uneven per-lead SNR.} A single record-level gain preserves inter-lead geometry but makes the
+        effective SNR differ between limb and precordial leads.
+\end{enumerate}

@@ -1,0 +1,184 @@
+\section{Results}
+\label{sec:results}
+
+All values are Fold-10 test results at the frozen \texttt{clean\_fold9} thresholds, given as mean $\pm$ SD
+over seeds 42, 123 and 456, unless stated otherwise. Section~\ref{sec:res:confirm} reports the confirmatory
+tests; everything marked \emph{exploratory} lies outside the 17 preregistered tests and does not change their
+verdicts.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Confirmatory outcomes}
+\label{sec:res:confirm}
+
+\input{tables/tab1_confirmatory_d60}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig5_confirmatory_forest.pdf}
+  \caption{The 17 preregistered D-60 confirmatory contrasts on Fold 10 ($\Delta$ = arm A $-$ arm B with
+  patient-bootstrap 95\% CI, $B = 2000$; Holm correction within family). Numerical values in
+  Table~\ref{tab:confirmatory}.}
+  \label{fig:forest}
+\end{figure*}
+
+Table~\ref{tab:confirmatory} and Fig.~\ref{fig:forest} give the four confirmatory families.
+
+\textit{H1 (F1) was not supported, with a significant effect in the unfavourable direction.} At $-$6\,dB,
+noise-aware BiMamba-2 had a higher \farns{} than noise-aware ResNet18-1D (0.6858 vs 0.5680; $\Delta$ +0.1179,
+95\% CI [+0.0646, +0.1433], Holm $p = 0.004$), while their $-$6\,dB macro-AUROC was the same (0.8716 vs
+0.8718; $\Delta$ $-$0.0002, Holm $p = 1.000$). Native-noisy \farns{} ($\Delta$ +0.0251, Holm $p = 0.615$) and
+clean \farns{} ($\Delta$ +0.0129, Holm $p = 1.000$) did not differ.
+
+\textit{H2 (F2) was supported.} On clean macro-AUROC, noise-aware BiMamba-2 (0.9070) was non-inferior to the
+clean-trained TCN (0.9089): $\Delta$ $-$0.0020 with one-sided lower bound $-$0.0048, above the $-$0.01 margin
+(Holm $p < 0.001$).
+
+\textit{H4 (F3) was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \farns{} at
+clean-locked thresholds by between 0.1349 (S4D) and 0.3041 (TCN), with Holm $p = 0.006$ in every case.
+
+\textit{H5 (F4) was not supported.} At its locked parameters, the FA loss never lowered $-$6\,dB \farns{}: the
+change was +0.0356 for ResNet18-1D (Holm $p = 0.250$), +0.0774 for TCN (Holm $p = 0.003$) and +0.0430 for
+BiMamba-2 (Holm $p = 0.042$). Clean macro-AUROC was non-inferior for all three ($\Delta$ $-$0.0037,
+$-$0.0016 and $-$0.0040).
+
+\textit{H3 was not evaluable}, because no arm was trained with a noise type held out.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Six-architecture degradation under noise}
+\label{sec:res:grid}
+
+\input{tables/tab2_fold10_6models}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig1_snr_degradation.pdf}
+  \caption{Macro-AUROC and macro \farns{} on Fold 10 from clean input to $-$6\,dB mixed NSTDB noise, for
+  clean-trained and noise-aware models (mean $\pm$ seed SD; frozen clean Fold-9 thresholds).}
+  \label{fig:snr}
+\end{figure*}
+
+On clean input, the twelve architecture--regime combinations were close: macro-AUROC ranged from 0.894
+(clean-trained 1D-Transformer) to 0.909 (clean-trained TCN) and \farns{} from 0.382 (noise-aware Bi-LSTM) to
+0.442 (clean-trained 1D-Transformer) (Table~\ref{tab:fold10}). Noise separated the two regimes
+(Fig.~\ref{fig:snr}). At $-$6\,dB, clean-trained models fell to macro-AUROC 0.694--0.781 and \farns{}
+0.715--0.958, whereas noise-aware models kept macro-AUROC 0.840--0.881 and \farns{} 0.568--0.686.
+
+AUROC and \farns{} ranked the noise-aware models differently. Noise-aware TCN had the highest $-$6\,dB
+macro-AUROC (0.881) but a higher $-$6\,dB \farns{} (0.654) than ResNet18-1D (0.568), and BiMamba-2 matched
+ResNet18-1D on AUROC (0.872) while having the highest \farns{} (0.686) and the largest seed spread (SD 0.099
+vs 0.030). In exploratory contrasts over the SNR grid, the BiMamba-2 excess over ResNet18-1D was largest at
+0\,dB ($\Delta$ +0.0869, Holm $p = 0.006$ within family) and shrank with increasing SNR (+0.0260 at 12\,dB,
+Holm $p = 0.690$). Averaged over the six SNR levels, BiMamba-2 had the highest \farns{} of the noise-aware
+models (0.485 vs 0.434 for ResNet18-1D; exploratory, $\Delta$ +0.0513, Holm $p = 0.075$). On the native-noisy
+subset, noise-aware models were close to their clean values (\farns{} 0.383--0.414).
+
+Electrode motion was the hardest single artifact for every noise-aware model (Fig.~\ref{fig:calib}a): $-$6\,dB
+\farns{} was 0.696--0.791 under em, against 0.466--0.532 under bw. BiMamba-2 exceeded ResNet18-1D under each
+artifact (exploratory: bw +0.0665, ma +0.1568, em +0.0952; Holm $p = 0.003$ within family). Because em was part
+of every training mix, this is not an unseen-noise test.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Mechanism: threshold shift and per-class sensitivity (exploratory)}
+\label{sec:res:mechanism}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig2_threshold_shift_and_sensitivity.pdf}
+  \caption{Exploratory threshold-shift decomposition at $-$6\,dB on Fold 10. (a) \farns{} at the frozen clean
+  Fold-9 thresholds versus the in-sample oracle thresholds re-locked on the Fold-10 condition. (b) Per-class
+  sensitivity at the frozen thresholds (target 0.95).}
+  \label{fig:shift}
+\end{figure*}
+
+\input{tables/tab3_ablations_and_oracle}
+
+To separate ranking quality from operating-point placement, we compared the frozen-threshold \farns{} with an
+in-sample oracle that re-locks the 95\%-sensitivity thresholds on the Fold-10 condition itself; the oracle is
+not deployable and serves only as a reference (Fig.~\ref{fig:shift}a; Table~\ref{tab:ablations}C). At
+$-$6\,dB, the oracle \farns{} of BiMamba-2 (0.566) equalled that of ResNet18-1D (0.564). The shift error,
+frozen minus oracle \farns{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
++0.015 for the 1D-Transformer, +0.021 for S4D and +0.066 for the Bi-LSTM. The BiMamba-2 deficit in F1 is
+therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data, not worse
+ranking. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
+BiMamba-2 flagged MI, STTC and CD with sensitivity 0.978, 0.980 and 0.979, above the 0.95 target, and the
+excess sensitivity was paid for in false alarms. Locking thresholds on mixed-SNR Fold 9 instead of clean
+Fold 9 reduced the BiMamba-2 $-$6\,dB \farns{} only to 0.647.
+
+\input{tables/tab5_posthoc_exploratory}
+
+A post-hoc check tested whether the shift can be corrected out of sample (Table~\ref{tab:posthoc}A). Per-class
+95\%-sensitivity thresholds were fitted on Fold 9 at $-$6\,dB and applied unchanged to Fold 10 at $-$6\,dB,
+where both patients and noise segments are new. For BiMamba-2, \farns{} fell from 0.686 to 0.554 and the seed
+SD from 0.099 to 0.010; for TCN it fell from 0.654 to 0.500. The BiMamba-2 minus ResNet18-1D difference shrank
+from +0.1179 (F1.1) to +0.030 (seed means, no interval). The price was a small loss of sensitivity: pathology-macro
+sensitivity under these thresholds was 0.939--0.949, below the 0.95 target, for all six models. This analysis
+assumes that the noise level is known at run time and does not alter the confirmatory H1 verdict.
+
+Clean training produced a different failure. At $-$6\,dB, clean-trained models lost NORM sensitivity
+(0.374--0.549), and all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP sensitivity in a
+seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
+\farns{} of the clean-trained models (0.715), but only because it also missed disease: STTC 0.873, CD 0.893 and
+HYP 0.567. Its low false-alarm rate is a silent-miss mode, not robustness, which is why sensitivity must be
+read with every \farns{} value.
+
+Band-pass filtering did not substitute for noise-aware training. Training clean models on band-passed
+inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory X5:
+ResNet18-1D 0.760 vs 0.779, $\Delta$ $-$0.0185; TCN 0.791 vs 0.827, $\Delta$ $-$0.0359; Holm $p = 0.002$ for
+both; Table~\ref{tab:ablations}B), so the limited benefit of filtering is not a train--test mismatch.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Calibration and the FA-loss offset (exploratory)}
+\label{sec:res:calibration}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig3_single_noise_and_calibration.pdf}
+  \caption{(a) Macro \farns{} under single-artifact NSTDB noise at $-$6\,dB (noise-aware models). (b) ECE and
+  (c) calibration slope across SNR (noise-aware). (d) Mean predicted probability on clean Fold 10 for BCE
+  (filled) and FA-loss (open) models, with the FA calibration intercept $\alpha$.}
+  \label{fig:calib}
+\end{figure*}
+
+With BCE, noise-aware models had clean ECE between 0.0370 (1D-Transformer) and 0.0543 (BiMamba-2), and
+calibration slopes below 1 on clean input (0.661 for BiMamba-2 to 0.825 for ResNet18-1D) that rose as the SNR fell
+(Fig.~\ref{fig:calib}b,c). The FA loss shifted all probabilities upwards (Fig.~\ref{fig:calib}d): on clean
+Fold 10, the calibration intercept was $-$1.145 (ResNet18-1D), $-$1.125 (TCN) and $-$1.096 (BiMamba-2), and the
+mean predicted probability was 0.414, 0.394 and 0.392 against a prevalence of 0.259.
+
+Recalibration fitted per class on clean Fold 9 (Table~\ref{tab:posthoc}B) showed that this offset is an
+intercept problem. Platt scaling~\cite{platt1999} reduced clean ECE from 0.134--0.156 to 0.033--0.036, moved
+$\alpha$ to between +0.005 and +0.015 and brought the mean probability to 0.257--0.258. Temperature
+scaling~\cite{guo2017calibration}, which rescales but cannot shift the logits, left $\alpha$ between $-$1.081
+and $-$0.946. At $-$6\,dB, slopes after Platt scaling stayed above 1 (1.399--1.774).
+Because both methods are monotone per class, \farns{} was unchanged: the largest absolute change over all
+arms, seeds and settings was 0. Calibration repair therefore does not address the operating-point shift.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Deployment profile}
+\label{sec:res:deploy}
+
+\input{tables/tab4_deployment_profile}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig4_pareto_efficiency.pdf}
+  \caption{Accuracy--latency trade-off: $-$6\,dB macro \farns{} and macro-AUROC (noise-aware, Fold 10) against
+  GPU batch-1 latency per ECG.}
+  \label{fig:pareto}
+\end{figure*}
+
+Table~\ref{tab:deployment} and Fig.~\ref{fig:pareto} summarise cost. On the GPU at batch size 1, latency per ECG
+ranged from 4.45\,ms (TCN) and 5.38\,ms (ResNet18-1D) to 31.37\,ms (BiMamba-2); at batch size 64 from 0.080\,ms
+(ResNet18-1D) to 2.739\,ms (BiMamba-2). TCN and ResNet18-1D formed the Pareto frontier: TCN had the lowest
+latency and the highest $-$6\,dB macro-AUROC, ResNet18-1D the lowest $-$6\,dB \farns{}, and BiMamba-2 was
+dominated on both axes. On the CPU at batch size 1, ResNet18-1D needed 4.03\,ms and S4D 243.50\,ms. Operator
+profiling attributed 87.5\% of S4D's self CPU time to \texttt{aten::exp}, because the SSM convolution kernel is
+regenerated on every forward pass; it depends only on the weights and could be cached for inference. Training
+cost ranged from 10.8\,s per epoch and 0.121\,GB (ResNet18-1D) to 153.3\,s per epoch and 3.131\,GB (BiMamba-2).
+The BiMamba-2 figures use a pure-PyTorch scan, because the fused \texttt{mamba-ssm} kernels are Linux-only,
+and likely overstate the cost of an optimised implementation.
+
+Two protocol checks used Fold 9 only (Appendix~\ref{app:checks}). Extending the 1D-Transformer warmup from 3 to
+5 or 8 epochs gave no consistent change ($-$6\,dB \farns{} 0.627, 0.603 and 0.665), so the shared warmup cap
+did not disadvantage it. A 500\,Hz probe showed that BiMamba-2 at 5,000 samples per lead does not fit at
+batch size 64 on the 6\,GB GPU, so a 500\,Hz arm could not be run under equal treatment.

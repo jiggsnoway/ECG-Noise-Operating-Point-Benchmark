@@ -1,0 +1,12 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+In a preregistered, equal-budget benchmark of six architectures on PTB-XL with time-disjoint NSTDB noise and a
+single audited test-set unlock, a selective state-space model did not reduce false alarms at 95\% sensitivity.
+Noise-aware BiMamba-2 matched noise-aware ResNet18-1D in AUROC at $-$6\,dB but produced significantly more false
+alarms, mostly because noise shifted its scores relative to thresholds locked on clean data. Noise-aware
+training lowered heavy-noise false alarms in every architecture, whereas a false-alarm-asymmetric loss and
+post-hoc recalibration did not. For high-sensitivity ECG decision support, models should be trained with
+realistic noise and evaluated at frozen operating points across graded noise, with per-class sensitivity
+reported alongside every false-alarm rate. Signal-quality-conditioned thresholds are a promising, but still
+exploratory, way to keep the operating point stable.

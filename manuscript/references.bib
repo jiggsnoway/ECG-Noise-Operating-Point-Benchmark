@@ -1,0 +1,286 @@
+% references.bib - Phase 8 draft.
+% Fields are copied ONLY from docs/literature_review.md (verification tags V-full / V-abs / V-meta there).
+% Nothing was filled in from memory: an entry marked "% TODO_VERIFY_BIB" is missing fields (full author list,
+% volume, pages, year or DOI) that the author must verify and complete before submission. Entries without that
+% marker carry every field the local review verified; still re-check them against the publisher page.
+% scripts/audit_manuscript_numbers.py lists every TODO_VERIFY_BIB entry and checks that all \cite keys resolve.
+
+% ============================ Datasets ========================================================================
+
+% TODO_VERIFY_BIB: add volume and article number (DOI and authors from docs/literature_review.md 1.1)
+@article{wagner2020ptbxl,
+  author  = {Wagner, P. and Strodthoff, N. and Bousseljot, R.-D. and Kreiseler, D. and Lunze, F. I. and Samek, W. and Schaeffter, T.},
+  title   = {{PTB-XL}, a large publicly available electrocardiography dataset},
+  journal = {Scientific Data},
+  year    = {2020},
+  doi     = {10.1038/s41597-020-0495-6}
+}
+
+% TODO_VERIFY_BIB: add PhysioNet author list and release year for v1.0.3 (dataset DOI from docs/literature_review.md 1.1)
+@misc{ptbxl_physionet,
+  title        = {{PTB-XL}, a large publicly available electrocardiography dataset (version 1.0.3)},
+  howpublished = {PhysioNet},
+  doi          = {10.13026/kfzx-aw45}
+}
+
+% TODO_VERIFY_BIB: add author initials (surnames, venue, volume, pages, year from docs/literature_review.md 3.1)
+@inproceedings{moody1984nst,
+  author    = {Moody and Muldrow and Mark},
+  title     = {A noise stress test for arrhythmia detectors},
+  booktitle = {Computers in Cardiology},
+  volume    = {11},
+  pages     = {381--384},
+  year      = {1984}
+}
+
+% TODO_VERIFY_BIB: add PhysioNet author list and year for NSTDB v1.0.0 (dataset DOI from docs/literature_review.md 3.1)
+@misc{nstdb_physionet,
+  title        = {{MIT-BIH} Noise Stress Test Database (version 1.0.0)},
+  howpublished = {PhysioNet},
+  doi          = {10.13026/C2HS3T}
+}
+
+% ============================ PTB-XL benchmarking ============================================================
+
+@article{strodthoff2021benchmark,
+  author  = {Strodthoff, N. and Wagner, P. and Schaeffter, T. and Samek, W.},
+  title   = {Deep Learning for {ECG} Analysis: Benchmarks and Insights from {PTB-XL}},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {25},
+  number  = {5},
+  pages   = {1519--1528},
+  year    = {2021},
+  doi     = {10.1109/JBHI.2020.3022989}
+}
+
+% TODO_VERIFY_BIB: add author initials and confirm author order (surnames from docs/literature_review.md 1.4; preprint)
+@misc{mert2026ptbxl,
+  author       = {Mert and Akdo{\u{g}}an and {\"U}vet},
+  title        = {Multi-Label 12-Lead {ECG} Classification on the {PTB-XL} Dataset: A Comparative Evaluation of Deep Learning Architectures and Heterogeneous Ensemble Approaches},
+  howpublished = {arXiv preprint arXiv:2609.12803},
+  year         = {2026}
+}
+
+% TODO_VERIFY_BIB: add author initials; confirm ICLR 2026 proceedings details (arXiv comment only; docs/literature_review.md 1.5)
+@misc{almasud2025fm,
+  author       = {Al-Masud and {Lopez Alcaraz} and Strodthoff, N.},
+  title        = {Benchmarking {ECG} {FMs}: A Reality Check Across Clinical Tasks},
+  howpublished = {arXiv preprint arXiv:2509.25095},
+  year         = {2025}
+}
+
+% ============================ Noise robustness ===============================================================
+
+% TODO_VERIFY_BIB: add author initials; confirm PeRConAI 2026 proceedings details (docs/literature_review.md 3.2)
+@misc{ibrahim2025uad,
+  author       = {Ibrahim and Meijer and Schlaefer and Stelldinger},
+  title        = {Enhancing {ECG} Classification Robustness with Lightweight Unsupervised Anomaly Detection Filters},
+  howpublished = {arXiv preprint arXiv:2510.26501},
+  year         = {2025}
+}
+
+% TODO_VERIFY_BIB: add full author list (only "Lin et al." in docs/literature_review.md 2.12; preprint)
+@misc{lin2024msecg,
+  author       = {Lin and others},
+  title        = {{MSECG}: Incorporating {Mamba} for Robust and Efficient {ECG} Super-Resolution},
+  howpublished = {arXiv preprint arXiv:2412.04861},
+  year         = {2024}
+}
+
+% TODO_VERIFY_BIB: add author initials, title of the associated medRxiv paper and year (docs/literature_review.md 3.4: code repository only)
+@misc{menneni_wearable_nst,
+  author       = {Menneni},
+  title        = {Wearable single-lead {ECG} noise stress test (code repository)},
+  howpublished = {GitHub repository TSFIRE99-bot/wearable-ecg-noise-stress-test, Zenodo},
+  doi          = {10.5281/zenodo.24042752}
+}
+
+% ============================ State-space models and ECG =====================================================
+
+@misc{gu2023mamba,
+  author       = {Gu, A. and Dao, T.},
+  title        = {Mamba: Linear-Time Sequence Modeling with Selective State Spaces},
+  howpublished = {arXiv preprint arXiv:2312.00752},
+  year         = {2023}
+}
+
+% TODO_VERIFY_BIB: add PMLR volume and pages (venue ICML 2024 from arXiv comment; docs/literature_review.md 2.2)
+@inproceedings{dao2024mamba2,
+  author    = {Dao, T. and Gu, A.},
+  title     = {Transformers are {SSMs}: Generalized Models and Efficient Algorithms Through Structured State Space Duality},
+  booktitle = {Proc. Int. Conf. Machine Learning (ICML)},
+  year      = {2024},
+  note      = {arXiv:2405.21060}
+}
+
+% TODO_VERIFY_BIB: listed in docs/literature_review.md "Standard method references (not re-verified)": verify authors, venue (ICLR 2022), year
+@misc{gu2022s4,
+  author       = {Gu, A. and Goel, K. and R{\'e}, C.},
+  title        = {Efficiently Modeling Long Sequences with Structured State Spaces}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): diagonal state-space model (S4D) paper; verify full author list, title, venue, year
+@misc{gu2022s4d,
+  author       = {Gu, A. and others},
+  title        = {On the parameterization and initialization of diagonal state space models}
+}
+
+% TODO_VERIFY_BIB: add first author's initials (ML4H 2022 extended abstract, non-archival; docs/literature_review.md 2.3)
+@misc{mehari2022s4ecg,
+  author       = {Mehari and Strodthoff, N.},
+  title        = {Advancing the State-of-the-Art for {ECG} Analysis through Structured State Space Models},
+  howpublished = {ML4H 2022 extended abstract, arXiv preprint arXiv:2211.07579},
+  year         = {2022}
+}
+
+@misc{qiang2024ecgmamba,
+  author       = {Qiang, Y. and Dong, X. and Liu, X. and Yang, Y. and Fang, Y. and Dou, J.},
+  title        = {{ECGMamba}: Towards Efficient {ECG} Classification with {BiSSM}},
+  howpublished = {arXiv preprint arXiv:2406.10098},
+  year         = {2024}
+}
+
+@article{jiang2025ecgmamba,
+  author  = {Jiang, H. and Mutahira, H. and Wei, S. and Muhammad, M. S.},
+  title   = {{ECG-Mamba}: Cardiac Abnormality Classification With Non-Uniform-Mix Augmentation on 12-Lead {ECGs}},
+  journal = {IEEE Journal of Translational Engineering in Health and Medicine},
+  volume  = {13},
+  pages   = {461--470},
+  year    = {2025},
+  doi     = {10.1109/JTEHM.2025.3613609}
+}
+
+% TODO_VERIFY_BIB: add author initials (journal, volume, issue, article number, DOI from docs/literature_review.md 2.9)
+@article{cetintas2026msca,
+  author  = {Cetintas},
+  title   = {{MSCA-Mamba}: A Compact Multi-Scale {Mamba} Network for Multi-Label {ECG} Classification},
+  journal = {Diagnostics},
+  volume  = {16},
+  number  = {19},
+  pages   = {3135},
+  year    = {2026},
+  doi     = {10.3390/diagnostics16193135}
+}
+
+% TODO_VERIFY_BIB: add author initials (journal, volume, article number, DOI from docs/literature_review.md 2.5)
+@article{wang2026s4ecg,
+  author  = {Wang and Haverkamp and Strodthoff, N.},
+  title   = {Multi-Window Temporal Analysis for Enhanced Arrhythmia Classification: Leveraging Long-Range Dependencies in Electrocardiogram Signals},
+  journal = {Physiological Measurement},
+  volume  = {47},
+  pages   = {015010},
+  year    = {2026},
+  doi     = {10.1088/1361-6579/ae3937}
+}
+
+@misc{morel2026drnet,
+  author       = {Morel, B. and Ruiperez-Campillo, S. and Streich, A. P. and Vogt, J. E. and Hofmann, T.},
+  title        = {{DR-net-Mamba}: Selective State-Space Modeling for Long-Range {ECG} Time-Series Denoising},
+  howpublished = {arXiv preprint arXiv:2609.35634},
+  year         = {2026}
+}
+
+% ============================ Baseline architectures (standard references, not re-verified) =================
+
+% TODO_VERIFY_BIB: from docs/literature_review.md "not re-verified" list: verify full author list, proceedings (CVPR 2016), pages, year, DOI
+@misc{he2016resnet,
+  author       = {He and others},
+  title        = {Deep Residual Learning for Image Recognition}
+}
+
+% TODO_VERIFY_BIB: from docs/literature_review.md "not re-verified" list (arXiv 1803.01271, 2018): verify authors and year
+@misc{bai2018tcn,
+  author       = {Bai and Kolter and Koltun},
+  title        = {An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling},
+  howpublished = {arXiv preprint arXiv:1803.01271}
+}
+
+% TODO_VERIFY_BIB: from docs/literature_review.md "not re-verified" list: verify full author list, NeurIPS 2017 proceedings, pages, year
+@misc{vaswani2017attention,
+  author       = {Vaswani and others},
+  title        = {Attention Is All You Need}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): original LSTM paper; verify authors, journal, volume, pages, year, DOI
+@misc{hochreiter1997lstm,
+  author       = {Hochreiter and others},
+  title        = {Long short-term memory}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): bidirectional RNN paper; verify authors, journal, volume, pages, year, DOI
+@misc{schuster1997bidirectional,
+  author       = {Schuster and others},
+  title        = {Bidirectional recurrent neural networks}
+}
+
+% ============================ Losses, calibration, statistics ===============================================
+
+% TODO_VERIFY_BIB: from docs/literature_review.md "not re-verified" list: verify full author list, ICCV 2021 proceedings, pages, year
+@misc{ridnik2021asl,
+  author       = {Ridnik and others},
+  title        = {Asymmetric Loss for Multi-Label Classification}
+}
+
+% TODO_VERIFY_BIB: from docs/literature_review.md "not re-verified" list: verify full author list, ICCV 2017 proceedings, pages, year
+@misc{lin2017focal,
+  author       = {Lin and others},
+  title        = {Focal Loss for Dense Object Detection}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): Platt scaling; verify title, book/editors, pages, publisher, year
+@misc{platt1999,
+  author       = {Platt},
+  title        = {Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): temperature scaling; verify full author list, ICML proceedings, pages, year
+@misc{guo2017calibration,
+  author       = {Guo and others},
+  title        = {On calibration of modern neural networks}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): Holm step-down procedure; verify journal, volume, pages, year
+@misc{holm1979,
+  author       = {Holm},
+  title        = {A simple sequentially rejective multiple test procedure}
+}
+
+% TODO_VERIFY_BIB: placeholder (not in docs/literature_review.md): bootstrap textbook; verify authors, publisher, year
+@misc{efron1993bootstrap,
+  author       = {Efron and others},
+  title        = {An Introduction to the Bootstrap}
+}
+
+% ============================ Clinical alarm fatigue ========================================================
+
+% TODO_VERIFY_BIB: add full author list (only "Drew et al." in docs/literature_review.md 4.1)
+@article{drew2014alarm,
+  author  = {Drew and others},
+  title   = {Insights into the Problem of Alarm Fatigue with Physiologic Monitor Devices: A Comprehensive Observational Study of Consecutive Intensive Care Unit Patients},
+  journal = {PLoS ONE},
+  volume  = {9},
+  number  = {10},
+  pages   = {e110274},
+  year    = {2014},
+  doi     = {10.1371/journal.pone.0110274}
+}
+
+% TODO_VERIFY_BIB: add full author list (only "Clifford et al." in docs/literature_review.md 4.2)
+@inproceedings{clifford2015challenge,
+  author    = {Clifford and others},
+  title     = {The {PhysioNet}/Computing in Cardiology Challenge 2015: Reducing False Arrhythmia Alarms in the {ICU}},
+  booktitle = {Computing in Cardiology},
+  pages     = {273--276},
+  year      = {2015}
+}
+
+% TODO_VERIFY_BIB: add full author list (only "Clifford et al." in docs/literature_review.md 4.3)
+@article{clifford2016falsealarm,
+  author  = {Clifford and others},
+  title   = {False Alarm Reduction in Critical Care},
+  journal = {Physiological Measurement},
+  volume  = {37},
+  number  = {8},
+  pages   = {E5--E23},
+  year    = {2016}
+}

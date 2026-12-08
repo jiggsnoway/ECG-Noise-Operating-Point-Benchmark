@@ -1,0 +1,64 @@
+% Phase 8 manuscript draft (IEEE JBHI / arXiv). Overleaf: upload the zipped manuscript/ folder, compiler pdfLaTeX,
+% main document main.tex. Every number is taken from docs/MANUSCRIPT_NUMBERS.md or results/tables/*.csv and is
+% checked by scripts/audit_manuscript_numbers.py. Figures/tables under figures/ and tables/ are synced copies of
+% generated artifacts (scripts/sync_manuscript_assets.py); do not edit them here.
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% ---- notation -----------------------------------------------------------------------------------------------
+\newcommand{\farns}{FAR@95\%Sens}
+\newcommand{\NA}{NA}
+\newcommand{\dB}{\,dB}
+\newcommand{\mdb}[1]{$-$#1\,dB}
+
+\hyphenation{Bi-Mamba Res-Net Trans-former PTB-XL}
+
+\begin{document}
+
+\title{Noise Moves the Operating Point: A Preregistered Benchmark of Selective State-Space Models and 1D Baselines for High-Sensitivity Multi-Label 12-Lead ECG Classification}
+
+% ---- AUTHOR METADATA: fill in before submission (placeholders) ----------------------------------------------
+\author{AUTHOR~NAME~1 and AUTHOR~NAME~2%
+  \thanks{Manuscript received MONTH DD, YYYY. FUNDING\_STATEMENT\_PLACEHOLDER.}%
+  \thanks{AUTHOR~NAME~1 is with AFFILIATION\_1, CITY, COUNTRY (e-mail: EMAIL\_PLACEHOLDER).}%
+  \thanks{AUTHOR~NAME~2 is with AFFILIATION\_2, CITY, COUNTRY.}%
+  \thanks{Code, configurations and analysis scripts: CODE\_REPOSITORY\_URL\_PLACEHOLDER.}%
+}
+
+\markboth{IEEE Journal of Biomedical and Health Informatics (draft)}%
+{Noise Moves the Operating Point: Preregistered ECG Noise-Robustness Benchmark}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\appendices
+\input{sections/07_appendix}
+
+\section*{Acknowledgment}
+ACKNOWLEDGMENTS\_PLACEHOLDER. PTB-XL (CC BY 4.0) and the MIT-BIH Noise Stress Test Database (ODC-By 1.0) are
+distributed by PhysioNet.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

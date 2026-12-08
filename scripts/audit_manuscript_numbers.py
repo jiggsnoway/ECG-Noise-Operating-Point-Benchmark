@@ -1,0 +1,325 @@
+"""Phase 8 manuscript audit: paths, placeholders, citations, numbers, static LaTeX structure, seal.
+
+Checks (exit 1 if any FAIL):
+  1. every \\input / \\includegraphics target exists inside manuscript/ (no ``../`` or absolute paths);
+  2. no NaN / TODO_NUMBER / TBD / ``??`` placeholders in sections/ or tables/;
+  3. every \\cite key resolves in references.bib; lists every ``% TODO_VERIFY_BIB`` entry;
+  4. headline numbers appear in the manuscript AND verbatim in docs/MANUSCRIPT_NUMBERS.md;
+     every other decimal number (and integer >= 100) in the prose is found in a named source artifact;
+  5. synced figures/tables match their generated sources (scripts/sync_manuscript_assets.py --check);
+  6. static LaTeX check: brace balance, \\begin/\\end nesting, tabular column counts;
+  7. logs/test_unlock_audit.log is byte-identical to the Phase 6B entry (SHA-256, 1 line).
+Also prints per-section word counts and the author-metadata placeholders still to fill.
+
+    python scripts/audit_manuscript_numbers.py [--json report.json]
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MS = ROOT / "manuscript"
+NUMBERS_MD = ROOT / "docs" / "MANUSCRIPT_NUMBERS.md"
+AUDIT_LOG = ROOT / "logs" / "test_unlock_audit.log"
+AUDIT_SHA256 = "318cb9536129f2bbbf197a376e63b52ce535c0faf93dca41061c8c044442e200"
+
+# Source artifacts a prose number may come from (MANUSCRIPT_NUMBERS.md first: it is the primary sheet).
+SOURCES = [
+    "docs/MANUSCRIPT_NUMBERS.md",
+    "results/tables/latex/tab1_confirmatory_d60.tex",
+    "results/tables/latex/tab2_fold10_6models.tex",
+    "results/tables/latex/tab3_ablations_and_oracle.tex",
+    "results/tables/latex/tab4_deployment_profile.tex",
+    "results/tables/latex/tab5_posthoc_exploratory.tex",
+    "results/tables/phase1_data_audit.json",        # cohort counts
+    "results/tables/phase6_test_meta.json",         # bootstrap, Fold-9/10 sizes
+    "data/splits/nstdb_partitions.json",            # NSTDB boundaries
+    "docs/decision_log.md",                         # D-60 protocol (guards, 240.8 s, 51 runs)
+    "configs/base_noise_aware.yaml",                # noise-aware regime, FA-loss params, schedule
+    "experiments/hpo.py",                           # shared HPO search space
+    "docs/literature_review.md",                    # literature values quoted in Related Work
+]
+
+# Headline claims: each token must appear in the manuscript prose and verbatim in MANUSCRIPT_NUMBERS.md.
+HEADLINES = {
+    "F1.1 -6 dB FAR BiMamba-2 NA / ResNet18-1D NA": ["0.6858", "0.5680"],
+    "F1.1 delta, CI, Holm p": ["+0.1179", "+0.0646", "+0.1433", "0.004"],
+    "F1.2 -6 dB AUROC": ["0.8716", "0.8718", "0.0002"],
+    "F1.3 / F1.4 deltas": ["+0.0251", "0.615", "+0.0129"],
+    "F2.1 clean AUROC NI": ["0.9070", "0.9089", "0.0020", "0.0048"],
+    "F3 range of NA - clean -6 dB FAR": ["0.1349", "0.3041", "0.006"],
+    "F4 FA - BCE -6 dB FAR": ["+0.0356", "0.250", "+0.0774", "0.003", "+0.0430", "0.042"],
+    "F4 clean AUROC NI deltas": ["0.0037", "0.0016", "0.0040"],
+    "oracle FAR and shift error (-6 dB)": ["0.566", "0.564", "+0.120", "+0.127", "+0.004"],
+    "SNR-matched Fold-9 thresholds (exploratory)": ["0.686", "0.554", "0.099", "0.010", "0.500", "+0.030"],
+    "SNR-matched sensitivity range": ["0.939", "0.949"],
+    "FA-loss calibration intercept / mean P": ["1.145", "1.125", "1.096", "0.414", "0.394", "0.392", "0.259"],
+    "deployment latency": ["4.45", "5.38", "31.37", "0.080", "2.739", "4.03", "243.50", "87.5"],
+    "cohort and bootstrap": ["2146", "1917", "2158", "1877", "513", "2000"],
+}
+
+PLACEHOLDER_RE = re.compile(r"\bNaN\b|TODO_NUMBER|\bTBD\b|\?\?")
+AUTHOR_PLACEHOLDER_RE = re.compile(r"(?:[A-Z]+\\_)*PLACEHOLDER|AUTHOR~NAME~\d|AFFILIATION\\_\d|MONTH DD, YYYY")
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def strip_comments(text: str) -> str:
+    return re.sub(r"(?<!\\)%.*", "", text)
+
+
+def tex_files() -> list[Path]:
+    return [MS / "main.tex"] + sorted((MS / "sections").glob("*.tex")) + sorted((MS / "tables").glob("*.tex"))
+
+
+def norm_numbers(text: str) -> str:
+    """Remove digit-group separators (1,234 / 1 234) so counts compare regardless of formatting."""
+    text = re.sub(r"(?<=\d),(?=\d{3}(?!\d))", "", text)
+    return re.sub(r"(?<=\d)[ \u2009\u202f](?=\d{3}(?!\d))", "", text)
+
+
+def prose_numbers(text: str) -> list[str]:
+    t = strip_comments(text)
+    t = re.sub(r"\\(label|ref|cite|input|eqref|texttt|url)\{[^}]*\}", " ", t)
+    t = re.sub(r"\\includegraphics(\[[^\]]*\])?\{[^}]*\}", " ", t)
+    t = re.sub(r"\\(begin|end)\{[^}]*\}(\[[^\]]*\])?", " ", t)
+    t = norm_numbers(t)
+    decimals = re.findall(r"(?<![\w.])\d+\.\d+(?![\d.])", t)
+    integers = [m for m in re.findall(r"(?<![\w.])\d+(?![\w.])", t) if int(m) >= 100]
+    return decimals + integers
+
+
+def contains_number(corpus: str, token: str) -> bool:
+    return re.search(rf"(?<![\d.]){re.escape(token)}(?![\d])", corpus) is not None
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def check_paths() -> list[str]:
+    errors = []
+    for f in tex_files():
+        text = strip_comments(f.read_text(encoding="utf-8"))
+        for m in re.finditer(r"\\input\{([^}]*)\}", text):
+            target = m.group(1)
+            p = MS / (target if target.endswith(".tex") else target + ".tex")
+            if ".." in target or target.startswith("/") or ":" in target:
+                errors.append(f"{f.name}: \\input{{{target}}} leaves manuscript/")
+            elif not p.exists():
+                errors.append(f"{f.name}: \\input{{{target}}} missing ({p.relative_to(ROOT)})")
+        for m in re.finditer(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", text):
+            target = m.group(1)
+            if ".." in target or target.startswith("/") or ":" in target:
+                errors.append(f"{f.name}: \\includegraphics{{{target}}} leaves manuscript/")
+            elif not ((MS / "figures" / target).exists() or (MS / target).exists()):
+                errors.append(f"{f.name}: figure {target} missing")
+    return errors
+
+
+def check_placeholders() -> list[str]:
+    errors = []
+    for f in sorted((MS / "sections").glob("*.tex")) + sorted((MS / "tables").glob("*.tex")):
+        for i, line in enumerate(strip_comments(f.read_text(encoding="utf-8")).splitlines(), 1):
+            if PLACEHOLDER_RE.search(line):
+                errors.append(f"{f.relative_to(MS)}:{i}: placeholder: {line.strip()[:80]}")
+    return errors
+
+
+def parse_bib() -> tuple[dict[str, str], dict[str, str]]:
+    """Return {key: entry type} and {key: TODO_VERIFY_BIB note} (note = the comment line above the entry)."""
+    text = (MS / "references.bib").read_text(encoding="utf-8")
+    keys, todo = {}, {}
+    prev = ""
+    for line in text.splitlines():
+        m = re.match(r"@(\w+)\{([^,\s]+),", line)
+        if m:
+            keys[m.group(2)] = m.group(1).lower()
+            if "TODO_VERIFY_BIB" in prev:
+                todo[m.group(2)] = prev.split("TODO_VERIFY_BIB:", 1)[-1].strip()
+        if line.strip():
+            prev = line
+    return keys, todo
+
+
+def check_citations() -> tuple[list[str], list[str], dict[str, str], list[str]]:
+    keys, todo = parse_bib()
+    cited: list[str] = []
+    for f in tex_files():
+        for m in re.finditer(r"\\cite\{([^}]*)\}", strip_comments(f.read_text(encoding="utf-8"))):
+            cited += [k.strip() for k in m.group(1).split(",") if k.strip()]
+    missing = sorted({k for k in cited if k not in keys})
+    unused = sorted(set(keys) - set(cited))
+    errors = [f"\\cite key not in references.bib: {k}" for k in missing]
+    return errors, sorted(set(cited)), todo, unused
+
+
+def check_numbers() -> tuple[list[str], dict]:
+    errors = []
+    primary = norm_numbers(NUMBERS_MD.read_text(encoding="utf-8"))
+    corpora = {s: norm_numbers((ROOT / s).read_text(encoding="utf-8")) for s in SOURCES}
+    prose = {f: (MS / "sections" / f).read_text(encoding="utf-8")
+             for f in sorted(p.name for p in (MS / "sections").glob("*.tex"))}
+    all_prose = norm_numbers(" ".join(strip_comments(t) for t in prose.values()))
+    headline_rows = []
+    for label, tokens in HEADLINES.items():
+        for tok in tokens:
+            bare = tok.lstrip("+")
+            in_ms = contains_number(all_prose, bare)
+            in_src = contains_number(primary, tok if tok.startswith("+") else bare)
+            headline_rows.append({"claim": label, "value": tok, "in_manuscript": in_ms, "in_MANUSCRIPT_NUMBERS": in_src})
+            if not in_ms:
+                errors.append(f"headline value {tok} ({label}) not found in manuscript prose")
+            if not in_src:
+                errors.append(f"headline value {tok} ({label}) not found in docs/MANUSCRIPT_NUMBERS.md")
+    traced, untraced = 0, []
+    by_source: dict[str, int] = {}
+    for fname, text in prose.items():
+        for tok in prose_numbers(text):
+            src = next((s for s in SOURCES if contains_number(corpora[s], tok)), None)
+            if src is None:
+                untraced.append(f"{fname}: {tok}")
+            else:
+                traced += 1
+                by_source[src] = by_source.get(src, 0) + 1
+    errors += [f"number not found in any source artifact: {u}" for u in untraced]
+    return errors, {"headlines": headline_rows, "prose_numbers_traced": traced, "by_source": by_source,
+                    "untraced": untraced}
+
+
+def check_sync() -> list[str]:
+    sys.path.insert(0, str(ROOT))
+    from scripts.sync_manuscript_assets import expected_files  # noqa: E402
+    stale = [str(p.relative_to(ROOT)) for p, data in expected_files().items()
+             if not p.exists() or p.read_bytes() != data]
+    return [f"stale or missing synced asset: {s} (run scripts/sync_manuscript_assets.py)" for s in stale]
+
+
+def _colspec_count(spec: str) -> int:
+    spec = re.sub(r"@\{[^}]*\}|!\{[^}]*\}", "", spec)
+    spec = re.sub(r"\*\{(\d+)\}\{([^}]*)\}", lambda m: m.group(2) * int(m.group(1)), spec)
+    spec = re.sub(r"[pmb]\{[^}]*\}", "l", spec)
+    return len(re.findall(r"[lcrX]", spec))
+
+
+def check_static(f: Path) -> list[str]:
+    errors = []
+    text = strip_comments(f.read_text(encoding="utf-8"))
+    body = re.sub(r"\\[{}]", "", text)
+    depth = 0
+    for ch in body:
+        depth += ch == "{"
+        depth -= ch == "}"
+        if depth < 0:
+            errors.append(f"{f.relative_to(MS)}: unmatched closing brace")
+            break
+    if depth > 0:
+        errors.append(f"{f.relative_to(MS)}: {depth} unclosed brace(s)")
+    stack = []
+    for m in re.finditer(r"\\(begin|end)\{([^}]*)\}", text):
+        kind, env = m.groups()
+        if kind == "begin":
+            stack.append(env)
+        elif not stack or stack.pop() != env:
+            errors.append(f"{f.relative_to(MS)}: \\end{{{env}}} does not match the open environment")
+            break
+    if stack and f.name != "main.tex":
+        errors.append(f"{f.relative_to(MS)}: unclosed environment(s) {stack}")
+    if f.name == "main.tex" and stack:
+        errors.append(f"main.tex: unclosed environment(s) {stack}")
+    for m in re.finditer(r"\\begin\{tabular\}\{((?:[^{}]|\{[^{}]*\})*)\}(.*?)\\end\{tabular\}", text, re.S):
+        ncol = _colspec_count(m.group(1))
+        for row in re.split(r"\\\\", m.group(2)):
+            row = re.sub(r"\\(toprule|midrule|bottomrule|hline)|\\cmidrule(\([^)]*\))?\{[^}]*\}", "", row).strip()
+            if not row:
+                continue
+            cells = row.count("&") + 1
+            for mc in re.finditer(r"\\multicolumn\{(\d+)\}", row):
+                cells += int(mc.group(1)) - 1
+            if cells != ncol:
+                errors.append(f"{f.relative_to(MS)}: row has {cells} cells, tabular declares {ncol}: {row[:60]}")
+    return errors
+
+
+def check_seal() -> list[str]:
+    data = AUDIT_LOG.read_bytes()
+    errors = []
+    if hashlib.sha256(data).hexdigest() != AUDIT_SHA256:
+        errors.append("logs/test_unlock_audit.log SHA-256 changed")
+    if len(data.splitlines()) != 1:
+        errors.append(f"logs/test_unlock_audit.log has {len(data.splitlines())} lines (expected 1)")
+    return errors
+
+
+def word_count(text: str) -> int:
+    t = strip_comments(text)
+    t = re.sub(r"\\(label|ref|cite|input|includegraphics)(\[[^\]]*\])?\{[^}]*\}", " ", t)
+    t = re.sub(r"\\begin\{figure\*?\}.*?\\end\{figure\*?\}", " ", t, flags=re.S)
+    t = re.sub(r"\\[a-zA-Z]+\*?", " ", t)
+    t = re.sub(r"[{}$\\~&_^]", " ", t)
+    return len(re.findall(r"[A-Za-z0-9][\w\-.%+/]*", t))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def run() -> tuple[bool, dict]:
+    report: dict = {}
+    checks: dict[str, list[str]] = {}
+    checks["paths"] = check_paths()
+    checks["placeholders"] = check_placeholders()
+    cite_err, cited, todo, unused = check_citations()
+    checks["citations"] = cite_err
+    checks["numbers"], report["numbers"] = check_numbers()
+    checks["sync"] = check_sync()
+    checks["static_latex"] = [e for f in tex_files() for e in check_static(f)]
+    checks["seal"] = check_seal()
+    report["checks"] = checks
+    report["cited_keys"] = cited
+    report["todo_verify_bib"] = todo
+    report["unused_bib_keys"] = unused
+    report["word_counts"] = {p.name: word_count(p.read_text(encoding="utf-8"))
+                             for p in sorted((MS / "sections").glob("*.tex"))}
+    main_text = (MS / "main.tex").read_text(encoding="utf-8")
+    report["author_placeholders"] = sorted(set(AUTHOR_PLACEHOLDER_RE.findall(main_text)))
+    text = strip_comments(" ".join(p.read_text(encoding="utf-8") for p in tex_files()))
+    report["figures"] = sorted(set(re.findall(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]*)\}", text)))
+    report["tables"] = sorted(set(m for m in re.findall(r"\\input\{(tables/[^}]*)\}", text)))
+    ok = not any(checks.values())
+    return ok, report
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--json", type=Path, help="also write the full report as JSON")
+    args = ap.parse_args(argv)
+    ok, rep = run()
+    for name, errs in rep["checks"].items():
+        print(f"[{'PASS' if not errs else 'FAIL'}] {name}" + ("" if not errs else f" ({len(errs)})"))
+        for e in errs:
+            print(f"    - {e}")
+    n = rep["numbers"]
+    print(f"\nheadline values reconciled with MANUSCRIPT_NUMBERS.md: "
+          f"{sum(r['in_manuscript'] and r['in_MANUSCRIPT_NUMBERS'] for r in n['headlines'])}/{len(n['headlines'])}")
+    print(f"prose numbers traced to a source artifact: {n['prose_numbers_traced']} "
+          f"(untraced {len(n['untraced'])})")
+    for s, c in sorted(n["by_source"].items(), key=lambda x: -x[1]):
+        print(f"    {c:4d}  {s}")
+    print("\nword counts (sections, figure captions excluded):")
+    for k, v in rep["word_counts"].items():
+        print(f"    {v:5d}  {k}")
+    print(f"    {sum(rep['word_counts'].values()):5d}  total")
+    print(f"\nfigures: {', '.join(rep['figures'])}")
+    print(f"tables:  {', '.join(rep['tables'])}")
+    print(f"\ncited keys: {len(rep['cited_keys'])}; unused bib entries: {rep['unused_bib_keys'] or 'none'}")
+    print(f"TODO_VERIFY_BIB entries ({len(rep['todo_verify_bib'])}):")
+    for k, v in rep["todo_verify_bib"].items():
+        print(f"    {k}: {v}")
+    print(f"\nauthor-metadata placeholders in main.tex: {', '.join(rep['author_placeholders'])}")
+    if args.json:
+        args.json.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+    print("\nAUDIT " + ("PASSED" if ok else "FAILED"))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,6 +1,6 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-08 (Phase 7B closed: **Experiments & Artifacts Complete — Ready for Manuscript Drafting**). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-08 (Phase 8 drafted: **Overleaf-ready IEEEtran manuscript in `manuscript/`, number audit passing, awaiting PI review**). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
 **Phase 6B is complete: Fold 10 was unlocked ONCE (audit log: 1 entry, commit 94a5d69) and all 51 frozen runs were evaluated at frozen Fold-9 thresholds; preregistered D-60 verdicts: H1 not supported (BiMamba-2 NA −6 dB FAR significantly HIGHER than ResNet18-1D NA), H2 supported (clean non-inferiority), H4 supported (all 6 architectures), H5 not supported; H3 not evaluable. Phase 7 is complete (D-61, D-62; no new Fold-10 inference, audit log unchanged). 7A: deployment profile, D-43 closed (warmup 3 adequate), 500 Hz probe; 7B: 500 Hz NO-GO (PI), full 7-point Fold-10 SNR grid for fig1, exploratory post-hoc check (SNR-matched Fold-9 thresholds, recalibration), S4D CPU operator profile, 5 figures + 5 LaTeX tables, `docs/MANUSCRIPT_NUMBERS.md`, `REPRODUCIBILITY.md`. STATUS: Experiments & Artifacts Complete — Ready for Manuscript Drafting.**
 
@@ -59,13 +59,14 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 6B | D-60 approved (`94a5d69`); ONE audited Fold-10 unlock (51 runs + single-noise arm, 33.9 min, zero standby stalls); B = 2000 joint patient bootstrap, 17 confirmatory tests; Fold-10 diagnostics; 6-model test table | `94a5d69` (sign-off/eval commit); `434682c` (tables + report) | `docs/PHASE_6B_REPORT.md` |
 | 7A | D-61; deployment profile (6 architectures, GPU bf16 b1/b64, CPU fp32 b1, training cost); 6 Transformer warmup 5/8 runs (all `8df1a16`, `dirty: false`, Fold 9 only); synthetic 500 Hz probe (records500 not on disk); 5 figures + 4 booktabs tables generated from committed CSVs. Audit log byte-identical. | `8df1a16` (code + runs); `033551d` (tables, figures, report) | `docs/PHASE_7A_REPORT.md` |
 | 7B | D-62; 500 Hz NO-GO; `phase6_test_snr_grid` (read-only `test_metrics.json`, 84 rows) and full-grid fig1; EXPLORATORY post-hoc check (read-only predictions: Fold-9 SNR-matched thresholds → Fold 10; temperature/Platt recalibration, FAR invariance); S4D CPU operator profile; tab5; `MANUSCRIPT_NUMBERS.md` (script-generated); `REPRODUCIBILITY.md`; LF-pinned `.tex`. Audit log byte-identical; tab1 unchanged. **Phase 7 closed.** | commit after (this phase) | `docs/PHASE_7B_REPORT.md` |
+| 8 | Overleaf-ready `IEEEtran` journal manuscript (`manuscript/`: `main.tex`, 8 section files, `references.bib`, synced fig1-5 + tab1-5, generated appendix tables A1-A3); `scripts/sync_manuscript_assets.py` (copy + adjustbox wrap, `--check`), `scripts/audit_manuscript_numbers.py` (paths, placeholders, cite keys, every prose number traced to a source artifact, headline values vs `MANUSCRIPT_NUMBERS.md`, static LaTeX, seal); `tests/test_phase8_manuscript.py`. No training, no inference, no Fold-10 access; audit log byte-identical. 29 bib entries flagged `% TODO_VERIFY_BIB`; no local LaTeX, static check only. | commit after (this phase) | `docs/PHASE_8_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
 - **NSTDB v1.0.0** (`data/raw/nstdb/`, ODC-By): bw/ma/em, 2 channels, 360 Hz, 650,000 samples. Partitions: `data/splits/nstdb_partitions.json`.
 - Signal cache: `data/processed/ptbxl_100hz.npy` (21,799 × 12 × 1,000, float32, mV). Normalisation is a per-record, per-lead z-score after noise mixing.
 - Native-noisy Fold-9 subset: 528 quality-flagged records (D-36). Fold 10 has 513 flagged records.
-- **Fold 10 seal: intact.** `logs/test_unlock_audit.log` does **not** exist (no unlock ever recorded). Access requires `--allow-sealed-test` and is forbidden until Phase 6.
+- **Fold 10:** unlocked exactly ONCE in Phase 6B (D-60, commit `94a5d69`); `logs/test_unlock_audit.log` holds that single entry (SHA-256 `318cb953…e200`). No further Fold-10 inference without a new PI decision; later phases read only the stored predictions.
 
 ## 5. Verified Fold-9 headline results — ResNet18-1D (protocol D-38)
 Source: `results/tables/phase3a1_val_resnet18.csv`, `phase3a1_sens_resnet18.csv`, `phase3a1_train_resnet18.csv`. Mean ± SD over seeds 42/123/456. FAR@95 is macro over MI/STTC/CD/HYP at `clean_fold9` thresholds unless stated. Fold-9 values are partly in-sample (thresholds locked on Fold 9) and are **not test estimates**.
@@ -243,7 +244,8 @@ Approved or explicitly scheduled by the PI:
 - **6B:** one-time audited Fold-10 unlock, frozen-threshold inference (51 runs + single-noise), confirmatory/exploratory statistics, diagnostics, 6-model test table — done, approved.
 - **7A:** deployment profiling, D-43 warmup check (Fold 9), 500 Hz feasibility probe, publication figures + LaTeX tables — done, approved (D-62).
 - **7B:** 500 Hz NO-GO; full SNR grid; exploratory post-hoc check; manuscript handoff package — done (awaiting PI review). **Experiments & Artifacts Complete — Ready for Manuscript Drafting.**
-- **Next:** manuscript drafting from `docs/MANUSCRIPT_NUMBERS.md`, only after PI approval.
+- **8:** IEEEtran manuscript draft + number audit — done (awaiting PI review).
+- **Next:** author verification of the 29 `% TODO_VERIFY_BIB` references and author metadata, Overleaf compile, PI/co-author revision — only after PI approval.
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.

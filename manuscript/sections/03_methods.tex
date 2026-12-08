@@ -1,0 +1,96 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Data and splits}
+PTB-XL v1.0.3~\cite{wagner2020ptbxl,ptbxl_physionet} contains 21,799 10-s 12-lead records from 18,869
+patients. Diagnostic SCP statements were mapped to the five superclasses NORM, MI, STTC, CD and HYP as
+multi-label targets; the 411 records without a superclass were removed, leaving 21,388 labelled records. We
+used the official patient-respecting folds: Folds 1--8 for training (17,084 records), Fold 9 for early
+stopping, model selection and threshold locking (2,146 records, 1,917 patients) and Fold 10 as the sealed
+test set (2,158 records, 1,877 patients). Patient overlap between any two of the three partitions was zero.
+Fold 10 contains 513 records that PTB-XL annotates with a signal-quality flag; this native-noisy subset was
+analysed separately. All models used the 100\,Hz version of the full 10-s window (1,000 samples per lead) in
+a single pass, without cropping, and a per-record, per-lead z-score applied after noise mixing.
+
+\subsection{Noise model}
+Noise came from the MIT-BIH Noise Stress Test Database (NSTDB)~\cite{moody1984nst,nstdb_physionet}: two-channel
+recordings of baseline wander, muscle artifact and electrode motion, each 650,000 samples at 360\,Hz. Before
+resampling, each record was split in time into a training segment [0, 455,000), a validation segment
+[465,800, 552,500) and a test segment [563,300, 650,000) (240.8\,s per channel), with 30-s (10,800-sample)
+guard gaps between them. Each segment was resampled to 100\,Hz independently. Training records drew noise
+only from the training segment, Fold 9 only from the validation segment and Fold 10 only from the test
+segment, so no noise sample was shared between training, threshold locking and testing.
+
+To obtain 12-lead noise with realistic inter-lead structure, nine electrode noise sources (RA, LA, LL,
+V1--V6), each scaled to unit standard deviation, were projected to the 12 leads through the Einthoven,
+Goldberger and Wilson-central-terminal relations. The SNR was defined at record level as the ratio of total
+12-lead signal power to total 12-lead noise power, with one gain per record so that the inter-lead noise
+geometry was preserved. The \emph{mixed} condition combines bw, ma and em at equal power. Test conditions were
+clean, mixed noise at 24, 18, 12, 6, 0 and $-$6\,dB, single-artifact noise (bw, ma, em) at $-$6\,dB, the
+same conditions after 0.5--40\,Hz zero-phase Butterworth band-pass filtering, and the native-noisy subset.
+
+\subsection{Training regimes and architectures}
+In the \emph{clean} regime, models were trained on unmodified records and selected on clean Fold 9. In the
+\emph{noise-aware} (NA) regime, each training record was corrupted with probability 0.8 by bw, ma, em or mixed
+noise at an SNR drawn uniformly from [$-$6, 24]\,dB, and models were selected on a mixed-SNR version of Fold 9
+in which the SNR cycles through the six grid levels.
+
+Six architectures were compared: ResNet18-1D~\cite{he2016resnet}, a TCN~\cite{bai2018tcn}, a patch-based
+1D-Transformer~\cite{vaswani2017attention}, a Bi-LSTM~\cite{hochreiter1997lstm,schuster1997bidirectional}
+(stacked single-layer LSTMs with explicit dropout), S4D~\cite{gu2022s4d} with a fused bidirectional FFT
+convolution, and BiMamba-2, a bidirectional Mamba-2 network~\cite{dao2024mamba2} using a pure-PyTorch
+implementation of the state-space-duality scan. Model sizes ranged from 1,390,853 (TCN) to 2,466,005
+(ResNet18-1D) parameters (Table~\ref{tab:deployment}).
+
+\subsection{Equal-budget tuning and final training}
+All architectures shared one hyperparameter space (learning rate, weight decay, dropout, warmup epochs and
+minimum learning-rate ratio) and one budget: 10 Optuna trials in the noise-aware regime followed by 4 trials
+in the clean regime that re-tuned only weight decay and dropout. Trials ran for 15 epochs with a cosine
+schedule and median pruning, and were scored by Fold-9 macro-AUROC on the regime's selection set. Final models
+were trained with AdamW, bf16 autocast, batch size 64, linear warmup followed by ReduceLROnPlateau (factor 0.5,
+patience 3, minimum learning rate $10^{-6}$) and early stopping with patience 9, for at most 50 epochs (40 for
+ResNet18-1D, TCN and 1D-Transformer, all of which stopped early). Every final run used deterministic cuDNN
+kernels and one of the seeds 42, 123 and 456, and was launched from a committed, unmodified code version. All
+training and inference ran on one NVIDIA RTX 4050 Laptop GPU (6\,GB).
+
+Two ablations used the same tuned configuration with a single change. The false-alarm-asymmetric (FA) loss,
+an asymmetric focal-type loss~\cite{ridnik2021asl} with $\gamma_{+}=0$, $\gamma_{-}=2$ and margin 0.05, replaced
+binary cross-entropy (BCE) for noise-aware ResNet18-1D, TCN and BiMamba-2; its parameters were fixed in
+advance and not tuned. Band-pass training (\texttt{bandpass\_train}) applied the 0.5--40\,Hz filter to the
+training inputs of clean-trained ResNet18-1D and TCN, to test whether the effect of inference-time filtering is
+a train--test mismatch. In total, 51 frozen runs were evaluated on Fold 10: 36 core runs (6 architectures
+$\times$ 2 regimes $\times$ 3 seeds) and 15 ablation runs.
+
+\subsection{Operating points and metrics}
+For each class, the operating threshold was the largest threshold that gave at least 95\% sensitivity on
+clean Fold 9 (\texttt{clean\_fold9}); a secondary policy locked thresholds on mixed-SNR Fold 9
+(\texttt{mixed\_snr\_fold9}). Thresholds were never re-fitted on Fold 10. The primary endpoint, \farns{}, is
+the false-positive rate at these thresholds, macro-averaged over the four pathology classes MI, STTC, CD and
+HYP. Following the preregistration, per-class sensitivity (including NORM) is reported alongside every \farns{}
+value, because a low false-alarm rate obtained by losing sensitivity is not an improvement. We also report
+macro-AUROC, expected calibration error (ECE), and the calibration intercept $\alpha$ and slope $\beta$
+(macro over the five classes).
+
+\subsection{Preregistration and statistics}
+The confirmatory analysis was fixed before Fold 10 was opened and approved as decision D-60. It comprises
+17 tests in four families: F1 (H1, m = 4), noise-aware BiMamba-2 versus the best noise-aware baseline on Fold 9
+(ResNet18-1D) for $-$6\,dB \farns{}, $-$6\,dB macro-AUROC, native-noisy \farns{} and clean \farns{}; F2 (H2,
+m = 1), clean macro-AUROC non-inferiority of noise-aware BiMamba-2 versus the best clean-trained baseline on
+Fold 9 (TCN) with margin 0.01; F3 (H4, m = 6), noise-aware versus clean training for each architecture on
+$-$6\,dB \farns{} at clean-locked thresholds; and F4 (H5, m = 6), FA loss versus BCE on $-$6\,dB \farns{} and
+on clean macro-AUROC non-inferiority. H3 (unseen noise type) could not be evaluated because no arm was trained
+with a noise type held out. Everything else, including the analyses labelled X1--X6, oracle thresholds,
+SNR-matched thresholds and recalibration, is exploratory.
+
+Point estimates are means over the three seeds of single models (no ensembling). Confidence intervals come
+from a paired patient-level bootstrap with $B = 2000$ replicates~\cite{efron1993bootstrap}. In each replicate,
+the per-seed metric is computed on the same resampled patients for every run, averaged over seeds and then
+differenced. For threshold-dependent metrics, Fold-9 and Fold-10 patients are resampled jointly and the
+95\%-sensitivity thresholds are re-locked on the resampled Fold 9 inside each replicate, so the intervals include
+threshold-locking uncertainty; threshold-free metrics resample Fold-10 patients only. Two-sided percentile
+intervals are reported, with one-sided lower bounds for non-inferiority, and $p$-values are adjusted with the
+Holm--Bonferroni procedure within each family at $\alpha = 0.05$~\cite{holm1979}.
+
+Fold 10 was evaluated in a single audited session over all 51 frozen runs. The unlock is recorded as one
+entry in an audit log whose hash is checked by the test suite; all later analyses read only the stored
+predictions (Appendix~\ref{app:audit}).

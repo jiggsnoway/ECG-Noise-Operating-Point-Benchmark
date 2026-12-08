@@ -1,2 +1,4 @@
 # Generated LaTeX tables are compared byte-for-byte by tests/test_phase7_artifacts.py: keep LF on every platform
 *.tex text eol=lf
+*.bib text eol=lf
+*.pdf binary
