@@ -35,7 +35,8 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -u -m experiments.eval_test_fold10 --split val --include-single-noise --report <scratch>\dry.json *> logs\phase6a_dryrun_fold9.log
 .\.venv\Scripts\python.exe -m experiments.phase6_stats --synthetic --n-boot 200 --out <scratch dir>
 .\.venv\Scripts\python.exe -m experiments.phase6_diagnostics --split val               # -> results/tables/phase6a_val_diag_*
-# Phase 6B ONLY after PI sign-off of D-60 (one audited unlock; clean tree; writes test_preds.npz / test_metrics.json)
+# Phase 6B: DONE 2026-12-08 (the one authorised unlock, commit 94a5d69; audit log has 1 entry). NEVER re-run the unlock.
+#   Fold-10 tables only (read stored test_preds/test_metrics, no seal): phase6_stats, phase6_diagnostics --split test, phase6_tables
 #   .\.venv\Scripts\python.exe -u -m experiments.eval_test_fold10 --split test --allow-sealed-test [--include-single-noise]
 #   .\.venv\Scripts\python.exe -m experiments.phase6_stats ; .\.venv\Scripts\python.exe -m experiments.phase6_diagnostics --split test
 
@@ -58,7 +59,7 @@ Model names: `resnet1d18`, `bilstm`, `tcn`, `transformer1d`, `s4d`, `bimamba2` (
 Long jobs: run in the background, redirect output to `logs/*.log` (git-ignored), and wait on an exit-marker file.
 
 ## Hard rules (non-negotiable)
-1. **Fold 10 is sealed until Phase 6B.** Never pass `--allow-sealed-test`; never build `PTBXLNoiseDataset(split="test")`. The only sanctioned unlock is one `experiments.eval_test_fold10 --split test --allow-sealed-test` invocation after explicit PI sign-off of D-60 (`src/evaluation/phase6_plan.py` is the frozen analysis plan). All tuning, early stopping and threshold locking use Fold 9 only. `logs/test_unlock_audit.log` must not exist; check it at every phase gate.
+1. **Fold 10 was unlocked ONCE in Phase 6B (D-60, audit entry at 94a5d69); no further Fold-10 inference without a new PI decision.** Never pass `--allow-sealed-test`; never build `PTBXLNoiseDataset(split="test")`. That unlock (`experiments.eval_test_fold10 --split test --allow-sealed-test`, PI sign-off of D-60) is used up; `src/evaluation/phase6_plan.py` is the frozen analysis plan. All tuning, early stopping and threshold locking use Fold 9 only. `logs/test_unlock_audit.log` must contain exactly that one entry (never delete or edit it); check it at every phase gate.
 2. **Provenance (D-41).** `git commit` all code and config changes **before** launching final runs; `git status --porcelain` must be empty at launch. **While a training batch is running, do not create or edit any non-ignored file in the repo.** Draft new scripts in the scratchpad and move them in after the batch exits. Every `env_meta.json` must show the exact commit with `dirty: false`; if one doesn't, move that run aside (never delete it) and re-run it.
 3. **No cuDNN multi-layer RNN dropout on Windows (D-28).** `nn.LSTM/GRU(num_layers>1, dropout>0)` crashes the process at shutdown with `0xC0000409` (reported as "exit code 9"). Use stacked single-layer RNNs with an explicit `nn.Dropout` between them. `tests/test_phase2_engine.py` enforces this.
 4. **Per-class sensitivity always accompanies FAR@95%Sens (D-40):** NORM, MI, STTC, CD, HYP at clean, 0 dB and −6 dB at minimum. Macro FAR is over MI/STTC/CD/HYP.
@@ -81,7 +82,7 @@ Long jobs: run in the background, redirect output to `logs/*.log` (git-ignored),
 3. Commit the tuned configs and HPO CSV **before** step 4.
 4. `run_final` (6 runs). Verify every run: exit 0, all 6 files, `dirty: false`.
 5. `aggregate_val` with the phase tag, run `pytest` again (the round trip uses the latest run), write `docs/PHASE_<x>_REPORT.md`, commit.
-6. Confirm the audit log is absent, then STOP and report.
+6. Confirm the audit log still holds exactly the one Phase 6B entry, then STOP and report.
 
 ## Run directory contract (`results/runs/<exp_id>/`)
 `config.yaml`, `env_meta.json`, `train_history.csv`, `val_preds.npz`, `thresholds_fold9.json`, `val_metrics.json` (+ `best.pt`, git-ignored). Metrics are recomputable from `val_preds.npz` (tested to 1e-6).

@@ -1,6 +1,13 @@
-"""Phase 6A tests (D-60): seal guard, NSTDB test-partition isolation, patient bootstrap + joint threshold
-re-locking, Holm, calibration math, 51-run inventory, Fold-9 inference replay, synthetic stats dry run.
-Nothing here builds a Fold-10 dataset or writes logs/test_unlock_audit.log."""
+"""Phase 6 tests (D-60): seal guard, NSTDB test-partition isolation, patient bootstrap + joint threshold
+re-locking, Holm, calibration math, 51-run inventory, Fold-9 inference replay, synthetic stats dry run, and
+(post-unlock, Phase 6B) the single audited unlock + Fold-10 output integrity.
+Nothing here builds a Fold-10 dataset or writes to the real logs/test_unlock_audit.log: every seal test uses a
+temporary audit log, and the real log must be byte-identical before and after each test.
+
+Phase 6B update (documented in docs/PHASE_6B_REPORT.md): before the unlock the fixture asserted that the real
+audit log was ABSENT and the inventory test asserted that no test outputs existed. After the one authorised
+unlock (commit 94a5d69) the fixture asserts the real log is UNCHANGED by every test, and dedicated tests pin it to
+exactly that one entry and check every run's Fold-10 outputs against the frozen thresholds."""
 from __future__ import annotations
 
 import json
@@ -13,19 +20,21 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "results" / "runs"
 REAL_AUDIT = ROOT / "logs" / "test_unlock_audit.log"
+UNLOCK_COMMIT = "94a5d69ff510301d556d8a60160527dd5ead502d"
 RNG = np.random.default_rng(6060)
 
 
 @pytest.fixture(autouse=True)
 def _seal_untouched(monkeypatch, tmp_path):
-    """Every test: redirect the audit log to tmp, and verify the real one never appears."""
+    """Every test: redirect the audit log to tmp; the real log must not change (no test may unlock Fold 10)."""
     import src.data.seal as seal
-    assert not REAL_AUDIT.exists(), "logs/test_unlock_audit.log exists - Fold 10 seal broken"
+    before = REAL_AUDIT.read_bytes() if REAL_AUDIT.exists() else None
     monkeypatch.setattr(seal, "AUDIT_LOG", tmp_path / "audit.log")
+    assert seal.AUDIT_LOG != REAL_AUDIT
     seal.end_test_session()
     yield
     seal.end_test_session()
-    assert not REAL_AUDIT.exists()
+    assert (REAL_AUDIT.read_bytes() if REAL_AUDIT.exists() else None) == before, "real audit log modified"
 
 
 # ============================================================ 1. seal guard
@@ -247,8 +256,61 @@ def test_inventory_51_runs_ready():
     assert len(core_ids()) == 36 and len(ablation_ids()) == 15 and len(set(core_ids() + ablation_ids())) == 51
     ids, problems = inventory(RUNS)
     assert len(ids) == 51 and problems == []
-    for rid in ids:                                        # nothing from Phase 6B yet
-        assert not (RUNS / rid / "test_preds.npz").exists() and not (RUNS / rid / "test_metrics.json").exists()
+
+
+def test_real_audit_log_has_exactly_one_unlock():
+    lines = REAL_AUDIT.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1
+    assert f"commit={UNLOCK_COMMIT}" in lines[0]
+    assert "SESSION experiments.eval_test_fold10 runs=51 single_noise=True" in lines[0]
+
+
+def test_fold10_outputs_complete_and_thresholds_frozen():
+    import hashlib
+    from experiments.eval_test_fold10 import inventory_ids, single_noise_ids
+    sn, ref = set(single_noise_ids()), None
+    for rid in inventory_ids():
+        d = RUNS / rid
+        tm = json.loads((d / "test_metrics.json").read_text())
+        z = np.load(d / "test_preds.npz")
+        prov = tm["provenance"]
+        assert prov["eval_commit"] == UNLOCK_COMMIT and prov["eval_dirty"] is False and prov["folds"] == [10]
+        assert prov["thresholds_sha256"] == hashlib.sha256((d / "thresholds_fold9.json").read_bytes()).hexdigest()
+        assert len(z["conditions"]) == (22 if rid in sn else 16)
+        ids = z["record_ids"]
+        ref = ids if ref is None else ref
+        assert np.array_equal(ids, ref)
+    v = np.load(RUNS / inventory_ids()[0] / "val_preds.npz")
+    assert len(np.intersect1d(np.unique(v["patient_ids"]), np.unique(z["patient_ids"]))) == 0
+
+
+def test_fold10_metrics_round_trip_frozen_thresholds():
+    """test_metrics.json is recomputable from test_preds.npz + the frozen thresholds_fold9.json."""
+    from src.evaluation.report import build_val_metrics
+    from src.utils.run_io import load_val_preds, read_json
+    for rid in ("final_bimamba2_noise_aware_bce_s456", "ablation_tcn_clean_bp_s42"):
+        d = RUNS / rid
+        tm = read_json(d / "test_metrics.json")
+        re = build_val_metrics(load_val_preds(d, "test_preds.npz"), read_json(d / "thresholds_fold9.json"),
+                               ci_conditions=(), subset_conditions=("clean", "mixed_snr"))
+        assert set(re["conditions"]) == set(tm["conditions"])
+        for view, e in tm["conditions"].items():
+            for pol, mets in e.items():
+                if pol == "n_records":
+                    continue
+                for k in ("auroc", "far95", "sens_at_thr", "ece", "cal_slope", "cal_intercept"):
+                    for c, val in mets[k].items():
+                        r = re["conditions"][view][pol][k][c]
+                        assert (val is None and (r is None or np.isnan(r))) or abs(val - r) < 1e-9
+
+
+def test_6model_table_matches_test_metrics():
+    import pandas as pd
+    df = pd.read_csv(ROOT / "results" / "tables" / "phase6_test_6models.csv").set_index(["model", "regime"])
+    for m, reg in (("bimamba2", "noise_aware"), ("resnet1d18", "clean")):
+        far = [json.loads((RUNS / f"final_{m}_{reg}_bce_s{s}" / "test_metrics.json").read_text())
+               ["conditions"]["mixed_-6dB"]["clean_fold9"]["far95"]["macro"] for s in (42, 123, 456)]
+        assert df.loc[(m, reg), "−6 dB FAR mean"] == pytest.approx(np.mean(far), abs=1e-12)
 
 
 def test_inventory_flags_dirty_and_missing(tmp_path):

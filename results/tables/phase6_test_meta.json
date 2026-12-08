@@ -1,0 +1,19 @@
+{
+  "synthetic": false,
+  "n_boot": 2000,
+  "seed_fold9": 20260601,
+  "seed_fold10": 20260602,
+  "ni_margin": 0.01,
+  "checks": {
+    "n_fold9_records": 2146,
+    "n_fold9_patients": 1917,
+    "n_fold10_records": 2158,
+    "n_fold10_patients": 1877,
+    "fold9_fold10_overlap": 0,
+    "fold10_folds1to8_overlap": 0,
+    "fold9_folds1to8_overlap": 0,
+    "synthetic": false,
+    "point_vs_test_metrics_checked": 348
+  },
+  "seconds": 640.6
+}
