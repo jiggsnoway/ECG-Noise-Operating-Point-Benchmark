@@ -1,8 +1,8 @@
 # PROJECT STATUS — Noise-Stress & FAR-Controlled Multi-Label ECG Benchmark (SSMs vs Baselines)
 
-Snapshot: 2026-12-08 (Phase 6B, Fold-10 test results). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
+Snapshot: 2026-12-08 (Phase 7A, deployment profiling / D-43 / 500 Hz audit / figures). Every number here is copied from a script-generated artifact named next to it. Re-read those artifacts rather than trusting this file if they disagree.
 
-**Phase 6B is complete: Fold 10 was unlocked ONCE (audit log: 1 entry, commit 94a5d69) and all 51 frozen runs were evaluated at frozen Fold-9 thresholds; preregistered D-60 verdicts: H1 not supported (BiMamba-2 NA −6 dB FAR significantly HIGHER than ResNet18-1D NA), H2 supported (clean non-inferiority), H4 supported (all 6 architectures), H5 not supported; H3 not evaluable. Next: Phase 7, only after PI review of `docs/PHASE_6B_REPORT.md`.**
+**Phase 6B is complete: Fold 10 was unlocked ONCE (audit log: 1 entry, commit 94a5d69) and all 51 frozen runs were evaluated at frozen Fold-9 thresholds; preregistered D-60 verdicts: H1 not supported (BiMamba-2 NA −6 dB FAR significantly HIGHER than ResNet18-1D NA), H2 supported (clean non-inferiority), H4 supported (all 6 architectures), H5 not supported; H3 not evaluable. Phase 7A is complete (D-61, no Fold-10 access, audit log unchanged): deployment profile, D-43 warmup check (warmup 3 adequate), 500 Hz probe (No-Go recommended), 5 figures + 4 LaTeX tables. Next: PI review of `docs/PHASE_7A_REPORT.md` and the Phase 7B 500 Hz decision.**
 
 ---
 
@@ -56,7 +56,8 @@ Other key decisions: **D-28** (Windows exit crash `0xC0000409` caused by cuDNN L
 | 5A | D-58; `bandpass_train` selection-set fix; single-key ablation configs + driver; read-only threshold-policy audit; 12 ablation runs (FA loss NA, bandpass_train clean; ResNet18-1D + TCN), all `dirty: false` | `400234f` (code + runs); `391dffa` (tables + report) | `docs/PHASE_5A_REPORT.md` |
 | 5B | D-59; BiMamba-2 `fa_asymmetric` noise-aware, 3 seeds (all `9958143`, `dirty: false`, exit 0, zero stalls, 174.8 min); 3-model FA table. **Phase 5 closed.** | `9958143` (config + runs); `c7c70b2` (table + report) | `docs/PHASE_5B_REPORT.md` |
 | 6A | D-60 draft (preregistered families, joint Fold-9/Fold-10 patient bootstrap, NSTDB test-partition audit); `eval_test_fold10.py`, `phase6_stats.py`, `phase6_diagnostics.py`, `src/evaluation/phase6{,_plan}.py`; single-entry audited unlock session; Fold-9 replay exact on all 51 runs; Fold-9 diagnostics tables; 5B FA-shift wording corrected. Fold 10 sealed. | `eec3e74` | `docs/PHASE_6A_REPORT.md` |
-| 6B | D-60 approved (`94a5d69`); ONE audited Fold-10 unlock (51 runs + single-noise arm, 33.9 min, zero standby stalls); B = 2000 joint patient bootstrap, 17 confirmatory tests; Fold-10 diagnostics; 6-model test table | `94a5d69` (sign-off/eval commit); commit after (tables + report) | `docs/PHASE_6B_REPORT.md` |
+| 6B | D-60 approved (`94a5d69`); ONE audited Fold-10 unlock (51 runs + single-noise arm, 33.9 min, zero standby stalls); B = 2000 joint patient bootstrap, 17 confirmatory tests; Fold-10 diagnostics; 6-model test table | `94a5d69` (sign-off/eval commit); `434682c` (tables + report) | `docs/PHASE_6B_REPORT.md` |
+| 7A | D-61; deployment profile (6 architectures, GPU bf16 b1/b64, CPU fp32 b1, training cost); 6 Transformer warmup 5/8 runs (all `8df1a16`, `dirty: false`, Fold 9 only); synthetic 500 Hz probe (records500 not on disk); 5 figures + 4 booktabs tables generated from committed CSVs. Audit log byte-identical. | `8df1a16` (code + runs); commit after (tables, figures, report) | `docs/PHASE_7A_REPORT.md` |
 
 ## 4. Data, preprocessing, seal status
 - **PTB-XL v1.0.3** (`data/raw/ptb-xl/`, CC BY 4.0): 21,799 records, 18,869 patients; 411 without a superclass, so 21,388 labelled records (train 17,084 / val 2,146 / test 2,158). Patient overlap across splits = 0. Source: `results/tables/phase1_data_audit.json`, `docs/dataset_feasibility_report.md` §4.
@@ -180,6 +181,11 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 - **F4/H5:** FA − BCE −6 dB FAR +0.036 (ResNet18-1D, n.s.), +0.077 (TCN), +0.043 (BiMamba-2) (both significantly worse); clean AUROC non-inferior. **Not supported.**
 - Exploratory: BiMamba-2's −6 dB oracle FAR 0.566 ≈ ResNet18-1D 0.564, so its deficit is threshold shift (+0.120 vs +0.004); SNR-avg FAR BiMamba-2 0.485 (worst of 6 NA); `em` hardest single artifact; FA loss over-predicts (α ≈ −1.1) on Fold 10 as on Fold 9.
 
+## 5l. Phase 7A (D-61; `results/tables/phase7_*.md`, `results/figures/`, `results/tables/latex/`)
+- **Deployment (RTX 4050 bf16, per ECG):** GPU batch-1 latency 4.45 ms (TCN) to 31.37 ms (BiMamba-2); batch 64 0.080 ms (ResNet18-1D) to 2.739 ms (BiMamba-2); training 10.8 s/epoch (ResNet18-1D) to 153.3 s/epoch (BiMamba-2); CPU batch 1 4.03 ms (ResNet18-1D) to 243.5 ms (S4D). Pure-PyTorch SSM scans.
+- **D-43 (Fold 9, 1D-Transformer NA):** −6 dB AUROC 0.850 / 0.856 / 0.853 and −6 dB FAR 0.627 / 0.603 ± 0.055 / 0.665 for warmup 3 / 5 / 8; no consistent trend beyond seed variability. Warmup 3 retained; Phase 6 results stand.
+- **500 Hz:** records500 absent; BiMamba-2 at L = 5000 OOMs at batch 64 and spills at batch 32 (6 GB GPU); batch 16 ≈ 12.6 min/epoch GPU-only. Recommendation: No-Go (equal-treatment break + new data/noise pipeline); optional ResNet18-1D-only descriptive check at PI discretion.
+
 ## 6. Important paths
 | What | Path |
 |---|---|
@@ -203,13 +209,13 @@ The noise-aware Bi-LSTM has the best clean and native-noisy AUROC/FAR of the fou
 
 ## 7. Known limitations (to report)
 1. Clean Fold-9 AUROC ≈ 0.906 vs published ≈ 0.928–0.930 (Strodthoff et al. 2021, Fold 10, 2.5 s crops + multi-crop test). Not directly comparable (D-39); not an LR artefact (3A-1b).
-2. 100 Hz removes EMG energy above 50 Hz, so the `ma` stress is milder (500 Hz check planned for Phase 7).
+2. 100 Hz removes EMG energy above 50 Hz, so the `ma` stress is milder. Phase 7A probe: a 500 Hz arm is infeasible under equal treatment on the 6 GB GPU (BiMamba-2 L = 5000 cannot run batch 64); No-Go recommended.
 3. Synthetic NSTDB noise only. PTB-XL native noise is mild (flagged ≈ unflagged AUROC). No prospective or wearable data.
 4. Per-lead effective SNR is uneven under the single-gain definition.
 5. Small NSTDB test pool (~239 s per channel and type). HYP thresholds are unstable (bootstrap CI widths up to ~108% of the threshold in Phase 2 smoke runs).
 6. Pure-PyTorch SSM implementations; official `mamba-ssm` kernels are Linux-only (D-09).
 7. Laptop timing varies up to ~2× (thermal state, background apps). Windows Modern Standby stalled the 3A-2 batch; since 3B-1, `src/utils/keep_awake.py` guards HPO and final batches. 3B-1 and the 3B-2 finals had zero stalls, but one 13-minute stall still happened during 3B-2 HPO (trial 8, epoch 1; probably lid or power policy overriding the guard). Only timing was affected. For 3A-2, compare median epoch time, not wall-clock.
-8. The shared HPO space caps warmup at 3 epochs and lr at 3e-3. The Transformer's best trials all chose warmup 3, and the Bi-LSTM chose warmup 3 with lr 2.86e-3. Equal treatment was kept (D-43); a Transformer warmup 5/8 check is scheduled for Phase 7.
+8. The shared HPO space caps warmup at 3 epochs and lr at 3e-3. The Transformer's best trials all chose warmup 3, and the Bi-LSTM chose warmup 3 with lr 2.86e-3. Equal treatment was kept (D-43); the Phase 7A warmup 5/8 check showed no consistent benefit (warmup 3 adequate).
 9. ~~BiMamba-2 on Colab with Colab's torch build (D-56).~~ Retired by D-57: BiMamba-2 runs locally on the RTX 4050 with torch 2.11.0+cu128 and bf16, like the other five models. Its pure-PyTorch SSD backend is used (no official `mamba-ssm` kernels on Windows; see item 6). It also runs in chunks: HPO sessions resume the same Optuna study with the saved sampler state.
 
 ## 8. Roadmap
@@ -228,8 +234,9 @@ Approved or explicitly scheduled by the PI:
 - **5A:** threshold-policy audit + FA-loss and bandpass_train ablations on ResNet18-1D/TCN — done, approved (D-59).
 - **5B:** BiMamba-2 `fa_asymmetric` noise-aware (3 seeds; no BiMamba-2 `bandpass_train`, D-59) — done, approved. **Phase 5 complete.**
 - **6A:** pre-unlock engine, D-60 preregistration draft, dry runs — done, approved (D-60 adopted).
-- **6B:** one-time audited Fold-10 unlock, frozen-threshold inference (51 runs + single-noise), confirmatory/exploratory statistics, diagnostics, 6-model test table — done (awaiting PI review).
-- **7:** latency/memory profiling, optional 500 Hz + Transformer warmup sensitivity checks, figures, manuscript packaging. **NEXT, only after PI approval.**
+- **6B:** one-time audited Fold-10 unlock, frozen-threshold inference (51 runs + single-noise), confirmatory/exploratory statistics, diagnostics, 6-model test table — done, approved.
+- **7A:** deployment profiling, D-43 warmup check (Fold 9), 500 Hz feasibility probe, publication figures + LaTeX tables — done (awaiting PI review).
+- **7B:** 500 Hz arm (No-Go recommended) and manuscript packaging. **NEXT, only after PI approval.**
 - **6:** also the architecture-dependent calibration-drift analysis (D-47).
 - **6:** Fold-10 unsealing; test CIs with joint Fold-9 threshold re-locking + Fold-10 patient resampling (Phase 2 rec. 3).
 - **7:** Transformer warmup 5/8 sensitivity check (D-43); BiMamba-1 vs official Linux `mamba-ssm` kernel equivalence and latency; 500 Hz check on top models at 0 and −6 dB with 50 Hz notch.

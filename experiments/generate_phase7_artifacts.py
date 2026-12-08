@@ -1,0 +1,530 @@
+"""Phase 7A.4 publication figures and LaTeX tables (D-61). No Fold-10 inference, no run files read or written.
+
+Every number comes from committed tables (read-only):
+  results/tables/phase6_test_{confirmatory,exploratory,6models,diag_oracle,diag_calibration,diag_sensitivity}.csv
+  results/tables/phase7_deployment_profile.csv
+Figures (results/figures/, .pdf + 300 DPI .png; Okabe-Ito palette + per-model markers):
+  fig1_snr_degradation                  macro-AUROC and macro FAR@95 vs SNR, clean-trained vs noise-aware (Fold 10)
+  fig2_threshold_shift_and_sensitivity  (a) −6 dB frozen vs oracle FAR; (b) per-class sensitivity heatmap at −6 dB
+  fig3_single_noise_and_calibration     (a) bw/ma/em −6 dB FAR; (b) ECE and (c) slope vs SNR; (d) FA mean-P shift
+  fig4_pareto_efficiency                −6 dB FAR / AUROC vs GPU batch-1 latency (log), marker area ∝ params
+  fig5_confirmatory_forest              the 17 D-60 confirmatory contrasts (zero line, −0.01 NI margin)
+LaTeX (results/tables/latex/, booktabs): tab1_confirmatory_d60, tab2_fold10_6models, tab3_ablations_and_oracle,
+  tab4_deployment_profile.
+Note: the committed Phase 6 tables hold macro-AUROC on Fold 10 only at clean, 0 dB and −6 dB (FAR at every SNR), so
+fig1's AUROC panels show those three conditions; no per-SNR AUROC is recomputed (Phase 7A guardrail 2).
+Usage: python -m experiments.generate_phase7_artifacts
+"""
+from __future__ import annotations
+
+import math
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+TABLES = ROOT / "results" / "tables"
+FIGS = ROOT / "results" / "figures"
+LATEX = TABLES / "latex"
+
+MODELS = ("resnet1d18", "tcn", "transformer1d", "bilstm", "s4d", "bimamba2")
+NAME = {"resnet1d18": "ResNet18-1D", "tcn": "TCN", "transformer1d": "1D-Transformer", "bilstm": "Bi-LSTM",
+        "s4d": "S4D", "bimamba2": "BiMamba-2"}
+# Okabe-Ito (yellow omitted: too light on white); markers are the secondary encoding
+COLOR = {"resnet1d18": "#0072B2", "tcn": "#E69F00", "transformer1d": "#009E73", "bilstm": "#CC79A7",
+         "s4d": "#56B4E9", "bimamba2": "#D55E00"}
+MARKER = {"resnet1d18": "o", "tcn": "s", "transformer1d": "^", "bilstm": "D", "s4d": "v", "bimamba2": "P"}
+CLASSES = ("NORM", "MI", "STTC", "CD", "HYP")
+SNR_COND = ("clean", "mixed_+24dB", "mixed_+18dB", "mixed_+12dB", "mixed_+6dB", "mixed_+0dB", "mixed_-6dB")
+SNR_LABEL = ("Clean", "24", "18", "12", "6", "0", "−6")
+REGIME = {"clean": "clean-trained", "noise_aware": "noise-aware"}
+FIGURES = ("fig1_snr_degradation", "fig2_threshold_shift_and_sensitivity", "fig3_single_noise_and_calibration",
+           "fig4_pareto_efficiency", "fig5_confirmatory_forest")
+TEX = ("tab1_confirmatory_d60", "tab2_fold10_6models", "tab3_ablations_and_oracle", "tab4_deployment_profile")
+INK, MUTED, GRID = "#222222", "#666666", "#DDDDDD"
+
+
+def arm(model: str, regime: str = "noise_aware", tag: str = "bce") -> str:
+    return f"{'final' if tag == 'bce' else 'ablation'}_{model}_{regime}_{tag}"
+
+
+def parse_arm(a: str) -> tuple[str, str, str]:
+    kind, rest = a.split("_", 1)
+    for m in MODELS:
+        if rest.startswith(m + "_"):
+            rest = rest[len(m) + 1:]
+            reg = "noise_aware" if rest.startswith("noise_aware") else "clean"
+            return m, reg, rest[len(reg) + 1:]
+    raise ValueError(a)
+
+
+def arm_label(a: str) -> str:
+    m, reg, tag = parse_arm(a)
+    t = {"bce": "", "fa": " FA", "bp": " BP-train"}[tag]
+    return f"{NAME[m]} {'NA' if reg == 'noise_aware' else 'clean'}{t}"
+
+
+def load() -> dict[str, pd.DataFrame]:
+    names = ("confirmatory", "exploratory", "6models", "diag_oracle", "diag_calibration", "diag_sensitivity")
+    d = {n: pd.read_csv(TABLES / f"phase6_test_{n}.csv") for n in names}
+    d["profile"] = pd.read_csv(TABLES / "phase7_deployment_profile.csv")
+    return d
+
+
+def one(df: pd.DataFrame, **kw) -> pd.Series:
+    m = np.ones(len(df), bool)
+    for k, v in kw.items():
+        m &= (df[k] == v).to_numpy()
+    sel = df[m]
+    if len(sel) != 1:
+        raise KeyError(f"{kw}: {len(sel)} rows")
+    return sel.iloc[0]
+
+
+def finite(*xs) -> None:
+    for x in xs:
+        if not np.all(np.isfinite(np.asarray(x, float))):
+            raise ValueError(f"non-finite value in figure data: {x}")
+
+
+# ----------------------------------------------------------------------------------------------- figures
+def _style():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
+        "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7, "axes.edgecolor": MUTED,
+        "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED, "text.color": INK,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
+        "grid.linewidth": 0.5, "axes.axisbelow": True, "lines.linewidth": 1.5, "lines.markersize": 4.5,
+        "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.bbox": "tight", "savefig.pad_inches": 0.03})
+    return plt
+
+
+def _save(fig, name: str) -> None:
+    FIGS.mkdir(parents=True, exist_ok=True)
+    fig.savefig(FIGS / f"{name}.pdf", metadata={"CreationDate": None, "ModDate": None})
+    fig.savefig(FIGS / f"{name}.png", dpi=300, metadata={"Software": None})
+
+
+def _model_legend(fig, plt, ncol=6, y=1.0):
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], color=COLOR[m], marker=MARKER[m], label=NAME[m]) for m in MODELS]
+    fig.legend(handles=h, loc="lower center", bbox_to_anchor=(0.5, y), ncol=ncol, frameon=False)
+
+
+def fig1(d, plt) -> None:
+    sens, orc = d["diag_sensitivity"], d["diag_oracle"]
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 4.8), sharey="row",
+                             gridspec_kw={"height_ratios": (1, 1.15)})
+    x = np.arange(len(SNR_COND))
+    auc_cond = ("clean", "mixed_+0dB", "mixed_-6dB")
+    for j, reg in enumerate(("clean", "noise_aware")):
+        for m in MODELS:
+            a = arm(m, reg)
+            # AUROC: available Fold-10 conditions only (see module docstring)
+            xs = np.arange(len(auc_cond))
+            mu = np.array([one(sens, arm=a, view=c, policy="clean_fold9")["auroc_macro_mean"] for c in auc_cond])
+            sd = np.array([one(sens, arm=a, view=c, policy="clean_fold9")["auroc_macro_sd"] for c in auc_cond])
+            finite(mu, sd)
+            ax = axes[0, j]
+            ax.fill_between(xs, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
+            ax.plot(xs, mu, color=COLOR[m], marker=MARKER[m], label=NAME[m])
+            mu = np.array([one(orc, arm=a, condition=c, policy="clean_fold9")["far95_macro_mean"] for c in SNR_COND])
+            sd = np.array([one(orc, arm=a, condition=c, policy="clean_fold9")["far95_macro_sd"] for c in SNR_COND])
+            finite(mu, sd)
+            ax = axes[1, j]
+            ax.fill_between(x, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
+            ax.plot(x, mu, color=COLOR[m], marker=MARKER[m])
+        axes[0, j].set_title(f"({'ab'[j]}) {REGIME[reg]}: macro-AUROC")
+        axes[0, j].set_xticks(range(len(auc_cond)), ("Clean", "0", "−6"))
+        axes[0, j].set_xlim(-0.3, len(auc_cond) - 0.7)
+        axes[0, j].set_xlabel("condition (Fold-10 AUROC stored at clean, 0 dB, −6 dB)", fontsize=6.5)
+        axes[1, j].set_title(f"({'cd'[j]}) {REGIME[reg]}: macro FAR@95%Sens")
+        axes[1, j].set_xticks(x, SNR_LABEL)
+        axes[1, j].set_xlabel("SNR (dB), mixed NSTDB noise")
+    axes[0, 0].set_ylabel("macro-AUROC")
+    axes[1, 0].set_ylabel("FAR@95%Sens (MI/STTC/CD/HYP)\nfrozen clean Fold-9 thresholds")
+    _model_legend(fig, plt)
+    fig.tight_layout()
+    _save(fig, FIGURES[0])
+    plt.close(fig)
+
+
+def fig2(d, plt) -> None:
+    orc, sens = d["diag_oracle"], d["diag_sensitivity"]
+    fig = plt.figure(figsize=(7.0, 3.6))
+    gs = fig.add_gridspec(1, 2, width_ratios=(1.0, 1.15), wspace=0.55)
+    ax = fig.add_subplot(gs[0])
+    rows = [(m, reg) for reg in ("noise_aware", "clean") for m in MODELS]
+    for i, (m, reg) in enumerate(rows):
+        a = arm(m, reg)
+        fz = one(orc, arm=a, condition="mixed_-6dB", policy="clean_fold9")["far95_macro_mean"]
+        oc = one(orc, arm=a, condition="mixed_-6dB", policy="oracle_same_condition")["far95_macro_mean"]
+        finite(fz, oc)
+        y = len(rows) - 1 - i
+        ax.plot([oc, fz], [y, y], color=GRID, lw=2, zorder=1)
+        ax.scatter([oc], [y], s=26, facecolor="white", edgecolor=COLOR[m], marker=MARKER[m], lw=1.2, zorder=3)
+        ax.scatter([fz], [y], s=26, color=COLOR[m], marker=MARKER[m], zorder=3, edgecolor="white", lw=0.5)
+    ax.set_yticks(range(len(rows)), [f"{NAME[m]} {'NA' if r == 'noise_aware' else 'clean'}" for m, r in rows][::-1])
+    ax.axhline(5.5, color=MUTED, lw=0.6)
+    ax.set_xlabel("−6 dB macro FAR@95%Sens")
+    ax.set_title("(a) frozen clean-Fold-9 (filled) vs\noracle same-condition (open) thresholds")
+    ax.grid(axis="y", visible=False)
+    ax2 = fig.add_subplot(gs[1])
+    mat = np.array([[one(sens, arm=arm(m, r), view="mixed_-6dB", policy="clean_fold9")[f"sens_{c}_mean"]
+                     for c in CLASSES] for m, r in rows])
+    finite(mat)
+    im = ax2.imshow(mat, cmap="Blues", vmin=0, vmax=1, aspect="auto")
+    for i in range(mat.shape[0]):
+        for j in range(mat.shape[1]):
+            ax2.text(j, i, f"{mat[i, j]:.2f}", ha="center", va="center", fontsize=6.5,
+                     color="white" if mat[i, j] > 0.6 else INK)
+    ax2.set_xticks(range(len(CLASSES)), CLASSES)
+    ax2.set_yticks(range(len(rows)), [f"{NAME[m]} {'NA' if r == 'noise_aware' else 'clean'}" for m, r in rows])
+    ax2.axhline(5.5, color="white", lw=2)
+    ax2.grid(False)
+    ax2.set_title("(b) per-class sensitivity at −6 dB\n(frozen clean-Fold-9 thresholds, target 0.95)")
+    fig.colorbar(im, ax=ax2, fraction=0.04, pad=0.03, label="sensitivity")
+    _save(fig, FIGURES[1])
+    plt.close(fig)
+
+
+def fig3(d, plt) -> None:
+    six, cal = d["6models"], d["diag_calibration"]
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 5.0))
+    ax = axes[0, 0]
+    noises = (("bw", "baseline wander"), ("ma", "muscle artifact"), ("em", "electrode motion"))
+    w = 0.13
+    for k, m in enumerate(MODELS):
+        r = one(six, model=m, regime="noise_aware")
+        mu = [r[f"{n} −6 dB FAR mean"] for n, _ in noises]
+        sd = [r[f"{n} −6 dB FAR sd"] for n, _ in noises]
+        finite(mu, sd)
+        ax.bar(np.arange(3) + (k - 2.5) * w, mu, w * 0.9, yerr=sd, color=COLOR[m], label=NAME[m],
+               error_kw={"lw": 0.7, "ecolor": MUTED, "capsize": 1.5})
+    ax.set_xticks(range(3), [lab for _, lab in noises])
+    ax.set_ylabel("−6 dB macro FAR@95%Sens")
+    ax.set_title("(a) single-artifact NSTDB noise at −6 dB (noise-aware)")
+    ax.grid(axis="x", visible=False)
+    x = np.arange(len(SNR_COND))
+    for ax, col, lab, ref in ((axes[0, 1], "ece_mean", "ECE (macro)", None),
+                              (axes[1, 0], "cal_slope_mean", "calibration slope β (macro)", 1.0)):
+        for m in MODELS:
+            v = np.array([one(cal, arm=arm(m), condition=c, **{"class": "macro"})[col] for c in SNR_COND])
+            finite(v)
+            ax.plot(x, v, color=COLOR[m], marker=MARKER[m])
+        if ref is not None:
+            ax.axhline(ref, color=MUTED, lw=0.8, ls="--")
+        ax.set_xticks(x, SNR_LABEL)
+        ax.set_xlabel("SNR (dB), mixed NSTDB noise")
+        ax.set_ylabel(lab)
+    axes[0, 1].set_title("(b) ECE vs SNR (noise-aware)")
+    axes[1, 0].set_title("(c) calibration slope vs SNR (noise-aware; 1 = ideal)")
+    ax = axes[1, 1]
+    fa_models = ("resnet1d18", "tcn", "bimamba2")
+    prev = None
+    for i, m in enumerate(fa_models):
+        b = one(cal, arm=arm(m), condition="clean", **{"class": "macro"})
+        f = one(cal, arm=arm(m, tag="fa"), condition="clean", **{"class": "macro"})
+        finite(b["mean_prob_mean"], f["mean_prob_mean"], f["cal_intercept_mean"])
+        prev = b["prevalence_mean"]
+        ax.plot([i, i], [b["mean_prob_mean"], f["mean_prob_mean"]], color=GRID, lw=2, zorder=1)
+        ax.scatter([i], [b["mean_prob_mean"]], s=30, color=COLOR[m], marker=MARKER[m], zorder=3)
+        ax.scatter([i], [f["mean_prob_mean"]], s=30, facecolor="white", edgecolor=COLOR[m], marker=MARKER[m],
+                   lw=1.2, zorder=3)
+        ax.annotate(f"α = {f['cal_intercept_mean']:+.2f}".replace("-", "−"), (i, f["mean_prob_mean"]), xytext=(6, 0),
+                    textcoords="offset points", va="center", fontsize=6.5, color=INK)
+    finite(prev)
+    ax.axhline(prev, color=MUTED, lw=0.8, ls="--")
+    ax.text(len(fa_models) - 0.5, prev, f"prevalence {prev:.3f}", va="bottom", ha="right", fontsize=6.5, color=MUTED)
+    ax.set_xticks(range(len(fa_models)), [NAME[m] for m in fa_models])
+    ax.set_xlim(-0.5, len(fa_models) - 0.3)
+    ax.set_ylabel("mean predicted probability (clean, macro)")
+    ax.set_title("(d) FA loss shifts probabilities upward\n(filled BCE, open FA; α = calibration intercept, FA)")
+    ax.grid(axis="x", visible=False)
+    _model_legend(fig, plt)
+    fig.tight_layout()
+    _save(fig, FIGURES[2])
+    plt.close(fig)
+
+
+def _pareto(xs, ys) -> list[int]:
+    """Indices of points not dominated (lower latency and lower FAR both better)."""
+    idx = sorted(range(len(xs)), key=lambda i: (xs[i], ys[i]))
+    front, best = [], math.inf
+    for i in idx:
+        if ys[i] < best:
+            front.append(i)
+            best = ys[i]
+    return front
+
+
+def matplotlib_null():
+    from matplotlib.ticker import NullFormatter
+    return NullFormatter()
+
+
+def fig4(d, plt) -> None:
+    six, prof = d["6models"], d["profile"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.0))
+    lat = np.array([one(prof, model=m)["gpu_b1_median_ms"] for m in MODELS])
+    par = np.array([one(prof, model=m)["params"] for m in MODELS], float)
+    size = 25 + 120 * par / par.max()
+    for ax, col, lab, better in ((axes[0], "−6 dB FAR", "−6 dB macro FAR@95%Sens (lower is better)", "low"),
+                                 (axes[1], "−6 dB AUROC", "−6 dB macro-AUROC (higher is better)", "high")):
+        mu = np.array([one(six, model=m, regime="noise_aware")[f"{col} mean"] for m in MODELS])
+        sd = np.array([one(six, model=m, regime="noise_aware")[f"{col} sd"] for m in MODELS])
+        finite(lat, mu, sd)
+        for k, m in enumerate(MODELS):
+            ax.errorbar(lat[k], mu[k], yerr=sd[k], color=MUTED, lw=0.7, capsize=1.5, zorder=1)
+            ax.scatter(lat[k], mu[k], s=size[k], color=COLOR[m], marker=MARKER[m], edgecolor="white", lw=0.6,
+                       zorder=3)
+            ax.annotate(NAME[m], (lat[k], mu[k]), xytext=(5, 4), textcoords="offset points", fontsize=6.5)
+        f = _pareto(list(lat), list(mu if better == "low" else -mu))
+        f = sorted(f, key=lambda i: lat[i])
+        if len(f) > 1:
+            ax.plot(lat[f], mu[f], color=MUTED, lw=0.8, ls="--", zorder=2, label="Pareto front")
+            ax.legend(loc="upper left", frameon=False)
+        ax.set_xscale("log")
+        ticks = [t for t in (3, 4, 6, 10, 20, 30, 50) if lat.min() / 1.3 <= t <= lat.max() * 1.3]
+        ax.set_xticks(ticks, [str(t) for t in ticks])
+        ax.xaxis.set_minor_formatter(matplotlib_null())
+        ax.set_xlabel("GPU latency, batch 1 (ms/ECG, bf16, log scale)")
+        ax.set_ylabel(lab)
+    axes[0].set_title("(a) false alarms vs latency (noise-aware, Fold 10)")
+    axes[1].set_title("(b) discrimination vs latency (marker area ∝ params)")
+    fig.tight_layout()
+    _save(fig, FIGURES[3])
+    plt.close(fig)
+
+
+def _contrast_label(r) -> str:
+    ep = {"far95": "FAR", "auroc": "AUROC"}[r["metric"]]
+    view = {"mixed_-6dB": "−6 dB", "clean": "clean", "clean@native_noisy": "native-noisy"}.get(r["view"], r["view"])
+    return f"{r['id']}  {arm_label(r['arm_a'])} − {arm_label(r['arm_b'])}  [{view} {ep}]"
+
+
+def fig5(d, plt) -> None:
+    c = d["confirmatory"]
+    if len(c) != 17:
+        raise ValueError(f"expected 17 confirmatory contrasts, got {len(c)}")
+    groups = (("far95", "(a) FAR@95%Sens contrasts (two-sided; Δ < 0 favours arm A)"),
+              ("auroc", "(b) macro-AUROC contrasts (NI margin −0.01, one-sided)"))
+    n = [int((c["metric"] == g).sum()) for g, _ in groups]
+    fig, axes = plt.subplots(2, 1, figsize=(7.0, 5.6), gridspec_kw={"height_ratios": n})
+    for ax, (g, title) in zip(axes, groups):
+        sub = c[c["metric"] == g].reset_index(drop=True)
+        for i, r in sub.iterrows():
+            y = len(sub) - 1 - i
+            lo, hi = r["ci_lo"], r["ci_hi"]
+            finite(r["delta"], lo)
+            col = INK if r["reject_h0"] else MUTED
+            if np.isfinite(hi):
+                ax.plot([lo, hi], [y, y], color=col, lw=1.2)
+            else:   # one-sided NI interval [lo, +inf)
+                ax.annotate("", xy=(0.012, y), xytext=(lo, y),
+                            arrowprops={"arrowstyle": "->", "color": col, "lw": 1.2})
+            ax.scatter([r["delta"]], [y], s=22, zorder=3, color=col if r["reject_h0"] else "white",
+                       edgecolor=col, lw=1.0)
+        ax.axvline(0, color=MUTED, lw=0.8)
+        if g == "auroc":
+            ax.axvline(-0.01, color="#D55E00", lw=0.9, ls="--")
+            ax.text(-0.01, len(sub) - 0.4, " NI margin −0.01", color="#D55E00", fontsize=6.5, va="bottom")
+            ax.set_xlim(-0.016, 0.014)
+            ax.set_ylim(-0.6, len(sub) - 0.1)
+        ax.set_yticks(range(len(sub)), [_contrast_label(r) for _, r in sub.iterrows()][::-1], fontsize=6.3)
+        ax.set_title(title, loc="left")
+        ax.set_xlabel("Δ (arm A − arm B), patient-bootstrap 95% CI (B = 2000)")
+        ax.grid(axis="y", visible=False)
+    fig.text(0.01, 0.0, "Filled = H0 rejected after Holm correction within family; open = not rejected.",
+             fontsize=6.5, color=MUTED)
+    fig.tight_layout(rect=(0, 0.02, 1, 1))
+    _save(fig, FIGURES[4])
+    plt.close(fig)
+
+
+# ----------------------------------------------------------------------------------------------- LaTeX
+def num(x, nd=3, sign=False) -> str:
+    x = float(x)
+    if not np.isfinite(x):
+        raise ValueError("non-finite table value")
+    s = f"{abs(x):.{nd}f}"
+    if x < 0 and float(s) != 0:
+        return f"$-${s}"
+    return f"+{s}" if sign else s
+
+
+def pm(m, s, nd=3) -> str:
+    return f"{num(m, nd)}\\,$\\pm$\\,{num(s, nd)}"
+
+
+def pval(p) -> str:
+    p = float(p)
+    if not np.isfinite(p):
+        raise ValueError("non-finite p")
+    return "$<$0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def tex_esc(s: str) -> str:
+    return s.replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace("−", "$-$")
+
+
+def _wrap(body: list[str], caption: str, label: str, colspec: str, star=True, size="\\scriptsize") -> str:
+    env = "table*" if star else "table"
+    return "\n".join([f"% generated by experiments/generate_phase7_artifacts.py; do not edit by hand",
+                      f"\\begin{{{env}}}[t]", "\\centering", size, f"\\caption{{{caption}}}", f"\\label{{{label}}}",
+                      f"\\begin{{tabular}}{{{colspec}}}", "\\toprule", *body, "\\bottomrule", "\\end{tabular}",
+                      f"\\end{{{env}}}", ""])
+
+
+def tab1(d) -> str:
+    c = d["confirmatory"]
+    body = ["ID & Arm A & Arm B & Endpoint & Test & $\\Delta$ & 95\\% CI & $p_\\mathrm{Holm}$ & Decision \\\\",
+            "\\midrule"]
+    fam_prev = None
+    for _, r in c.iterrows():
+        if fam_prev is not None and r["family"] != fam_prev:
+            body.append("\\midrule")
+        fam_prev = r["family"]
+        ep = {"far95": "FAR@95", "auroc": "AUROC"}[r["metric"]]
+        view = {"mixed_-6dB": "$-$6 dB", "clean": "clean", "clean@native_noisy": "native-noisy"}[r["view"]]
+        ni = r["test"] == "noninferiority"
+        ci = f"[{num(r['ci_lo'], 4, True)}, $\\infty$)" if ni else \
+            f"[{num(r['ci_lo'], 4, True)}, {num(r['ci_hi'], 4, True)}]"
+        dec = ("NI shown" if r["reject_h0"] else "NI not shown") if ni else ("reject $H_0$" if r["reject_h0"]
+                                                                              else "n.s.")
+        body.append(f"{r['id']} & {tex_esc(arm_label(r['arm_a']))} & {tex_esc(arm_label(r['arm_b']))} & "
+                    f"{view} {ep} & {'NI ($-$0.01)' if ni else 'two-sided'} & {num(r['delta'], 4, True)} & {ci} & "
+                    f"{pval(r['p_holm'])} & {dec} \\\\")
+    cap = ("Preregistered D-60 confirmatory contrasts on Fold 10 (held-out test). $\\Delta$ = arm A $-$ arm B, "
+           "seed-averaged (seeds 42/123/456); patient-level bootstrap 95\\% CI ($B=2000$); Holm correction within "
+           "family (F1: $H_1$ architecture, F2: $H_2$ clean non-inferiority, F3: $H_4$ threshold transfer, "
+           "F4: $H_5$ loss). FAR@95 = macro false-alarm rate at 95\\% sensitivity over MI/STTC/CD/HYP, frozen "
+           "clean Fold-9 thresholds. NA = noise-aware training; FA = false-alarm-asymmetric loss.")
+    return _wrap(body, cap, "tab:confirmatory", "lllllrlrl")
+
+
+def tab2(d) -> str:
+    six = d["6models"]
+    cols = [("clean AUROC", "AUROC clean"), ("−6 dB AUROC", "AUROC $-$6"), ("clean FAR", "FAR clean"),
+            ("0 dB FAR", "FAR 0"), ("−6 dB FAR", "FAR $-$6"), ("SNR-avg FAR", "FAR avg")]
+    cols += [(f"−6 dB sens {k}", k) for k in CLASSES]
+    body = [" & & \\multicolumn{2}{c}{macro-AUROC} & \\multicolumn{4}{c}{macro FAR@95\\%Sens} & "
+            "\\multicolumn{5}{c}{sensitivity at $-$6 dB} \\\\",
+            "\\cmidrule(lr){3-4}\\cmidrule(lr){5-8}\\cmidrule(lr){9-13}",
+            "Model & Regime & clean & $-$6 dB & clean & 0 dB & $-$6 dB & SNR-avg & "
+            + " & ".join(CLASSES) + " \\\\", "\\midrule"]
+    for reg in ("clean", "noise_aware"):
+        for m in MODELS:
+            r = one(six, model=m, regime=reg)
+            cells = [pm(r[f"{c} mean"], r[f"{c} sd"]) for c, _ in cols]
+            body.append(f"{NAME[m]} & {'NA' if reg == 'noise_aware' else 'clean'} & " + " & ".join(cells) + " \\\\")
+        if reg == "clean":
+            body.append("\\midrule")
+    cap = ("Fold-10 test results for the six architectures (single models, mean $\\pm$ SD over seeds 42/123/456). "
+           "FAR@95 = macro false-alarm rate at 95\\% sensitivity over MI/STTC/CD/HYP with frozen clean Fold-9 "
+           "thresholds; per-class sensitivity at those thresholds under $-$6 dB mixed NSTDB noise (target 0.95). "
+           "SNR-avg = mean over the $-$6\\ldots24 dB grid (descriptive). NA = noise-aware training.")
+    return _wrap(body, cap, "tab:fold10", "ll" + "c" * len(cols), size="\\tiny")
+
+
+def tab3(d) -> str:
+    c, x, orc = d["confirmatory"], d["exploratory"], d["diag_oracle"]
+    body = ["\\multicolumn{7}{l}{\\textit{(A) False-alarm-asymmetric loss vs BCE (noise-aware; confirmatory F4)}} \\\\",
+            "Model & Endpoint & BCE & FA & $\\Delta$ (FA$-$BCE) & 95\\% CI & $p_\\mathrm{Holm}$ \\\\", "\\midrule"]
+    f4 = c[c["family"].str.startswith("F4")]
+    for _, r in f4.iterrows():
+        m, _, _ = parse_arm(r["arm_a"])
+        ep = "$-$6 dB FAR@95" if r["metric"] == "far95" else "clean AUROC"
+        ni = r["test"] == "noninferiority"
+        ci = f"[{num(r['ci_lo'], 4, True)}, $\\infty$)" if ni else \
+            f"[{num(r['ci_lo'], 4, True)}, {num(r['ci_hi'], 4, True)}]"
+        body.append(f"{NAME[m]} & {ep} & {pm(r['b_mean'], r['b_sd'])} & {pm(r['a_mean'], r['a_sd'])} & "
+                    f"{num(r['delta'], 4, True)} & {ci} & {pval(r['p_holm'])} \\\\")
+    body += ["\\midrule",
+             "\\multicolumn{7}{l}{\\textit{(B) Band-pass training vs inference-only band-pass (clean-trained; "
+             "exploratory X5)}} \\\\",
+             "Model & Endpoint & inference BP & BP-trained & $\\Delta$ & 95\\% CI & $p_\\mathrm{Holm}$ \\\\",
+             "\\midrule"]
+    for _, r in x[x["family"].str.startswith("X5")].iterrows():
+        m, _, _ = parse_arm(r["arm_a"])
+        body.append(f"{NAME[m]} & $-$6 dB BP AUROC & {pm(r['b_mean'], r['b_sd'])} & {pm(r['a_mean'], r['a_sd'])} & "
+                    f"{num(r['delta'], 4, True)} & [{num(r['ci_lo'], 4, True)}, {num(r['ci_hi'], 4, True)}] & "
+                    f"{pval(r['p_holm'])} \\\\")
+    body += ["\\midrule",
+             "\\multicolumn{7}{l}{\\textit{(C) Threshold transfer at $-$6 dB (noise-aware): frozen vs oracle "
+             "thresholds}} \\\\",
+             "Model & & clean Fold-9 & mixed-SNR Fold-9 & oracle & shift error & \\\\", "\\midrule"]
+    for m in MODELS:
+        a = arm(m)
+        fz = one(orc, arm=a, condition="mixed_-6dB", policy="clean_fold9")
+        mx = one(orc, arm=a, condition="mixed_-6dB", policy="mixed_snr_fold9")
+        oc = one(orc, arm=a, condition="mixed_-6dB", policy="oracle_same_condition")
+        body.append(f"{NAME[m]} & FAR@95 & {pm(fz['far95_macro_mean'], fz['far95_macro_sd'])} & "
+                    f"{pm(mx['far95_macro_mean'], mx['far95_macro_sd'])} & "
+                    f"{pm(oc['far95_macro_mean'], oc['far95_macro_sd'])} & "
+                    f"{num(fz['threshold_shift_error'], 3, True)} & \\\\")
+    cap = ("Fold-10 ablations and threshold-transfer diagnostics (mean $\\pm$ SD over seeds). (A) FA loss: "
+           "$\\Delta$ with patient-bootstrap 95\\% CI and Holm-adjusted $p$ (F4 family; AUROC rows are one-sided "
+           "non-inferiority, margin $-$0.01). (B) exploratory band-pass comparison (X5, Holm within family). "
+           "(C) macro FAR@95 under the frozen clean Fold-9, frozen mixed-SNR Fold-9 and oracle same-condition "
+           "thresholds; shift error = frozen clean-Fold-9 FAR $-$ oracle FAR (seed-averaged).")
+    return _wrap(body, cap, "tab:ablations", "llccrlr")
+
+
+def tab4(d) -> str:
+    p = d["profile"]
+    body = ["Model & Params & Ckpt (MB) & GPU b1 (ms/ECG) & GPU b64 (ms/ECG) & GPU b64 VRAM (MB) & "
+            "CPU b1 (ms/ECG) & Train (s/epoch) & Train VRAM (GB) \\\\", "\\midrule"]
+    for m in MODELS:
+        r = one(p, model=m)
+        body.append(f"{NAME[m]} & {int(r['params']):,} & {num(r['ckpt_mb'], 2)} & "
+                    f"{num(r['gpu_b1_median_ms'], 2)} [{num(r['gpu_b1_q25_ms'], 2)}, {num(r['gpu_b1_q75_ms'], 2)}] & "
+                    f"{num(r['gpu_b64_median_ms'], 3)} & {num(r['gpu_b64_peak_vram_mb'], 1)} & "
+                    f"{num(r['cpu_b1_median_ms'], 2)} [{num(r['cpu_b1_q25_ms'], 2)}, {num(r['cpu_b1_q75_ms'], 2)}] & "
+                    f"{num(r['train_median_epoch_s'], 1)} & {num(r['train_peak_vram_gb'], 3)} \\\\")
+    meta_path = TABLES / "phase7_deployment_profile_meta.json"
+    import json
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    cap = (f"Deployment profile (input 12 leads $\\times$ 1000 samples, 10 s at 100 Hz). GPU: "
+           f"{tex_esc(meta['gpu'])}, bf16 autocast, inference latency per ECG, median [IQR]; peak VRAM = maximum "
+           f"allocated memory during batch-64 inference (weights included). CPU: {tex_esc(meta['cpu'])}, fp32, "
+           f"{meta['cpu_threads']} threads, batch 1. Training cost from the deterministic noise-aware finals "
+           f"(median epoch time, peak training VRAM). BiMamba-2 runs the pure-PyTorch SSD scan.")
+    return _wrap(body, cap, "tab:deployment", "lrrrrrrrr")
+
+
+def main(argv=None) -> int:
+    import argparse
+    global FIGS, LATEX
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="write figures/ and latex/ under this directory instead (dry run)")
+    a = ap.parse_args(argv)
+    if a.out:
+        FIGS, LATEX = Path(a.out) / "figures", Path(a.out) / "latex"
+    d = load()
+    plt = _style()
+    for f in (fig1, fig2, fig3, fig4, fig5):
+        f(d, plt)
+    LATEX.mkdir(parents=True, exist_ok=True)
+    for name, f in zip(TEX, (tab1, tab2, tab3, tab4)):
+        text = f(d)
+        if re.search(r"\bnan\b|\binf\]", text, re.I):
+            raise ValueError(f"{name}: non-finite token")
+        (LATEX / f"{name}.tex").write_text(text, encoding="utf-8", newline="\n")
+    for n in FIGURES:
+        print(f"wrote results/figures/{n}.pdf/.png")
+    for n in TEX:
+        print(f"wrote results/tables/latex/{n}.tex")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
