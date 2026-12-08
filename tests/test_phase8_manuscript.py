@@ -62,6 +62,28 @@ def test_placeholder_and_cite_checks_detect_problems(tmp_path, monkeypatch):
         bad.unlink()
 
 
+def test_ascii_and_author_placeholder_checks_detect_problems(monkeypatch):
+    bad = audit.MS / "sections" / "_tmp_phase8b_probe.tex"
+    bad.write_text("Ré wrote this. CODE\\_REPOSITORY\\_URL\\_PLACEHOLDER and AUTHOR~NAME~2\n", encoding="utf-8")
+    try:
+        monkeypatch.setattr(audit, "tex_files", lambda: [bad])
+        assert any("non-ASCII" in e for e in audit.check_ascii())
+        found = " ".join(audit.check_author_placeholders())
+        assert "PLACEHOLDER" in found and "AUTHOR~NAME~2" in found
+    finally:
+        bad.unlink()
+
+
+def test_overleaf_zip_layout(tmp_path):
+    from scripts import package_overleaf_zip as pkg
+    import zipfile
+    out = pkg.build(tmp_path / "ms.zip")
+    names = zipfile.ZipFile(out).namelist()
+    assert "main.tex" in names and "references.bib" in names
+    assert all(n.split("/")[0] in {"main.tex", "references.bib", "sections", "figures", "tables"} for n in names)
+    assert sum(n.startswith("figures/") for n in names) == len(sync.FIGURES)
+
+
 def test_phase7_sources_untouched_and_seal_intact():
     assert audit.check_seal() == []
     for p in PHASE7_SOURCES:

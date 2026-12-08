@@ -56,6 +56,7 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 # Phase 8 (manuscript, no experiments): sync generated figures/tables into manuscript/, then audit every number
 .\.venv\Scripts\python.exe scripts\sync_manuscript_assets.py         # --check = verify only
 .\.venv\Scripts\python.exe scripts\audit_manuscript_numbers.py       # must print AUDIT PASSED
+.\.venv\Scripts\python.exe scripts\package_overleaf_zip.py           # -> manuscript_overleaf.zip (git-ignored)
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

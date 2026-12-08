@@ -1,11 +1,11 @@
 # Manuscript bundle (Phase 8, IEEEtran journal)
 
-Upload: zip this `manuscript/` folder and use Overleaf "New project → Upload project". Compiler: pdfLaTeX;
+Upload: build `manuscript_overleaf.zip` with `scripts/package_overleaf_zip.py` (audit-gated, git-ignored) and use Overleaf "New project → Upload project". Compiler: pdfLaTeX;
 main document: `main.tex`. Bibliography: BibTeX with `IEEEtran.bst` (bundled with the IEEEtran class on Overleaf).
 
 | Path | Content | Edit? |
 |---|---|---|
-| `main.tex` | preamble, title, author metadata (placeholders), section inputs | yes |
+| `main.tex` | preamble, title, author metadata, section inputs | yes |
 | `sections/00_abstract.tex` … `07_appendix.tex` | prose | yes, then re-run the audit |
 | `references.bib` | bibliography; entries marked `% TODO_VERIFY_BIB` must be completed and checked | yes |
 | `figures/fig1…fig5*.pdf` | copies of `results/figures/` | no (re-sync) |

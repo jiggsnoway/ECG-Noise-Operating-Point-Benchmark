@@ -8,8 +8,10 @@ Checks (exit 1 if any FAIL):
      every other decimal number (and integer >= 100) in the prose is found in a named source artifact;
   5. synced figures/tables match their generated sources (scripts/sync_manuscript_assets.py --check);
   6. static LaTeX check: brace balance, \\begin/\\end nesting, tabular column counts;
-  7. logs/test_unlock_audit.log is byte-identical to the Phase 6B entry (SHA-256, 1 line).
-Also prints per-section word counts and the author-metadata placeholders still to fill.
+  7. logs/test_unlock_audit.log is byte-identical to the Phase 6B entry (SHA-256, 1 line);
+  8. every .tex/.bib in the bundle is pure ASCII (pdfLaTeX-safe);
+  9. no author-metadata placeholder (``*_PLACEHOLDER``, ``AUTHOR~NAME~n``, ...) remains in main.tex/sections.
+Also prints per-section word counts.
 
     python scripts/audit_manuscript_numbers.py [--json report.json]
 """
@@ -242,6 +244,27 @@ def check_static(f: Path) -> list[str]:
     return errors
 
 
+def check_ascii() -> list[str]:
+    """pdfLaTeX safety: every .tex / .bib in the bundle must be pure ASCII (use LaTeX accent escapes)."""
+    errors = []
+    for f in tex_files() + [MS / "references.bib"]:
+        for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            bad = sorted({c for c in line if ord(c) > 127})
+            if bad:
+                errors.append(f"{f.relative_to(MS)}:{i}: non-ASCII {bad}")
+    return errors
+
+
+def check_author_placeholders() -> list[str]:
+    """No author-metadata placeholder may remain in main.tex or the section files (comments ignored)."""
+    errors = []
+    for f in [MS / "main.tex"] + sorted((MS / "sections").glob("*.tex")):
+        for i, line in enumerate(strip_comments(f.read_text(encoding="utf-8")).splitlines(), 1):
+            for m in AUTHOR_PLACEHOLDER_RE.findall(line):
+                errors.append(f"{f.relative_to(MS)}:{i}: placeholder {m}")
+    return errors
+
+
 def check_seal() -> list[str]:
     data = AUDIT_LOG.read_bytes()
     errors = []
@@ -272,6 +295,8 @@ def run() -> tuple[bool, dict]:
     checks["numbers"], report["numbers"] = check_numbers()
     checks["sync"] = check_sync()
     checks["static_latex"] = [e for f in tex_files() for e in check_static(f)]
+    checks["ascii"] = check_ascii()
+    checks["author_placeholders"] = check_author_placeholders()
     checks["seal"] = check_seal()
     report["checks"] = checks
     report["cited_keys"] = cited
