@@ -46,6 +46,13 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe -u -m experiments.run_sensitivity *> logs\phase7a_warmup_check.log   # 6 sensitivity_* runs
 .\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts    # -> results/figures/, results/tables/latex/
 
+# Phase 7B (D-62, read-only over stored Fold-10 outputs; no inference, no writes to results/runs/)
+.\.venv\Scripts\python.exe -m experiments.phase7_snr_grid            # -> results/tables/phase6_test_snr_grid.* (fig1)
+.\.venv\Scripts\python.exe -m experiments.phase7_posthoc_check       # EXPLORATORY -> phase7_test_posthoc_exploratory.*
+.\.venv\Scripts\python.exe -m experiments.profile_s4d_cpu            # -> phase7_s4d_cpu_profile.*
+.\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts  # fig1-5 + tab1-5 (run after the two above)
+.\.venv\Scripts\python.exe -m experiments.make_manuscript_numbers    # -> docs/MANUSCRIPT_NUMBERS.md (artifact map: REPRODUCIBILITY.md)
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 

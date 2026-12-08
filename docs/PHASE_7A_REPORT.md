@@ -36,7 +36,7 @@ Observations:
   - Batch 64: 2.74 ms/ECG, 34× ResNet18-1D.
   - Training: 153 s/epoch, 14× ResNet18-1D.
   - This reflects the pure-PyTorch SSD scan. The official fused `mamba-ssm` kernels are Linux-only (limitation 6), so it is a property of this implementation, not of selective SSMs in general.
-- **S4D on CPU is an outlier** at 243.5 ms, about 60× ResNet18-1D. The likely cause is its long-convolution kernel path in fp32 on CPU [UNVERIFIED: not profiled per operator].
+- **S4D on CPU is an outlier** at 243.5 ms, about 60× ResNet18-1D. Profiled in Phase 7B (`results/tables/phase7_s4d_cpu_profile.md`): `aten::exp` takes 87.5 % of self CPU time, from regenerating the SSM convolution kernel (complex exponential over the Vandermonde grid) on every forward pass.
 - **Batch-1 GPU latency is launch-bound for the small convolutional models.** TCN (4.45 ms) is faster than ResNet18-1D (5.38 ms) at batch 1 but 3.7× slower per ECG at batch 64.
 - **All six models fit easily on a 6 GB laptop GPU for inference**, with ≤ 304 MB peak at batch 64.
 

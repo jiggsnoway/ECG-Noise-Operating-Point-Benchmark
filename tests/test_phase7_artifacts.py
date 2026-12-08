@@ -50,7 +50,7 @@ def test_figures_exist_pdf_and_300dpi_png():
 
 def test_latex_tables_complete():
     from experiments.generate_phase7_artifacts import TEX
-    assert len(TEX) == 4
+    assert len(TEX) == 5
     for n in TEX:
         t = (LATEX / f"{n}.tex").read_text(encoding="utf-8")
         assert len(t) > 500, n
@@ -69,8 +69,10 @@ def test_artifacts_regenerate_identically(tmp_path):
         assert g.main(["--out", str(tmp_path)]) == 0
     finally:
         g.FIGS, g.LATEX = figs0, latex0
-    for n in g.TEX:
-        assert (tmp_path / "latex" / f"{n}.tex").read_bytes() == (LATEX / f"{n}.tex").read_bytes(), n
+    for n in g.TEX:   # line endings normalised: a CRLF checkout (core.autocrlf) must still pass
+        new = (tmp_path / "latex" / f"{n}.tex").read_bytes().replace(b"\r\n", b"\n")
+        old = (LATEX / f"{n}.tex").read_bytes().replace(b"\r\n", b"\n")
+        assert new == old, n
     for n in g.FIGURES:
         for ext in ("pdf", "png"):
             assert (tmp_path / "figures" / f"{n}.{ext}").stat().st_size > 0
@@ -95,11 +97,124 @@ def test_tab4_matches_profile_csv():
         assert f"{r['gpu_b1_median_ms']:.2f} [" in t
 
 
-def test_generator_reads_no_fold10_runs():
-    src = (ROOT / "experiments" / "generate_phase7_artifacts.py").read_text(encoding="utf-8")
-    for bad in ("test_preds", "test_metrics", "allow_sealed", "allow-sealed", "eval_test_fold10", "PTBXLNoiseDataset",
-                "results\" / \"runs", "best.pt"):
-        assert bad not in src, bad
+def _code(path: Path) -> str:
+    """Source without the module docstring (docstrings may name the files they describe)."""
+    import ast
+    src = path.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    doc = ast.get_docstring(tree, clean=False)
+    return src.replace(doc, "") if doc else src
+
+
+FORBIDDEN = ("allow_sealed", "allow-sealed", "eval_test_fold10", "PTBXLNoiseDataset", "begin_test_session",
+             "require_test_access", "best.pt", "torch")
+
+
+def test_generator_reads_no_run_files():
+    code = _code(ROOT / "experiments" / "generate_phase7_artifacts.py")
+    for bad in FORBIDDEN + ("test_preds", "test_metrics", "np.load", "RUNS", '"runs"'):
+        assert bad not in code, bad
+
+
+@pytest.mark.parametrize("script", ["phase7_snr_grid.py", "phase7_posthoc_check.py"])
+def test_readonly_scripts_never_write_runs(script):
+    """D-62: read-only aggregation of stored Fold-10 outputs is allowed; inference, seal access and any write under
+    results/runs/ are not."""
+    code = _code(ROOT / "experiments" / script)
+    for bad in FORBIDDEN + ("savez", "save_val_preds", "write_json", "torch.save", "unlink", "rmtree", "rename("):
+        assert bad not in code, bad
+    for ln in code.splitlines():
+        if "to_csv(" in ln or "write_text(" in ln:
+            assert "TABLES" in ln and "RUNS" not in ln and "runs_root" not in ln, ln
+        if "open(" in ln:
+            assert '"r"' in ln, ln
+
+
+def _snapshot(root: Path) -> dict:
+    return {str(f): (f.stat().st_size, f.stat().st_mtime_ns) for f in root.rglob("*") if f.is_file()}
+
+
+def test_snr_grid_and_posthoc_leave_runs_untouched():
+    from experiments import phase7_posthoc_check, phase7_snr_grid
+    runs = ROOT / "results" / "runs"
+    before = _snapshot(runs)
+    grid = phase7_snr_grid.build()
+    post = phase7_posthoc_check.build()
+    assert _snapshot(runs) == before
+    # rebuilt values equal the committed tables
+    g0 = pd.read_csv(TABLES / "phase6_test_snr_grid.csv")
+    num = [c for c in g0.columns if c.endswith(("_mean", "_sd"))]
+    np.testing.assert_allclose(grid[num].to_numpy(float), g0[num].to_numpy(float), rtol=0, atol=1e-12)
+    p0 = pd.read_csv(TABLES / "phase7_test_posthoc_exploratory.csv")
+    assert len(post) == len(p0)
+    np.testing.assert_allclose(post["mean"].to_numpy(float), p0["mean"].to_numpy(float), rtol=0, atol=1e-9)
+
+
+def test_snr_grid_complete_and_consistent():
+    g = pd.read_csv(TABLES / "phase6_test_snr_grid.csv")
+    assert len(g) == 84 and g["arm"].nunique() == 12 and g["condition"].nunique() == 7
+    num = [c for c in g.columns if c.endswith(("_mean", "_sd"))]
+    assert np.all(np.isfinite(g[num].to_numpy(float)))
+    sens = pd.read_csv(TABLES / "phase6_test_diag_sensitivity.csv")
+    orc = pd.read_csv(TABLES / "phase6_test_diag_oracle.csv")
+    for r in g.itertuples():
+        o = orc[(orc.arm == r.arm) & (orc.condition == r.condition) & (orc.policy == "clean_fold9")].iloc[0]
+        assert r.far95_mean == pytest.approx(o.far95_macro_mean, abs=1e-9)
+        assert r.far95_sd == pytest.approx(o.far95_macro_sd, abs=1e-9)
+        if r.condition in ("clean", "mixed_+0dB", "mixed_-6dB"):
+            s = sens[(sens.arm == r.arm) & (sens.view == r.condition) & (sens.policy == "clean_fold9")].iloc[0]
+            assert r.auroc_mean == pytest.approx(s.auroc_macro_mean, abs=1e-9)
+            assert r.auroc_sd == pytest.approx(s.auroc_macro_sd, abs=1e-9)
+            for c in ("NORM", "MI", "STTC", "CD", "HYP"):
+                assert getattr(r, f"sens_{c}_mean") == pytest.approx(getattr(s, f"sens_{c}_mean"), abs=1e-9)
+
+
+def test_posthoc_table_consistent_with_phase6():
+    p = pd.read_csv(TABLES / "phase7_test_posthoc_exploratory.csv")
+    assert set(p["part"]) == {"A", "B", "B_invariance", "B_params"}
+    a = p[(p.part == "A") & (p.metric == "far95")]
+    assert len(a) == 6 * 2 * 4 and a["arm"].nunique() == 6
+    orc = pd.read_csv(TABLES / "phase6_test_diag_oracle.csv")
+    for r in a.itertuples():
+        pol = {"clean_fold9": "clean_fold9", "mixed_snr_fold9": "mixed_snr_fold9",
+               "oracle_fold10": "oracle_same_condition"}.get(r.policy)
+        if pol:   # frozen policies and the oracle reproduce the Phase 6 diagnostics exactly
+            o = orc[(orc.arm == r.arm) & (orc.condition == r.condition) & (orc.policy == pol)].iloc[0]
+            assert r.mean == pytest.approx(o.far95_macro_mean, abs=1e-9), (r.arm, r.policy)
+    b = p[p.part == "B"]
+    assert b["arm"].nunique() == 9
+    cal = pd.read_csv(TABLES / "phase6_test_diag_calibration.csv")
+    col = {"cal_intercept": "cal_intercept_mean", "cal_slope": "cal_slope_mean", "ece": "ece_mean",
+           "mean_prob": "mean_prob_mean"}
+    for r in b[b.policy == "none"].itertuples():
+        if r.metric in col:
+            c = cal[(cal.arm == r.arm) & (cal.condition == r.condition) & (cal["class"] == "macro")].iloc[0]
+            tol = 1e-6 if r.metric == "mean_prob" else 1e-9   # diagnostics averaged float32 probabilities
+            assert r.mean == pytest.approx(c[col[r.metric]], abs=tol), (r.arm, r.metric)
+    inv = p[p.part == "B_invariance"]
+    assert len(inv) == 9 * 2 * 2 * 2 and inv["mean"].max() <= 1e-12
+    assert np.all(np.isfinite(p[p.part.isin(["A", "B"])]["mean"].to_numpy(float)))
+
+
+def test_tab5_matches_posthoc_csv():
+    p = pd.read_csv(TABLES / "phase7_test_posthoc_exploratory.csv")
+    t = (LATEX / "tab5_posthoc_exploratory.tex").read_text(encoding="utf-8")
+    assert "EXPLORATORY" in t and "tab:posthoc" in t
+    a = p[(p.part == "A") & (p.condition == "mixed_-6dB") & (p.metric == "far95") & (p.policy == "snr_matched_fold9")]
+    for r in a.itertuples():
+        assert f"{r.mean:.3f}\\,$\\pm$\\,{r.sd:.3f}" in t
+
+
+def test_confirmatory_table_unchanged_by_phase7b():
+    """The exploratory check must not touch the D-60 confirmatory table (byte-identical to the Phase 7A commit)."""
+    import subprocess
+    git = r"C:\Program Files\Git\cmd\git.exe"
+    if not Path(git).exists():
+        git = "git"
+    committed = subprocess.run([git, "show", "033551d:results/tables/latex/tab1_confirmatory_d60.tex"], cwd=ROOT,
+                               capture_output=True, check=True).stdout
+    now = (LATEX / "tab1_confirmatory_d60.tex").read_bytes()
+    assert now.replace(b"\r\n", b"\n") == committed.replace(b"\r\n", b"\n")
 
 
 def test_profile_csv_six_architectures_positive():
@@ -133,3 +248,15 @@ def test_warmup_table_round_trip_and_provenance():
                       "thresholds_fold9.json", "val_metrics.json"):
                 assert (d / f).exists(), (d.name, f)
             assert not (d / "test_metrics.json").exists() and not (d / "test_preds.npz").exists()
+
+
+def test_manuscript_numbers_regenerate_identically():
+    """docs/MANUSCRIPT_NUMBERS.md is script-generated from committed tables (no hand-transcribed numbers); the
+    generator also asserts every verdict sentence against the confirmatory table."""
+    from experiments.make_manuscript_numbers import OUT, build
+    assert OUT.read_text(encoding="utf-8").replace("\r\n", "\n") == build()
+    text = build()
+    for sec in ("Confirmatory D-60", "Six-model Fold-10", "Threshold shift", "Calibration", "D-43 warmup",
+                "500 Hz feasibility", "Deployment profile", "318cb9536129f2bbbf197a376e63b52ce535c0faf93dca41061c8c044442e200"):
+        assert sec in text, sec
+    assert not re.search(r"\bnan\b|\bNone\b", text)

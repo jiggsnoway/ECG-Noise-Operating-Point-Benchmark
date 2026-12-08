@@ -1,8 +1,10 @@
-"""Phase 7A.4 publication figures and LaTeX tables (D-61). No Fold-10 inference, no run files read or written.
+"""Phase 7A.4 / 7B publication figures and LaTeX tables (D-61, D-62). No Fold-10 inference; no run file is read or
+written here (the full SNR grid is aggregated read-only from test_metrics.json by experiments/phase7_snr_grid.py).
 
 Every number comes from committed tables (read-only):
-  results/tables/phase6_test_{confirmatory,exploratory,6models,diag_oracle,diag_calibration,diag_sensitivity}.csv
-  results/tables/phase7_deployment_profile.csv
+  results/tables/phase6_test_{confirmatory,exploratory,6models,diag_oracle,diag_calibration,diag_sensitivity,
+                              snr_grid}.csv
+  results/tables/phase7_deployment_profile.csv, results/tables/phase7_test_posthoc_exploratory.csv
 Figures (results/figures/, .pdf + 300 DPI .png; Okabe-Ito palette + per-model markers):
   fig1_snr_degradation                  macro-AUROC and macro FAR@95 vs SNR, clean-trained vs noise-aware (Fold 10)
   fig2_threshold_shift_and_sensitivity  (a) −6 dB frozen vs oracle FAR; (b) per-class sensitivity heatmap at −6 dB
@@ -10,9 +12,7 @@ Figures (results/figures/, .pdf + 300 DPI .png; Okabe-Ito palette + per-model ma
   fig4_pareto_efficiency                −6 dB FAR / AUROC vs GPU batch-1 latency (log), marker area ∝ params
   fig5_confirmatory_forest              the 17 D-60 confirmatory contrasts (zero line, −0.01 NI margin)
 LaTeX (results/tables/latex/, booktabs): tab1_confirmatory_d60, tab2_fold10_6models, tab3_ablations_and_oracle,
-  tab4_deployment_profile.
-Note: the committed Phase 6 tables hold macro-AUROC on Fold 10 only at clean, 0 dB and −6 dB (FAR at every SNR), so
-fig1's AUROC panels show those three conditions; no per-SNR AUROC is recomputed (Phase 7A guardrail 2).
+  tab4_deployment_profile, tab5_posthoc_exploratory (EXPLORATORY post-hoc check, D-62; never confirmatory).
 Usage: python -m experiments.generate_phase7_artifacts
 """
 from __future__ import annotations
@@ -45,7 +45,8 @@ SNR_LABEL = ("Clean", "24", "18", "12", "6", "0", "−6")
 REGIME = {"clean": "clean-trained", "noise_aware": "noise-aware"}
 FIGURES = ("fig1_snr_degradation", "fig2_threshold_shift_and_sensitivity", "fig3_single_noise_and_calibration",
            "fig4_pareto_efficiency", "fig5_confirmatory_forest")
-TEX = ("tab1_confirmatory_d60", "tab2_fold10_6models", "tab3_ablations_and_oracle", "tab4_deployment_profile")
+TEX = ("tab1_confirmatory_d60", "tab2_fold10_6models", "tab3_ablations_and_oracle", "tab4_deployment_profile",
+       "tab5_posthoc_exploratory")
 INK, MUTED, GRID = "#222222", "#666666", "#DDDDDD"
 
 
@@ -70,9 +71,11 @@ def arm_label(a: str) -> str:
 
 
 def load() -> dict[str, pd.DataFrame]:
-    names = ("confirmatory", "exploratory", "6models", "diag_oracle", "diag_calibration", "diag_sensitivity")
+    names = ("confirmatory", "exploratory", "6models", "diag_oracle", "diag_calibration", "diag_sensitivity",
+             "snr_grid")
     d = {n: pd.read_csv(TABLES / f"phase6_test_{n}.csv") for n in names}
     d["profile"] = pd.read_csv(TABLES / "phase7_deployment_profile.csv")
+    d["posthoc"] = pd.read_csv(TABLES / "phase7_test_posthoc_exploratory.csv")
     return d
 
 
@@ -120,32 +123,20 @@ def _model_legend(fig, plt, ncol=6, y=1.0):
 
 
 def fig1(d, plt) -> None:
-    sens, orc = d["diag_sensitivity"], d["diag_oracle"]
-    fig, axes = plt.subplots(2, 2, figsize=(7.0, 4.8), sharey="row",
-                             gridspec_kw={"height_ratios": (1, 1.15)})
+    grid = d["snr_grid"]
+    fig, axes = plt.subplots(2, 2, figsize=(7.0, 4.8), sharex=True, sharey="row")
     x = np.arange(len(SNR_COND))
-    auc_cond = ("clean", "mixed_+0dB", "mixed_-6dB")
     for j, reg in enumerate(("clean", "noise_aware")):
         for m in MODELS:
             a = arm(m, reg)
-            # AUROC: available Fold-10 conditions only (see module docstring)
-            xs = np.arange(len(auc_cond))
-            mu = np.array([one(sens, arm=a, view=c, policy="clean_fold9")["auroc_macro_mean"] for c in auc_cond])
-            sd = np.array([one(sens, arm=a, view=c, policy="clean_fold9")["auroc_macro_sd"] for c in auc_cond])
-            finite(mu, sd)
-            ax = axes[0, j]
-            ax.fill_between(xs, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
-            ax.plot(xs, mu, color=COLOR[m], marker=MARKER[m], label=NAME[m])
-            mu = np.array([one(orc, arm=a, condition=c, policy="clean_fold9")["far95_macro_mean"] for c in SNR_COND])
-            sd = np.array([one(orc, arm=a, condition=c, policy="clean_fold9")["far95_macro_sd"] for c in SNR_COND])
-            finite(mu, sd)
-            ax = axes[1, j]
-            ax.fill_between(x, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
-            ax.plot(x, mu, color=COLOR[m], marker=MARKER[m])
+            for i, metric in enumerate(("auroc", "far95")):
+                mu = np.array([one(grid, arm=a, condition=c)[f"{metric}_mean"] for c in SNR_COND])
+                sd = np.array([one(grid, arm=a, condition=c)[f"{metric}_sd"] for c in SNR_COND])
+                finite(mu, sd)
+                ax = axes[i, j]
+                ax.fill_between(x, mu - sd, mu + sd, color=COLOR[m], alpha=0.15, lw=0)
+                ax.plot(x, mu, color=COLOR[m], marker=MARKER[m])
         axes[0, j].set_title(f"({'ab'[j]}) {REGIME[reg]}: macro-AUROC")
-        axes[0, j].set_xticks(range(len(auc_cond)), ("Clean", "0", "−6"))
-        axes[0, j].set_xlim(-0.3, len(auc_cond) - 0.7)
-        axes[0, j].set_xlabel("condition (Fold-10 AUROC stored at clean, 0 dB, −6 dB)", fontsize=6.5)
         axes[1, j].set_title(f"({'cd'[j]}) {REGIME[reg]}: macro FAR@95%Sens")
         axes[1, j].set_xticks(x, SNR_LABEL)
         axes[1, j].set_xlabel("SNR (dB), mixed NSTDB noise")
@@ -501,6 +492,50 @@ def tab4(d) -> str:
     return _wrap(body, cap, "tab:deployment", "lrrrrrrrr")
 
 
+def tab5(d) -> str:
+    ph = d["posthoc"]
+    a = ph[(ph["part"] == "A") & (ph["condition"] == "mixed_-6dB")]
+    b = ph[(ph["part"] == "B") & (ph["fit_source"] == "clean")]
+    inv = ph[ph["part"] == "B_invariance"]["mean"]
+    if len(inv) == 0 or not np.isfinite(inv.max()):
+        raise ValueError("missing FAR-invariance rows")
+    pols = ("clean_fold9", "mixed_snr_fold9", "snr_matched_fold9", "oracle_fold10")
+    body = [r"\multicolumn{7}{l}{\textit{(A) Threshold policies at $-$6 dB on Fold 10 (noise-aware models); "
+            r"macro FAR@95\%Sens}} \\",
+            r"Model & clean Fold-9 & mixed-SNR Fold-9 & $-$6 dB Fold-9 & oracle Fold-10 & sens.\ ($-$6 dB Fold-9) & "
+            r"gap ($-$6 dB Fold-9) \\", r"\midrule"]
+    for m in MODELS:
+        am = arm(m)
+        f = [one(a, arm=am, policy=p, metric="far95") for p in pols]
+        sm = one(a, arm=am, policy="snr_matched_fold9", metric="sens_path_macro")
+        gap = one(a, arm=am, policy="snr_matched_fold9", metric="far95_gap_to_oracle")["mean"]
+        body.append(f"{NAME[m]} & " + " & ".join(pm(r["mean"], r["sd"]) for r in f)
+                    + f" & {pm(sm['mean'], sm['sd'])} & {num(gap, 3, True)} " + r"\\")
+    body += [r"\midrule",
+             r"\multicolumn{7}{l}{\textit{(B) Post-hoc recalibration of the FA-loss models (fitted per class on "
+             r"Fold-9 clean)}} \\",
+             r"Model & Fold-10 condition & Method & $\alpha$ & $\beta$ & ECE & mean $P$ \\", r"\midrule"]
+    meth_name = {"none": "uncalibrated", "temperature": "temperature", "platt": "Platt"}
+    for m in ("resnet1d18", "tcn", "bimamba2"):
+        am = arm(m, tag="fa")
+        for cond in ("clean", "mixed_-6dB"):
+            for meth in ("none", "temperature", "platt"):
+                r = {k: one(b, arm=am, condition=cond, policy=meth, metric=k)["mean"]
+                     for k in ("cal_intercept", "cal_slope", "ece", "mean_prob")}
+                body.append(f"{NAME[m]} FA & {'clean' if cond == 'clean' else '$-$6 dB'} & {meth_name[meth]} & "
+                            f"{num(r['cal_intercept'], 3, True)} & {num(r['cal_slope'])} & {num(r['ece'])} & "
+                            f"{num(r['mean_prob'])} " + r"\\")
+    prev = one(b, arm=arm("resnet1d18", tag="fa"), condition="clean", policy="none", metric="prevalence")["mean"]
+    cap = (r"EXPLORATORY post-hoc mechanism check (not preregistered; does not alter Table~\ref{tab:confirmatory}). "
+           r"Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Per-class "
+           r"95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 at $-$6 dB "
+           r"(new patients, disjoint NSTDB noise), against the frozen clean/mixed-SNR Fold-9 policies and an in-sample "
+           r"Fold-10 oracle; sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. "
+           f"(B) Temperature and Platt scaling per class; prevalence {num(prev)}. Monotone recalibration leaves "
+           f"FAR@95 unchanged (maximum absolute change {inv.max():.0f} over all arms, seeds and settings).")
+    return _wrap(body, cap, "tab:posthoc", "lcccccc")
+
+
 def main(argv=None) -> int:
     import argparse
     global FIGS, LATEX
@@ -514,7 +549,7 @@ def main(argv=None) -> int:
     for f in (fig1, fig2, fig3, fig4, fig5):
         f(d, plt)
     LATEX.mkdir(parents=True, exist_ok=True)
-    for name, f in zip(TEX, (tab1, tab2, tab3, tab4)):
+    for name, f in zip(TEX, (tab1, tab2, tab3, tab4, tab5)):
         text = f(d)
         if re.search(r"\bnan\b|\binf\]", text, re.I):
             raise ValueError(f"{name}: non-finite token")
