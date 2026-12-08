@@ -1,5 +1,9 @@
 # Manuscript bundle (Phase 8, IEEEtran journal)
 
+Title: *Noise Moves the Operating Point: A Preregistered Benchmark of State-Space Models for High-Sensitivity
+12-Lead ECG Classification*. Author: Jigyashman Hazarika (`24ug1byai019@bmsit.in`), Dept. of AIML, BMSIT&M,
+Bengaluru, India. Both are set in `main.tex` (author block under the name, not a footnote).
+
 Upload: build `manuscript_overleaf.zip` with `scripts/package_overleaf_zip.py` (audit-gated, git-ignored) and use Overleaf "New project → Upload project". Compiler: pdfLaTeX;
 main document: `main.tex`. Bibliography: BibTeX with `IEEEtran.bst` (bundled with the IEEEtran class on Overleaf).
 

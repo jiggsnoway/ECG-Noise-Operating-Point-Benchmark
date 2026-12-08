@@ -64,3 +64,14 @@ Section 4 items 1-3 were closed in Phases 8B and 8C (below).
   (161,400 bytes, 23 files).
 - **Verification.** Audit: AUDIT PASSED, 62/62 headline values, 220 prose numbers traced, 0 untraced, 0 non-ASCII,
   0 placeholders, 0 TODO_VERIFY_BIB. Full suite: 226 passed, 0 skipped (696 s). Audit log SHA-256 unchanged, 1 line.
+
+### 6.1 Front-matter revision (author request, after `fbe8500`)
+- **Title shortened** to "Noise Moves the Operating Point: A Preregistered Benchmark of State-Space Models for
+  High-Sensitivity 12-Lead ECG Classification" (was "... of Selective State-Space Models and 1D Baselines for
+  High-Sensitivity Multi-Label 12-Lead ECG Classification"); running head "Noise Moves the Operating Point:
+  Preregistered ECG Benchmark".
+- **Author block** printed under the name (was an affiliation footnote): Jigyashman Hazarika /
+  `24ug1byai019@bmsit.in` / Dept. of AIML, BMSIT&M / Bengaluru, India. The institutional e-mail replaces the
+  earlier personal address. Funding and code-availability statements merged into one first-page footnote.
+- Only `manuscript/main.tex` changed (no numbers). Recompiled: 12 pages, 0 errors, 0 undefined citations/references,
+  0 overfull boxes; audit passed; Phase 8 tests 8/8; zip rebuilt; audit log unchanged.
