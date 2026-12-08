@@ -40,6 +40,12 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 #   .\.venv\Scripts\python.exe -u -m experiments.eval_test_fold10 --split test --allow-sealed-test [--include-single-noise]
 #   .\.venv\Scripts\python.exe -m experiments.phase6_stats ; .\.venv\Scripts\python.exe -m experiments.phase6_diagnostics --split test
 
+# Phase 7A (D-61, no Fold-10 access): profiling, 500 Hz probe, D-43 warmup check (Fold 9), figures + LaTeX
+.\.venv\Scripts\python.exe -u -m experiments.profile_deployment        # -> results/tables/phase7_deployment_profile.*
+.\.venv\Scripts\python.exe -u -m experiments.probe_500hz               # -> results/tables/phase7_500hz_probe.*
+.\.venv\Scripts\python.exe -u -m experiments.run_sensitivity *> logs\phase7a_warmup_check.log   # 6 sensitivity_* runs
+.\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts    # -> results/figures/, results/tables/latex/
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 
