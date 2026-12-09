@@ -117,10 +117,11 @@ def test_phase7_sources_untouched_and_seal_intact():
 
 
 def test_phase9b2_ieee_author_block_urls_and_external_seal():
-    """D-65: IEEE footnote author block with the current affiliation/e-mail, live GitHub URLs, Georgia seal."""
+    """D-65: author block under the title (institutional e-mail, Dept. of AIML, BMSIT&M), live URLs, Georgia seal."""
     main = (ROOT / "manuscript" / "main.tex").read_text(encoding="utf-8")
     assert r"\documentclass[journal]{IEEEtran}" in main and r"\bibliographystyle{IEEEtran}" in main
-    assert "jiggsnoway18@gmail.com" in main and "BMS Institute of Technology and Management" in main
+    assert r"\texttt{24ug1byai019@bmsit.in}" in main and r"Dept. of AIML, BMSIT\&M" in main
+    assert "Bengaluru, India" in main and "jiggsnoway18@gmail.com" not in main
     assert audit.check_urls() == [] and audit.check_external_seal() == []
     bib = (ROOT / "manuscript" / "references.bib").read_text(encoding="utf-8")
     assert "10.23919/CinC53138.2021.9662687" in bib and "10.13026/34va-7q14" in bib
