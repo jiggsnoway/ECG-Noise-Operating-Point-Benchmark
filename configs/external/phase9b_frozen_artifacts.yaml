@@ -1,0 +1,11 @@
+# Phase 9B (D-64): frozen artifacts that the Georgia evaluation must use unchanged. The harness
+# (experiments/eval_external_georgia.py) re-hashes every file at launch, before the external seal opens, and
+# refuses to run on any mismatch. The joblib is git-ignored (2.0 MB), so its digest here is the public lock;
+# it must also equal joblib_sha256 in results/sqi/blind_sqi_estimator_meta.json (written by the training run).
+# Produced by experiments/train_blind_sqi.py and experiments/eval_blind_sqi_fold9.py at commit 8afd1de
+# (dirty: false); see docs/PHASE_9B1_REPORT.md.
+estimator_commit: 8afd1de243948361ff166b7847852a5a71bb8fbc
+sha256:
+  results/sqi/blind_sqi_estimator.joblib: 0e3e7a28f4a843ff1af8b93062ff8f2454114023d93d3b569c3bf70908821e9e
+  results/sqi/fold9_snr_thresholds.json: 6ff17067957955f2b0b57b346b2b6d0d3cc57712e6560f2e36de59aab95931b4
+meta_json: results/sqi/blind_sqi_estimator_meta.json

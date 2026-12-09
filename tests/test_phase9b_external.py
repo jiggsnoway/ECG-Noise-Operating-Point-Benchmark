@@ -20,6 +20,17 @@ def _sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+@pytest.fixture(autouse=True)
+def _never_touch_real_external_log(tmp_path, monkeypatch):
+    """Belt and braces: no test in this module may write logs/external_eval_audit.log."""
+    from src.data import external_seal as es
+    real = es.EXTERNAL_AUDIT_LOG
+    existed = real.exists()
+    monkeypatch.setattr(es, "EXTERNAL_AUDIT_LOG", tmp_path / "redirected_external_audit.log")
+    yield
+    assert real.exists() == existed
+
+
 def _ecg_like(n: int = 4, T: int = 1000, fs: float = 100.0, seed: int = 0) -> np.ndarray:
     """Synthetic 12-lead beats: Gaussian QRS/T pulses at ~70 bpm with lead-specific gains (mV)."""
     rng = np.random.default_rng(seed)
@@ -206,16 +217,158 @@ def test_external_seal_guard(tmp_path):
     assert _sha(AUDIT_LOG) == before == AUDIT_SHA256
 
 
-def test_georgia_cli_refuses_without_flag_or_verified_tables(tmp_path):
+def test_georgia_cli_refusals_happen_before_the_seal(tmp_path):
     from experiments.eval_external_georgia import main
     from src.data.external_seal import ExternalSealError
-    with pytest.raises(SystemExit):                       # real mode: table hash still null -> refuse
-        main(["--data-dir", str(tmp_path), "--allow-external-eval"])
-    with pytest.raises(ExternalSealError):                # flag missing -> refuse before any data access
-        main(["--data-dir", str(tmp_path), "--synthetic-test", "--audit-log", str(tmp_path / "a.log")])
+    for extra in ([], ["--synthetic-test", "--audit-log", str(tmp_path / "a.log")]):
+        with pytest.raises(ExternalSealError):            # flag missing -> refuse before locks / data / audit
+            main(["--data-dir", str(tmp_path)] + extra)
     with pytest.raises(SystemExit):                       # custom audit log only in synthetic mode
         main(["--data-dir", str(tmp_path), "--allow-external-eval", "--audit-log", str(tmp_path / "a.log")])
+    with pytest.raises(SystemExit, match="no WFDB headers"):   # empty data dir -> refuse before the seal
+        main(["--data-dir", str(tmp_path), "--allow-external-eval"])
+    assert not (tmp_path / "a.log").exists()
     assert _sha(AUDIT_LOG) == AUDIT_SHA256
+
+
+TABLES_DIR = ROOT / "data" / "external" / "cinc2020_dx_mapping"
+
+
+def test_official_table_sha256_lock_and_entry_verification(tmp_path):
+    import copy
+    import shutil
+    from experiments.eval_external_georgia import ProtocolLockError, load_map, verify_official_tables
+    m = load_map()
+    want = m["official_tables"]["official_table_sha256"]
+    assert set(want) == {"dx_mapping_scored.csv", "dx_mapping_unscored.csv"}
+    assert all(len(v) == 64 for v in want.values())
+    assert verify_official_tables(m) == want                       # local official copies match the lock
+    d = tmp_path / "tables"
+    shutil.copytree(TABLES_DIR, d)
+    assert verify_official_tables(m, d) == want
+    bad = copy.deepcopy(m)
+    bad["official_tables"]["official_table_sha256"] = None
+    with pytest.raises(ProtocolLockError):
+        verify_official_tables(bad, d)
+    bad = copy.deepcopy(m)
+    bad["primary_map"][164873001]["dx"] = "left ventricular hypertrophy (edited)"
+    with pytest.raises(ProtocolLockError, match="164873001"):
+        verify_official_tables(bad, d)
+    bad = copy.deepcopy(m)
+    bad["primary_map"][999999999] = dict(bad["primary_map"][164873001])
+    with pytest.raises(ProtocolLockError, match="999999999"):
+        verify_official_tables(bad, d)
+    f = d / "dx_mapping_scored.csv"
+    f.write_bytes(f.read_bytes().replace(b"270492004", b"270492005"))
+    with pytest.raises(ProtocolLockError, match="sha256"):
+        verify_official_tables(m, d)
+
+
+def test_frozen_sqi_artifacts_lock(tmp_path):
+    import yaml
+    from experiments.eval_external_georgia import FROZEN_LOCK, ProtocolLockError, verify_frozen_artifacts
+    lock = yaml.safe_load(FROZEN_LOCK.read_text(encoding="utf-8"))
+    meta = json.loads((ROOT / lock["meta_json"]).read_text(encoding="utf-8"))
+    assert meta["joblib_sha256"] == lock["sha256"]["results/sqi/blind_sqi_estimator.joblib"]
+    assert meta["dirty"] is False and meta["commit"] == lock["estimator_commit"]
+    report = (ROOT / "docs" / "PHASE_9B1_REPORT.md").read_text(encoding="utf-8")
+    for sha in lock["sha256"].values():
+        assert sha in report                                       # full digests recorded in the 9B.1 report
+    assert verify_frozen_artifacts() == lock["sha256"]
+    lock["sha256"]["results/sqi/fold9_snr_thresholds.json"] = "0" * 64
+    p = tmp_path / "lock.yaml"
+    p.write_text(yaml.safe_dump(lock), encoding="utf-8")
+    with pytest.raises(ProtocolLockError, match="fold9_snr_thresholds"):
+        verify_frozen_artifacts(p)
+
+
+# ------------------------------------------------------------------------------------------- E1-E4 statistics
+def test_holm_matches_hand_computation():
+    from src.evaluation.phase6 import holm
+    assert np.allclose(holm([0.01, 0.04, 0.03, 0.005]), [0.03, 0.06, 0.06, 0.02])
+    rng = np.random.default_rng(3)
+    for _ in range(20):
+        p = rng.random(6) * 0.2
+        order = np.argsort(p)
+        ref = np.empty(6)
+        run = 0.0
+        for r, i in enumerate(order):
+            run = max(run, (6 - r) * p[i])
+            ref[i] = min(1.0, run)
+        assert np.allclose(holm(p), ref)
+
+
+def _synthetic_georgia_outputs(d: Path, n: int = 600, seed: int = 0) -> None:
+    """Fake eval_external_georgia outputs for all 36 core runs. Designed so that:
+    noise-aware runs separate classes better at -6 dB than clean-trained runs (E1 delta < 0);
+    for ResNet18-1D the clean-condition routed thresholds equal the clean-locked ones (E4 delta = 0 -> NI holds);
+    for BiMamba-2 they are far lower (more alarms; E4 delta >> 0.02 -> NI fails)."""
+    from experiments.phase9b_external_stats import MODELS, SEEDS, run_name
+    rng = np.random.default_rng(seed)
+    y = (rng.random((n, 5)) < 0.3).astype(np.float32)
+    in_primary = np.ones(n, bool)
+    in_primary[: n // 10] = False
+    y_broad = y.copy()
+    y_broad[: n // 10, 2] = 1
+    (d / "preds").mkdir(parents=True)
+    np.savez_compressed(d / "cohort.npz", names=np.array([f"S{i:05d}" for i in range(n)]), y=y, y_broad=y_broad,
+                        in_primary=in_primary, **{f"snr_hat__{c}": np.full(n, s, np.float32)
+                                                  for c, s in (("clean", 30), ("mixed_+0dB", 0), ("mixed_-6dB", -6))})
+    for m in MODELS:
+        for regime in ("clean", "noise_aware"):
+            for s in SEEDS:
+                r = np.random.default_rng([seed, MODELS.index(m), s, regime == "clean"])
+                sep = {"clean": 2.0, "mixed_+0dB": 1.4, "mixed_-6dB": 1.0 if regime == "noise_aware" else 0.4}
+                save = {"thr_clean": np.full(5, 0.5)}
+                for c, k in sep.items():
+                    z = k * (2 * y - 1) + r.standard_normal((n, 5))
+                    save[f"probs__{c}"] = (1 / (1 + np.exp(-z))).astype(np.float32)
+                    if regime == "noise_aware":
+                        t = np.full((n, 5), 0.5 if c == "clean" else 0.45)
+                        if c == "clean" and m == "bimamba2":
+                            t[:] = 0.2
+                        save[f"thr_routed__{c}"] = t
+                np.savez_compressed(d / "preds" / f"{run_name(m, regime, s)}.npz", **save)
+    (d / "external_metrics.json").write_text(json.dumps({"dataset": "synthetic_test", "cohort": {"n": n}}),
+                                             encoding="utf-8")
+
+
+def test_external_stats_end_to_end_on_synthetic_outputs(tmp_path):
+    from experiments import phase9b_external_stats as st
+    from src.evaluation.phase6 import holm
+    d = tmp_path / "georgia"
+    _synthetic_georgia_outputs(d)
+    out = tmp_path / "tables"
+    assert st.main(["--in-dir", str(d), "--out", str(out), "--n-boot", "300"]) == 0
+    conf = pd.read_csv(out / "phase9b2_external_confirmatory.csv")
+    assert len(conf) == 17 and conf.family.value_counts().to_dict() == {"E1": 6, "E2": 2, "E3": 3, "E4": 6}
+    assert sum(st.FAMILY_SIZES.values()) == 17
+    for fam in st.FAMILY_SIZES:
+        sub = conf[conf.family == fam]
+        assert np.allclose(sub.p_holm.values, holm(sub.p_raw.values), atol=1e-5)   # CSV stores 6 decimals
+    e1 = conf[conf.family == "E1"]
+    assert (e1.test == "one_sided_less").all() and (e1.delta < 0).all() and e1.reject_h0.all()
+    assert (conf[conf.family.isin(["E2", "E3"])].test == "two_sided").all()
+    e3 = conf[conf.family == "E3"]
+    assert {"sens_a_mean", "sens_b_mean", "delta_sens"} <= set(conf.columns) and e3.sens_a_mean.notna().all()
+    e4 = conf[conf.family == "E4"].set_index("architecture")
+    assert (e4.margin == 0.02).all() and (e4.test == "one_sided_less").all()
+    assert abs(e4.loc["ResNet18-1D", "delta"]) < 1e-12 and bool(e4.loc["ResNet18-1D", "reject_h0"])   # NI holds
+    assert e4.loc["ResNet18-1D", "ci_hi"] < 0.02
+    assert e4.loc["BiMamba-2", "delta"] > 0.02 and not bool(e4.loc["BiMamba-2", "reject_h0"])        # NI fails
+    assert e4.loc["BiMamba-2", "p_raw"] > 0.5
+    summ = pd.read_csv(out / "phase9b2_external_summary.csv")
+    sens = pd.read_csv(out / "phase9b2_external_sensitivity.csv")
+    assert len(summ) == len(sens) == 18
+    assert {"oracle_georgia_far_mean", "blind_routed_sens_MI_mean", "cal_alpha_macro_mean", "cal_beta_macro_mean",
+            "ece_macro_mean", "mean_p_HYP_mean", "prev_STTC_mean"} <= set(summ.columns)
+    assert int(summ.n_mean.iloc[0]) == 540 and int(sens.n_mean.iloc[0]) == 600
+    assert sens.prev_STTC_mean.iloc[0] > summ.prev_STTC_mean.iloc[0]
+    for f in ("confirmatory", "summary", "sensitivity"):
+        assert (out / f"phase9b2_external_{f}.md").read_text(encoding="utf-8").startswith("# Phase 9B.2")
+    with pytest.raises(SystemExit, match="results/tables"):        # synthetic outputs never reach results/tables
+        st.main(["--in-dir", str(d), "--n-boot", "300"])
+    assert not list((ROOT / "results" / "tables").glob("phase9b2_external_*"))
 
 
 SQI_READY = (ROOT / "results" / "sqi" / "blind_sqi_estimator.joblib").exists() and \
@@ -231,9 +384,10 @@ def test_georgia_harness_end_to_end_on_synthetic_wfdb(tmp_path, monkeypatch):
     data = tmp_path / "wfdb"
     data.mkdir()
     rng = np.random.default_rng(0)
-    dx = ["426783006", "164873001", "426783006,59118001", "164865005,428750005", "164889003", "426783006"]
+    dx = ["426783006", "164873001", "426783006,59118001", "164865005,428750005", "164889003",
+          "426783006,164934002", "426783006"]                       # 6th: TAb -> R5 only; 7th: short
     for i, d in enumerate(dx):
-        T = 5000 if i < 5 else 3000                                  # last record: 6 s -> excluded (short)
+        T = 5000 if i < 6 else 3000                                  # last record: 6 s -> excluded (short)
         beat = np.repeat(_ecg_like(1, T=T // 5, seed=i)[0], 5, axis=1).T.astype(np.float64)   # (T, 12) ~500 Hz
         sig = beat + 0.01 * rng.standard_normal(beat.shape)
         wfdb.wrsamp(f"E{i:05d}", fs=500, units=["mV"] * 12, sig_name=list(LEADS), p_signal=sig, fmt=["16"] * 12,
@@ -246,8 +400,14 @@ def test_georgia_harness_end_to_end_on_synthetic_wfdb(tmp_path, monkeypatch):
                   "--out", str(out), "--runs", str(run)])
     assert rc == 0
     res = json.loads((out / "external_metrics.json").read_text(encoding="utf-8"))
-    assert res["cohort"] == {"n_headers": 6, "short": 1, "zero_mapped": 1, "bad_leads": 0, "longer_than_10s": 0,
-                             "n_included": 4}
+    assert res["cohort"] == {"n_headers": 7, "short": 1, "zero_mapped": 1, "bad_leads": 0, "longer_than_10s": 0,
+                             "n_included": 4, "n_included_broad_sttc": 5, "zero_mapped_primary_only": 1}
+    assert set(res["locks"]) == {"frozen_artifacts"}            # official tables are checked in real mode only
+    c = np.load(out / "cohort.npz")
+    assert c["in_primary"].tolist() == [True, True, True, True, False] and c["y_broad"][4, 2] == 1
+    z = np.load(out / "preds" / f"{run.name}.npz")
+    assert z["probs__mixed_-6dB"].shape == (5, 5) and z["thr_routed__mixed_-6dB"].shape == (5, 5)
+    assert z["thr_clean"].shape == (5,)
     r = res["runs"][run.name]
     assert set(r) == set(eg.CONDITIONS) and "blind_routed" in r["mixed_-6dB"] and "oracle_georgia" in r["clean"]
     assert len(log.read_text(encoding="utf-8").splitlines()) == 1

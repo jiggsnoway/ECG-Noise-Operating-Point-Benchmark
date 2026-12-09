@@ -54,3 +54,6 @@ manuscript/*.out
 # Phase 9B.1 blind SQI: model binaries and feature caches stay local (sha256 recorded in the meta JSON)
 results/sqi/cache/
 results/sqi/*.joblib
+# official CinC 2020 label tables (verified by SHA-256 in configs/external/georgia_snomed_map.yaml); external data stays local
+data/external/
+results/external/

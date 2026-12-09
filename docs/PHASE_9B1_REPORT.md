@@ -121,7 +121,7 @@ the results were computed:
   thresholds.
 - **Ranking can change.** Under routing, BiMamba-2 at -6 dB (0.544) sits between ResNet18-1D (0.528) and S4D
   (0.547), no longer last. This is Fold-9 CV evidence only; the confirmatory test is E2/E3 on Georgia.
-- **Frozen artifact.** `results/sqi/fold9_snr_thresholds.json` (SHA-256 `6ff17067…31b4`) holds the full-Fold-9
+- **Frozen artifact.** `results/sqi/fold9_snr_thresholds.json` (SHA-256 `6ff17067957955f2b0b57b346b2b6d0d3cc57712e6560f2e36de59aab95931b4`) holds the full-Fold-9
   per-level thresholds for the 18 noise-aware runs. Phase 9B.2 uses it as-is.
 
 ## 3. Georgia G12EC harness and D-64 draft (9B.1.3, no download)
@@ -180,6 +180,10 @@ patient identifier, which is stated as a caveat):
 - **E4.** Clean (as-recorded) preservation of blind routing, non-inferiority margin +0.02 FAR, 6 noise-aware
   architectures (6 one-sided tests).
 - **Secondary or descriptive:** everything else.
+
+**Frozen-artifact digests** (locked in `configs/external/phase9b_frozen_artifacts.yaml` in Phase 9B.1b and re-checked by the Georgia harness at launch):
+- `results/sqi/blind_sqi_estimator.joblib`: `0e3e7a28f4a843ff1af8b93062ff8f2454114023d93d3b569c3bf70908821e9e` (equals `joblib_sha256` in `results/sqi/blind_sqi_estimator_meta.json`)
+- `results/sqi/fold9_snr_thresholds.json`: `6ff17067957955f2b0b57b346b2b6d0d3cc57712e6560f2e36de59aab95931b4`
 
 ## 4. Tests and provenance
 

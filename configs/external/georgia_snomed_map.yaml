@@ -4,9 +4,10 @@
 #   SNOMED CT codes, abbreviations and Dx names: official PhysioNet/CinC Challenge 2020 label tables
 #     https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_scored.csv   (27 rows)
 #     https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_unscored.csv (84 rows)
-#     read 2026-12-09; transcribed twice independently, and both reads agreed on every abbreviation, code
-#     and Georgia count. Re-verify byte-for-byte against the CSVs in Phase 9B.2, before any Georgia label is read
-#     (eval_external_georgia.py refuses to run until official_table_sha256 below is filled in).
+#     downloaded 2026-12-09 (Phase 9B.1b) to data/external/cinc2020_dx_mapping/ (git-ignored); every code,
+#     abbreviation and Dx name below was verified programmatically against those files (51/51 entries, 0
+#     mismatches). eval_external_georgia.py and phase9b_external_stats.py re-hash the CSVs and re-verify every
+#     entry at launch, and refuse to run on a mismatch.
 #   PTB-XL side: data/raw/ptb-xl/scp_statements.csv (local, official PTB-XL v1.0.3). A superclass is taken
 #     from that file's diagnostic_class column for the matched SCP statement; never assigned by hand.
 #
@@ -27,13 +28,16 @@
 #   R6 equivalence: 713427006 and 59118001 both map to CRBBB, following the Challenge's own scoring note
 #      ("We score 713427006 and 59118001 as the same diagnosis").
 version: 1
-status: "DRAFT - awaiting PI sign-off (D-64)"
+status: "APPROVED (D-64, PI sign-off 2026-12-09)"
 official_tables:
   scored_url: https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_scored.csv
   unscored_url: https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_unscored.csv
   scored_rows: 27
   unscored_rows: 84
-  official_table_sha256: null   # filled in Phase 9B.2 from the downloaded CSVs; null blocks external evaluation
+  tables_dir: data/external/cinc2020_dx_mapping
+  official_table_sha256:
+    dx_mapping_scored.csv: 7b98b27a14ce1d52cc58e1fe2d1e1ccd824afb611e93a312a3f9519823e5da03
+    dx_mapping_unscored.csv: f82d57c866b73b715f9e436fedb92b8fd791e4298e64dd485437369a4544f966
 ptbxl_scp_statements: data/raw/ptb-xl/scp_statements.csv
 superclasses: [NORM, MI, STTC, CD, HYP]
 norm_proxy:

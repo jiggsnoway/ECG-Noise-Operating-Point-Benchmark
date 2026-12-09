@@ -63,7 +63,9 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 # Phase 9B.1 (D-64 draft, Fold 9 only, no Fold-10, no external data): blind SQI estimator + Fold-9 routing gate
 .\.venv\Scripts\python.exe -u -m experiments.train_blind_sqi *> logs\phase9b1_train_sqi.log   # -> results/sqi/
 .\.venv\Scripts\python.exe -m experiments.eval_blind_sqi_fold9   # -> results/tables/phase9b1_val_blind_sqi_*, results/sqi/fold9_snr_thresholds.json
-# Phase 9B.2 ONLY after PI sign-off of D-64 + public push: experiments.eval_external_georgia --data-dir <G12EC> --allow-external-eval
+# Phase 9B.2 ONLY after the public push of the D-64 commit (D-64 approved 2026-12-09); each runs ONCE:
+#   .\.venv\Scripts\python.exe -u -m experiments.eval_external_georgia --data-dir <G12EC dir> --allow-external-eval   # locks checked first; 1 line in logs/external_eval_audit.log
+#   .\.venv\Scripts\python.exe -m experiments.phase9b_external_stats   # -> results/tables/phase9b2_external_*
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

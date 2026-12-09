@@ -1,9 +1,14 @@
 """Phase 9B.2 harness (built and synthetic-tested in 9B.1; draft D-64): zero-shot Georgia G12EC evaluation.
 
-NOT RUN ON REAL DATA IN PHASE 9B.1. Real evaluation requires: PI sign-off of D-64, the frozen protocol commit
-pushed publicly, the official SNOMED tables re-verified (official_table_sha256 set in
-configs/external/georgia_snomed_map.yaml), a clean git tree and the explicit --allow-external-eval flag, which
-appends exactly one line to logs/external_eval_audit.log (never to the Fold-10 test-unlock log).
+NOT RUN ON REAL DATA BEFORE PHASE 9B.2. Real evaluation requires: D-64 approved (2026-12-09) and the frozen
+protocol commit pushed publicly; the explicit --allow-external-eval flag; a data directory with WFDB headers; and,
+checked BEFORE the seal opens, (i) the official CinC 2020 dx_mapping CSVs matching official_table_sha256 in
+configs/external/georgia_snomed_map.yaml with every map entry re-verified against them, and (ii) the SQI estimator
+and Fold-9 SNR thresholds matching configs/external/phase9b_frozen_artifacts.yaml (and the estimator meta JSON).
+Then a clean git tree, and exactly one line is appended to logs/external_eval_audit.log (never to the Fold-10 log).
+Per-record outputs for experiments/phase9b_external_stats.py: <out>/cohort.npz (labels, R5 labels, primary mask,
+blind SNR per condition) and <out>/preds/<run>.npz (probabilities per condition, clean-locked thresholds, per-ECG
+blind-routed thresholds for noise-aware runs).
 
 Pipeline (fixed before any Georgia data is seen):
   load    WFDB header + signal (.hea + .mat), physical units converted to mV, leads reordered to
@@ -41,6 +46,7 @@ sys.path.insert(0, str(ROOT))
 from src.data.ptbxl import LEADS, SUPERCLASSES  # noqa: E402
 
 MAP_YAML = ROOT / "configs" / "external" / "georgia_snomed_map.yaml"
+FROZEN_LOCK = ROOT / "configs" / "external" / "phase9b_frozen_artifacts.yaml"
 OUT = ROOT / "results" / "external" / "georgia"
 RUNS = ROOT / "results" / "runs"
 MODELS = ("resnet1d18", "bilstm", "tcn", "transformer1d", "s4d", "bimamba2")
@@ -76,6 +82,71 @@ def labels_from_codes(codes, smap: dict, broad_sttc: bool = False):
     if codes == {int(c) for c in smap["norm_proxy"]["codes"]}:
         y[SUPERCLASSES.index("NORM")] = 1
     return y if y.any() else None
+
+
+class ProtocolLockError(RuntimeError):
+    """A frozen D-64 input (official label tables, SNOMED map, SQI estimator, Fold-9 thresholds) does not match."""
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def verify_official_tables(smap: dict, tables_dir: Path | None = None) -> dict:
+    """Re-hash the official CinC 2020 dx_mapping CSVs against official_table_sha256 and re-verify every code,
+    abbreviation and Dx name of the SNOMED map against them. Returns {file: sha256}; raises ProtocolLockError."""
+    import pandas as pd
+    ot = smap["official_tables"]
+    want = ot.get("official_table_sha256")
+    if not isinstance(want, dict) or set(want) != {"dx_mapping_scored.csv", "dx_mapping_unscored.csv"} or \
+            not all(isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) for v in want.values()):
+        raise ProtocolLockError(f"official_table_sha256 is missing or malformed: {want!r}")
+    d = Path(tables_dir) if tables_dir is not None else ROOT / ot["tables_dir"]
+    got = {}
+    for fn, sha in want.items():
+        if not (d / fn).exists():
+            raise ProtocolLockError(f"official table {d / fn} not found")
+        got[fn] = _sha256(d / fn)
+        if got[fn] != sha:
+            raise ProtocolLockError(f"{fn}: sha256 {got[fn]} != locked {sha}")
+    t = pd.concat([pd.read_csv(d / "dx_mapping_scored.csv"), pd.read_csv(d / "dx_mapping_unscored.csv")])
+    if len(t) != ot["scored_rows"] + ot["unscored_rows"] or not t["SNOMED CT Code"].is_unique:
+        raise ProtocolLockError("official tables: unexpected row count or duplicate codes")
+    t = t.set_index("SNOMED CT Code")
+    for sec in ("primary_map", "zero_mapped"):
+        for code, e in smap[sec].items():
+            if int(code) not in t.index:
+                raise ProtocolLockError(f"{sec} code {code} not in the official tables")
+            r = t.loc[int(code)]
+            if r["Abbreviation"] != e["abbr"] or r["Dx"] != e["dx"]:
+                raise ProtocolLockError(f"{sec} {code}: ({e['abbr']}, {e['dx']}) != official "
+                                        f"({r['Abbreviation']}, {r['Dx']})")
+    for c in list(smap["sensitivity_broad_sttc"]) + list(smap["norm_proxy"]["codes"]):
+        if int(c) not in t.index:
+            raise ProtocolLockError(f"code {c} not in the official tables")
+    return got
+
+
+def verify_frozen_artifacts(lock_path: Path = FROZEN_LOCK, root: Path = ROOT) -> dict:
+    """Frozen SQI estimator + Fold-9 SNR thresholds must match the committed lock (and the joblib must also match
+    the digest the training run wrote into its meta JSON). Returns {path: sha256}; raises ProtocolLockError."""
+    import yaml
+    lock = yaml.safe_load(Path(lock_path).read_text(encoding="utf-8"))
+    meta = json.loads((root / lock["meta_json"]).read_text(encoding="utf-8"))
+    got = {}
+    for rel, sha in lock["sha256"].items():
+        f = root / rel
+        if not f.exists():
+            raise ProtocolLockError(f"frozen artifact {rel} not found")
+        got[rel] = _sha256(f)
+        if got[rel] != sha:
+            raise ProtocolLockError(f"{rel}: sha256 {got[rel]} != locked {sha}")
+    jl = "results/sqi/blind_sqi_estimator.joblib"
+    if meta.get("joblib_sha256") != lock["sha256"][jl]:
+        raise ProtocolLockError("estimator meta joblib_sha256 differs from the frozen lock")
+    if meta.get("dirty") is not False or meta.get("commit") != lock["estimator_commit"]:
+        raise ProtocolLockError("estimator meta is not from the locked clean commit")
+    return got
 
 
 def parse_dx(comments) -> list[int]:
@@ -131,18 +202,21 @@ def load_record(hea_path: Path):
 
 
 def load_cohort(data_dir: Path, smap: dict, max_records: int | None = None):
-    """Returns dict(x (N,12,1000) mV, y (N,5), names, codes) + an exclusion report."""
+    """Union cohort of the primary map (R1-R4) and the R5 broad-STTC map. Returns
+    dict(x (N,12,1000) mV, y (N,5) primary labels, y_broad (N,5), in_primary (N,) bool, names) + exclusion report.
+    Primary analyses use in_primary records only; R5 uses every record with y_broad."""
     heas = sorted(Path(data_dir).rglob("*.hea"))
     if max_records:
         heas = heas[:max_records]
-    xs, ys, names, report = [], [], [], {"n_headers": len(heas), "short": [], "zero_mapped": [], "bad_leads": [],
-                                         "longer_than_10s": 0}
+    xs, ys, yb, inp, names = [], [], [], [], []
+    report = {"n_headers": len(heas), "short": [], "zero_mapped": [], "bad_leads": [], "longer_than_10s": 0}
     for h in heas:
         sig, fs, sn, units, codes = load_record(h)
         if sig.shape[0] > int(round(WINDOW_S * fs)):
             report["longer_than_10s"] += 1
         y = labels_from_codes(codes, smap)
-        if y is None:
+        y_b = labels_from_codes(codes, smap, broad_sttc=True)
+        if y_b is None:                       # zero-mapped under both maps (y_b is a superset of y)
             report["zero_mapped"].append(h.stem)
             continue
         try:
@@ -153,11 +227,16 @@ def load_cohort(data_dir: Path, smap: dict, max_records: int | None = None):
         if st != "ok":
             report["short"].append(h.stem)
             continue
-        xs.append(x), ys.append(y), names.append(h.stem)
-    report = {k: (len(v) if isinstance(v, list) else v) for k, v in report.items()} | {"n_included": len(xs)}
-    if not xs:
+        xs.append(x), yb.append(y_b), names.append(h.stem)
+        inp.append(y is not None)
+        ys.append(y if y is not None else np.zeros(len(SUPERCLASSES), dtype=np.int8))
+    report = {k: (len(v) if isinstance(v, list) else v) for k, v in report.items()}
+    report |= {"n_included": int(sum(inp)), "n_included_broad_sttc": len(xs),
+               "zero_mapped_primary_only": int(len(xs) - sum(inp))}
+    if not any(inp):
         raise RuntimeError("no evaluable records")
-    return {"x": np.stack(xs), "y": np.stack(ys).astype(np.float32), "names": names}, report
+    return {"x": np.stack(xs), "y": np.stack(ys).astype(np.float32), "y_broad": np.stack(yb).astype(np.float32),
+            "in_primary": np.array(inp, dtype=bool), "names": names}, report
 
 
 # ------------------------------------------------------------------------------------------- noise
@@ -216,22 +295,28 @@ def main(argv=None) -> int:
     from src.data.external_seal import begin_external_session, end_external_session, require_external_access
 
     smap = load_map()
+    if a.allow_external_eval is not True:     # refuse before any lock check, data access or audit write
+        from src.data.external_seal import ExternalSealError
+        raise ExternalSealError("pass --allow-external-eval explicitly")
+    if not a.synthetic_test and a.audit_log is not None:
+        raise SystemExit("--audit-log is only allowed with --synthetic-test")
+    # protocol locks are checked BEFORE the seal opens, so a mismatch never consumes an audited session
+    if not a.data_dir.is_dir() or next(a.data_dir.rglob("*.hea"), None) is None:
+        raise SystemExit(f"no WFDB headers under {a.data_dir}; refusing before opening the external seal")
+    locks = {"frozen_artifacts": verify_frozen_artifacts()}
     if not a.synthetic_test:
-        if a.audit_log is not None:
-            raise SystemExit("--audit-log is only allowed with --synthetic-test")
-        if not smap["official_tables"].get("official_table_sha256"):
-            raise SystemExit("official SNOMED tables not re-verified (official_table_sha256 is null); refusing")
+        locks["official_tables"] = verify_official_tables(smap)
     git = begin_external_session(a.allow_external_eval, DATASET if not a.synthetic_test else "synthetic_test",
                                  context=f"experiments.eval_external_georgia data_dir={a.data_dir.name}",
                                  audit_log=a.audit_log)
     try:
         require_external_access(DATASET if not a.synthetic_test else "synthetic_test")
-        return _evaluate(a, smap, git)
+        return _evaluate(a, smap, git, locks)
     finally:
         end_external_session()
 
 
-def _evaluate(a, smap, git) -> int:
+def _evaluate(a, smap, git, locks) -> int:
     import joblib
     import torch
     import yaml
@@ -253,7 +338,13 @@ def _evaluate(a, smap, git) -> int:
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     prec = resolve_precision("bf16", dev)
     xt = {c: torch.from_numpy(np.stack([zscore(r) for r in x])) for c, x in xs.items()}
-    y = cohort["y"]
+    inp = cohort["in_primary"]
+    y = cohort["y"][inp]
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "preds").mkdir(exist_ok=True)
+    dataset = DATASET if not a.synthetic_test else "synthetic_test"
+    np.savez_compressed(a.out / "cohort.npz", names=np.array(cohort["names"]), y=cohort["y"], y_broad=cohort["y_broad"],
+                        in_primary=inp, **{f"snr_hat__{c}": v.astype(np.float32) for c, v in snr_hat.items()})
     results = {}
     for run in (a.runs or core_runs()):
         cfg = yaml.safe_load((run / "config.yaml").read_text(encoding="utf-8"))
@@ -264,15 +355,19 @@ def _evaluate(a, smap, git) -> int:
         grid = frozen["runs"].get(run.name)
         tgrid = None if grid is None else np.array([[grid[f"{lv:g}"][c] for c in SUPERCLASSES] for lv in LEVELS])
         results[run.name] = {}
+        save = {"thr_clean": thr_clean}
         for c in CONDITIONS:
             p = 1.0 / (1.0 + np.exp(-predict(model, xt[c], prec, dev).astype(np.float64)))
             routed = None if tgrid is None else route_thresholds(tgrid, snr_hat[c], "interp")
-            results[run.name][c] = run_metrics(y, p, thr_clean, routed)
+            results[run.name][c] = run_metrics(y, p[inp], thr_clean, None if routed is None else routed[inp])
+            save[f"probs__{c}"] = p.astype(np.float32)
+            if routed is not None:
+                save[f"thr_routed__{c}"] = routed
+        np.savez_compressed(a.out / "preds" / f"{run.name}.npz", **save)
         del model
-    a.out.mkdir(parents=True, exist_ok=True)
-    summary = {"dataset": DATASET if not a.synthetic_test else "synthetic_test", "commit": git["commit"],
+    summary = {"dataset": dataset, "commit": git["commit"], "locks": locks,
                "cohort": report, "noise_partition": NOISE_PARTITION, "conditions": list(CONDITIONS),
-               "snr_hat_mean": {c: float(v.mean()) for c, v in snr_hat.items()},
+               "snr_hat_mean": {c: float(v[inp].mean()) for c, v in snr_hat.items()},
                "seconds": round(time.perf_counter() - t0, 1), "runs": results}
     (a.out / "external_metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps({"cohort": report, "n_runs": len(results), "out": str(a.out)}, indent=2))
