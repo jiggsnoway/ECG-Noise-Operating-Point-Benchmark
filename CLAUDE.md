@@ -70,6 +70,11 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 #   .\.venv\Scripts\python.exe -m experiments.phase9b_external_tables --vram-log logs\phase9b2_vram.log   # -> phase9b2_external_{6models,cohort}.csv
 #   .\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts # also fig6/tab6 (fig1-5, tab1-5 unchanged)
 
+# Phase 10 (BSPC submission, no experiments; never edit manuscript/): generated package in submission_bspc/
+.\.venv\Scripts\python.exe scripts\generate_bspc_graphical_abstract.py   # -> BSPC_Graphical_Abstract.{png,tiff,pdf}
+.\.venv\Scripts\python.exe scripts\build_bspc_package.py                 # sources, docx/txt, 2 PDFs, flat zip (--check)
+.\.venv\Scripts\python.exe scripts\audit_bspc_package.py                 # must print BSPC AUDIT PASSED
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 

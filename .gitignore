@@ -57,3 +57,11 @@ results/sqi/*.joblib
 # official CinC 2020 label tables (verified by SHA-256 in configs/external/georgia_snomed_map.yaml); external data stays local
 data/external/
 results/external/
+
+# Phase 10 BSPC package: ready-to-upload binaries are generated (scripts/build_bspc_package.py,
+# scripts/generate_bspc_graphical_abstract.py); LaTeX sources, figures in source_flat/ and .txt/.md files are tracked
+submission_bspc/*.pdf
+submission_bspc/*.zip
+submission_bspc/*.tiff
+submission_bspc/*.png
+submission_bspc/*.docx

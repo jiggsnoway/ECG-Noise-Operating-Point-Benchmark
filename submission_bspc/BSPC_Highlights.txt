@@ -1,0 +1,7 @@
+Highlights
+
+- Noise-aware training cut heavy-noise false alarms in all six ECG architectures
+- BiMamba-2 matched ResNet18-1D on AUROC but had +0.118 FAR from threshold shift
+- Blind SQI routing cut -6 dB false alarms without raising FAR on as-recorded ECGs
+- Zero-shot test on 8,064 Georgia ECGs replicated the AUROC versus false-alarm split
+- Thresholds locked at one hospital lost their 95% sensitivity target at another

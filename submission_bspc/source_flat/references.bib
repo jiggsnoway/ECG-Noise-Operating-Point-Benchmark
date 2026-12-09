@@ -1,0 +1,335 @@
+% references.bib - IEEE JBHI manuscript (Phase 8C).
+% Sources: docs/literature_review.md, the PI-verified lists of Phase 8B (21 entries) and Phase 8C (7 entries),
+% and the Zenodo record for menneni_wearable_nst. Nothing was filled in from memory. All 34 entries are verified;
+% scripts/audit_manuscript_numbers.py fails if an unverified-entry marker reappears or a \cite key does not resolve.
+
+% ============================ Datasets ========================================================================
+
+@article{wagner2020ptbxl,
+  author  = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter and Kreiseler, Dieter and Lunze, Fatima I. and Samek, Wojciech and Schaeffter, Tobias},
+  title   = {{PTB-XL}, a large publicly available electrocardiography dataset},
+  journal = {Scientific Data},
+  volume  = {7},
+  number  = {1},
+  pages   = {154},
+  year    = {2020},
+  doi     = {10.1038/s41597-020-0495-6}
+}
+
+@misc{ptbxl_physionet,
+  author       = {Wagner, Patrick and Strodthoff, Nils and Bousseljot, Ralf-Dieter and Samek, Wojciech and Schaeffter, Tobias},
+  title        = {{PTB-XL}, a large publicly available electrocardiography dataset (version 1.0.3)},
+  howpublished = {PhysioNet},
+  year         = {2022},
+  doi          = {10.13026/kfzx-aw45}
+}
+
+@inproceedings{reyna2021cinc,
+  author    = {Reyna, Matthew A. and Sadr, Nadi and Perez Alday, Erick A. and Gu, Annie and Shah, Amit J. and Robichaux, Chad and Bahrami Rad, Ali and Elola, Andoni and Seyedi, Salman and Ansari, Sardar and Ghanbari, Hamid and Li, Qiao and Sharma, Ashish and Clifford, Gari D.},
+  title     = {Will Two Do? {V}arying Dimensions in Electrocardiography: The {PhysioNet}/{Computing in Cardiology} Challenge 2021},
+  booktitle = {Computing in Cardiology},
+  volume    = {48},
+  pages     = {1--4},
+  year      = {2021},
+  doi       = {10.23919/CinC53138.2021.9662687}
+}
+
+@misc{challenge2021_physionet,
+  author       = {Reyna, Matthew and Sadr, Nadi and Gu, Annie and Perez Alday, Erick Andres and Liu, Chengyu and Seyedi, Salman and Shah, Amit and Clifford, Gari},
+  title        = {Will Two Do? {V}arying Dimensions in Electrocardiography: The {PhysioNet}/{Computing in Cardiology} Challenge 2021 (version 1.0.3)},
+  howpublished = {PhysioNet},
+  year         = {2022},
+  doi          = {10.13026/34va-7q14}
+}
+
+@inproceedings{moody1984nst,
+  author    = {Moody, G. B. and Muldrow, W. E. and Mark, R. G.},
+  title     = {A noise stress test for arrhythmia detectors},
+  booktitle = {Computers in Cardiology},
+  volume    = {11},
+  pages     = {381--384},
+  year      = {1984}
+}
+
+@misc{nstdb_physionet,
+  author       = {Moody, G. B. and Mark, R. G.},
+  title        = {{MIT-BIH} Noise Stress Test Database (version 1.0.0)},
+  howpublished = {PhysioNet},
+  year         = {1999},
+  doi          = {10.13026/C2HS3T}
+}
+
+% ============================ PTB-XL benchmarking ============================================================
+
+@article{strodthoff2021benchmark,
+  author  = {Strodthoff, N. and Wagner, P. and Schaeffter, T. and Samek, W.},
+  title   = {Deep Learning for {ECG} Analysis: Benchmarks and Insights from {PTB-XL}},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {25},
+  number  = {5},
+  pages   = {1519--1528},
+  year    = {2021},
+  doi     = {10.1109/JBHI.2020.3022989}
+}
+
+@misc{mert2026ptbxl,
+  author       = {Mert, Y. E. and Akdo{\u{g}}an, E. and {\"U}vet, H.},
+  title        = {Multi-Label 12-Lead {ECG} Classification on the {PTB-XL} Dataset: A Comparative Evaluation of Deep Learning Architectures and Heterogeneous Ensemble Approaches},
+  howpublished = {arXiv preprint arXiv:2609.12803},
+  year         = {2026}
+}
+
+@misc{almasud2025fm,
+  author       = {Al-Masud, M. A. and {Lopez Alcaraz}, Juan Miguel and Strodthoff, Nils},
+  title        = {Benchmarking {ECG} {FMs}: A Reality Check Across Clinical Tasks},
+  howpublished = {Accepted at ICLR 2026; arXiv preprint arXiv:2509.25095},
+  year         = {2026}
+}
+
+% ============================ Noise robustness ===============================================================
+
+@misc{ibrahim2025uad,
+  author       = {Ibrahim, Mustafa Fuad Rifet and Meijer, Maurice and Schlaefer, Alexander and Stelldinger, Peer},
+  title        = {Enhancing {ECG} Classification Robustness with Lightweight Unsupervised Anomaly Detection Filters},
+  howpublished = {PeRConAI 2026; arXiv preprint arXiv:2510.26501},
+  year         = {2026}
+}
+
+@misc{lin2024msecg,
+  author       = {Lin, Jie and Chiu, I. and Wang, Kuan-Chen and Liu, Kai-Chun and Wang, Hsin-Min and Yeh, Ping-Cheng and Tsao, Yu},
+  title        = {{MSECG}: Incorporating {Mamba} for Robust and Efficient {ECG} Super-Resolution},
+  howpublished = {arXiv preprint arXiv:2412.04861},
+  year         = {2024}
+}
+
+% Metadata from the Zenodo record resolved by doi.org/10.5281/zenodo.24042752 (concept DOI, all versions;
+% latest version v1.0.6, DOI 10.5281/zenodo.24403832, published 2026-11-20), checked in Phase 8C.
+@misc{menneni_wearable_nst,
+  author       = {Menneni, Tejas},
+  title        = {ecgrobust: a framework for evaluating wearable {ECG} classifiers under real-world noise},
+  howpublished = {Software, Zenodo, version v1.0.6; code: github.com/TSFIRE99-bot/wearable-ecg-noise-stress-test},
+  year         = {2026},
+  doi          = {10.5281/zenodo.24042752}
+}
+
+% ============================ State-space models and ECG =====================================================
+
+@misc{gu2023mamba,
+  author       = {Gu, A. and Dao, T.},
+  title        = {Mamba: Linear-Time Sequence Modeling with Selective State Spaces},
+  howpublished = {arXiv preprint arXiv:2312.00752},
+  year         = {2023}
+}
+
+@inproceedings{dao2024mamba2,
+  author    = {Dao, T. and Gu, A.},
+  title     = {Transformers are {SSMs}: Generalized Models and Efficient Algorithms Through Structured State Space Duality},
+  booktitle = {Proc. 41st Int. Conf. Mach. Learn. (ICML)},
+  series    = {PMLR},
+  volume    = {235},
+  pages     = {10041--10071},
+  year      = {2024}
+}
+
+@inproceedings{gu2022s4,
+  author    = {Gu, A. and Goel, K. and R{\'e}, C.},
+  title     = {Efficiently Modeling Long Sequences with Structured State Spaces},
+  booktitle = {Proc. Int. Conf. Learn. Represent. (ICLR)},
+  year      = {2022},
+  note      = {arXiv:2111.00396}
+}
+
+@inproceedings{gu2022s4d,
+  author    = {Gu, A. and Gupta, A. and Goel, K. and R{\'e}, C.},
+  title     = {On the Parameterization and Initialization of Diagonal State Space Models},
+  booktitle = {Adv. Neural Inf. Process. Syst. (NeurIPS)},
+  pages     = {35971--35985},
+  year      = {2022}
+}
+
+@misc{mehari2022s4ecg,
+  author       = {Mehari, Temesgen and Strodthoff, Nils},
+  title        = {Advancing the State-of-the-Art for {ECG} Analysis through Structured State Space Models},
+  howpublished = {ML4H 2022 extended abstract; arXiv preprint arXiv:2211.07579},
+  year         = {2022}
+}
+
+@misc{qiang2024ecgmamba,
+  author       = {Qiang, Y. and Dong, X. and Liu, X. and Yang, Y. and Fang, Y. and Dou, J.},
+  title        = {{ECGMamba}: Towards Efficient {ECG} Classification with {BiSSM}},
+  howpublished = {arXiv preprint arXiv:2406.10098},
+  year         = {2024}
+}
+
+@article{jiang2025ecgmamba,
+  author  = {Jiang, H. and Mutahira, H. and Wei, S. and Muhammad, M. S.},
+  title   = {{ECG-Mamba}: Cardiac Abnormality Classification With Non-Uniform-Mix Augmentation on 12-Lead {ECGs}},
+  journal = {IEEE Journal of Translational Engineering in Health and Medicine},
+  volume  = {13},
+  pages   = {461--470},
+  year    = {2025},
+  doi     = {10.1109/JTEHM.2025.3613609}
+}
+
+@article{cetintas2026msca,
+  author  = {{\c{C}}etinta{\c{s}}, Dilber},
+  title   = {{MSCA-Mamba}: A Compact Multi-Scale {Mamba} Network for Multi-Label {ECG} Classification},
+  journal = {Diagnostics},
+  volume  = {16},
+  number  = {19},
+  pages   = {3135},
+  year    = {2026},
+  doi     = {10.3390/diagnostics16193135}
+}
+
+@article{wang2026s4ecg,
+  author  = {Wang, Tiezhi and Haverkamp, Wilhelm and Strodthoff, Nils},
+  title   = {Multi-Window Temporal Analysis for Enhanced Arrhythmia Classification: Leveraging Long-Range Dependencies in Electrocardiogram Signals},
+  journal = {Physiological Measurement},
+  volume  = {47},
+  number  = {1},
+  pages   = {015010},
+  year    = {2026},
+  doi     = {10.1088/1361-6579/ae3937}
+}
+
+@misc{morel2026drnet,
+  author       = {Morel, B. and Ruiperez-Campillo, S. and Streich, A. P. and Vogt, J. E. and Hofmann, T.},
+  title        = {{DR-net-Mamba}: Selective State-Space Modeling for Long-Range {ECG} Time-Series Denoising},
+  howpublished = {arXiv preprint arXiv:2609.35634},
+  year         = {2026}
+}
+
+% ============================ Baseline architectures (standard references, not re-verified) =================
+
+@inproceedings{he2016resnet,
+  author    = {He, K. and Zhang, X. and Ren, S. and Sun, J.},
+  title     = {Deep Residual Learning for Image Recognition},
+  booktitle = {Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)},
+  pages     = {770--778},
+  year      = {2016},
+  doi       = {10.1109/CVPR.2016.90}
+}
+
+@misc{bai2018tcn,
+  author       = {Bai, S. and Kolter, J. Z. and Koltun, V.},
+  title        = {An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling},
+  howpublished = {arXiv preprint arXiv:1803.01271},
+  year         = {2018}
+}
+
+@inproceedings{vaswani2017attention,
+  author    = {Vaswani, A. and Shazeer, N. and Parmar, N. and Uszkoreit, J. and Jones, L. and Gomez, A. N. and Kaiser, {\L}. and Polosukhin, I.},
+  title     = {Attention Is All You Need},
+  booktitle = {Adv. Neural Inf. Process. Syst. (NeurIPS)},
+  year      = {2017},
+  note      = {arXiv:1706.03762}
+}
+
+@article{hochreiter1997lstm,
+  author  = {Hochreiter, S. and Schmidhuber, J.},
+  title   = {Long Short-Term Memory},
+  journal = {Neural Computation},
+  volume  = {9},
+  number  = {8},
+  pages   = {1735--1780},
+  year    = {1997},
+  doi     = {10.1162/neco.1997.9.8.1735}
+}
+
+@article{schuster1997bidirectional,
+  author  = {Schuster, M. and Paliwal, K. K.},
+  title   = {Bidirectional Recurrent Neural Networks},
+  journal = {IEEE Transactions on Signal Processing},
+  volume  = {45},
+  number  = {11},
+  pages   = {2673--2681},
+  year    = {1997},
+  doi     = {10.1109/78.650093}
+}
+
+% ============================ Losses, calibration, statistics ===============================================
+
+@inproceedings{ridnik2021asl,
+  author    = {Ridnik, T. and Ben-Baruch, E. and Zamir, N. and Noy, A. and Friedman, I. and Protter, M. and Zelnik-Manor, L.},
+  title     = {Asymmetric Loss for Multi-Label Classification},
+  booktitle = {Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {82--91},
+  year      = {2021},
+  doi       = {10.1109/ICCV48922.2021.00015}
+}
+
+@inproceedings{lin2017focal,
+  author    = {Lin, T.-Y. and Goyal, P. and Girshick, R. and He, K. and Doll{\'a}r, P.},
+  title     = {Focal Loss for Dense Object Detection},
+  booktitle = {Proc. IEEE Int. Conf. Comput. Vis. (ICCV)},
+  pages     = {2980--2988},
+  year      = {2017}
+}
+
+@incollection{platt1999,
+  author    = {Platt, J. C.},
+  title     = {Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods},
+  booktitle = {Advances in Large Margin Classifiers},
+  publisher = {MIT Press},
+  pages     = {61--74},
+  year      = {1999}
+}
+
+@inproceedings{guo2017calibration,
+  author    = {Guo, C. and Pleiss, G. and Sun, Y. and Weinberger, K. Q.},
+  title     = {On Calibration of Modern Neural Networks},
+  booktitle = {Proc. 34th Int. Conf. Mach. Learn. (ICML)},
+  series    = {PMLR},
+  volume    = {70},
+  pages     = {1321--1330},
+  year      = {2017}
+}
+
+@article{holm1979,
+  author  = {Holm, S.},
+  title   = {A Simple Sequentially Rejective Multiple Test Procedure},
+  journal = {Scandinavian Journal of Statistics},
+  volume  = {6},
+  pages   = {65--70},
+  year    = {1979}
+}
+
+@book{efron1993bootstrap,
+  author    = {Efron, B. and Tibshirani, R.},
+  title     = {An Introduction to the Bootstrap},
+  publisher = {Chapman \& Hall},
+  year      = {1993}
+}
+
+% ============================ Clinical alarm fatigue ========================================================
+
+@article{drew2014alarm,
+  author  = {Drew, B. J. and Harris, P. and {Z{\`e}gre-Hemsey}, J. K. and Mammone, T. and Schindler, D. and Salas-Boni, R. and Bai, Y. and Tinoco, A. and Ding, Q. and Hu, X.},
+  title   = {Insights into the Problem of Alarm Fatigue with Physiologic Monitor Devices: A Comprehensive Observational Study of Consecutive Intensive Care Unit Patients},
+  journal = {PLOS ONE},
+  volume  = {9},
+  number  = {10},
+  pages   = {e110274},
+  year    = {2014},
+  doi     = {10.1371/journal.pone.0110274}
+}
+
+@inproceedings{clifford2015challenge,
+  author    = {Clifford, Gari D. and Silva, Ikaro and Moody, Benjamin and Li, Qiao and Kella, Danesh and Shahin, Abdullah and Kooistra, Tristan and Perry, Diane and Mark, Roger G.},
+  title     = {The {PhysioNet}/Computing in Cardiology Challenge 2015: Reducing False Arrhythmia Alarms in the {ICU}},
+  booktitle = {2015 Computing in Cardiology Conference (CinC)},
+  pages     = {273--276},
+  year      = {2015},
+  doi       = {10.1109/CIC.2015.7408639}
+}
+
+@article{clifford2016falsealarm,
+  author  = {Clifford, G. D. and Silva, I. and Moody, B. and Li, Q. and Kella, D. and Chahin, A. and Kooistra, T. and Perry, D. and Mark, R. G.},
+  title   = {False alarm reduction in critical care},
+  journal = {Physiological Measurement},
+  volume  = {37},
+  number  = {8},
+  pages   = {E5--E23},
+  year    = {2016}
+}
