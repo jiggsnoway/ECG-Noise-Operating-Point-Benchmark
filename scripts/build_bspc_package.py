@@ -213,7 +213,7 @@ Corresponding author e-mail: \texttt{%(email)s}
 \end{center}
 \vspace{6pt}
 
-This supplement accompanies the main article. Appendix~S1 gives the full per-class sensitivity at the frozen
+Appendix~S1 gives the full per-class sensitivity at the frozen
 thresholds (Table~S1), Appendix~S2 the two Fold-9 protocol checks (Tables~S2 and~S3), and Appendix~S3 the
 reproducibility audit trail, including the Fold-10 and Georgia G12EC audit-log records.
 """
@@ -341,7 +341,7 @@ COVER_LETTER = [
     "the held-out fold under an internally pre-specified 17-test plan. This signal-quality question, studied at "
     "a fixed clinical operating point, falls within the journal's scope.",
     "",
-    "The main findings are these. At -6 dB, BiMamba-2 and ResNet18-1D had the same macro-AUROC, yet BiMamba-2 "
+    "At -6 dB, BiMamba-2 and ResNet18-1D had the same macro-AUROC, yet BiMamba-2 "
     "produced significantly more false alarms at the frozen thresholds, because noise shifted its scores. "
     "Noise-aware training reduced heavy-noise false alarms in every architecture and mattered more than the "
     "choice of model. We then built a reference-free signal-quality estimator that selects noise-matched "
