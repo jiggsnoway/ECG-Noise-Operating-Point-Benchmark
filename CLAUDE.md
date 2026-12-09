@@ -60,6 +60,11 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe scripts\build_manuscript_pdf.py           # 8C: TinyTeX (%APPDATA%\TinyTeX) pdflatex->bibtex->2x pdflatex in a temp dir
 #   -> manuscript/main.pdf + ECG_Noise_Robustness_Benchmark_Paper.pdf (both git-ignored); exit 1 on errors/undefined refs/overfull >10pt
 
+# Phase 9B.1 (D-64 draft, Fold 9 only, no Fold-10, no external data): blind SQI estimator + Fold-9 routing gate
+.\.venv\Scripts\python.exe -u -m experiments.train_blind_sqi *> logs\phase9b1_train_sqi.log   # -> results/sqi/
+.\.venv\Scripts\python.exe -m experiments.eval_blind_sqi_fold9   # -> results/tables/phase9b1_val_blind_sqi_*, results/sqi/fold9_snr_thresholds.json
+# Phase 9B.2 ONLY after PI sign-off of D-64 + public push: experiments.eval_external_georgia --data-dir <G12EC> --allow-external-eval
+
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2
 

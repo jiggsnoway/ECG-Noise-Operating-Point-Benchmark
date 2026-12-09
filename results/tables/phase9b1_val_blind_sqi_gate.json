@@ -1,0 +1,37 @@
+{
+  "criteria": {
+    "G1_clean_far_margin": 0.01,
+    "G2_min_macro_sens": 0.93,
+    "G3_bimamba2_far_and_sd": true,
+    "G4_oracle_gap": 0.02
+  },
+  "G1_clean_far": {
+    "resnet1d18": true,
+    "bilstm": true,
+    "tcn": true,
+    "transformer1d": true,
+    "s4d": true,
+    "bimamba2": true
+  },
+  "G2_sensitivity": {
+    "resnet1d18": true,
+    "bilstm": true,
+    "tcn": true,
+    "transformer1d": true,
+    "s4d": true,
+    "bimamba2": true
+  },
+  "G3_bimamba2": {
+    "far_lower": true,
+    "seed_sd_not_higher": true
+  },
+  "G4_oracle_gap_informational": {
+    "resnet1d18": true,
+    "bilstm": true,
+    "tcn": true,
+    "transformer1d": true,
+    "s4d": true,
+    "bimamba2": true
+  },
+  "GO": true
+}
