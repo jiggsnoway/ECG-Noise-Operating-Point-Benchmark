@@ -1,7 +1,7 @@
 """Copy the generated Phase 7 figures and LaTeX tables into the standalone ``manuscript/`` bundle (Phase 8).
 
-Figures ``results/figures/fig1..fig5*.pdf`` are copied byte-for-byte to ``manuscript/figures/``.
-Tables ``results/tables/latex/tab1..tab5*.tex`` are copied to ``manuscript/tables/`` with ONE deterministic
+Figures ``results/figures/fig1..fig6*.pdf`` are copied byte-for-byte to ``manuscript/figures/``.
+Tables ``results/tables/latex/tab1..tab6*.tex`` are copied to ``manuscript/tables/`` with ONE deterministic
 adaptation for the two-column ``IEEEtran`` layout: every ``tabular`` is wrapped in
 ``\\begin{adjustbox}{max width=\\textwidth} ... \\end{adjustbox}`` (shrinks only when wider than the page),
 and a provenance header is prepended. Cell contents are never touched, and the sources under
@@ -31,6 +31,7 @@ FIGURES = [
     "fig3_single_noise_and_calibration.pdf",
     "fig4_pareto_efficiency.pdf",
     "fig5_confirmatory_forest.pdf",
+    "fig6_external_georgia.pdf",          # Phase 9B.2 (D-65): Georgia G12EC, separate cohort
 ]
 TABLES = [
     "tab1_confirmatory_d60.tex",
@@ -38,12 +39,14 @@ TABLES = [
     "tab3_ablations_and_oracle.tex",
     "tab4_deployment_profile.tex",
     "tab5_posthoc_exploratory.tex",
+    "tab6_external_georgia.tex",          # Phase 9B.2 (D-65): Georgia G12EC, separate cohort
 ]
 HEADER = ("% synced from results/tables/latex/{name} by scripts/sync_manuscript_assets.py; do not edit by hand.\n"
           "% Only change vs the source: layout wrapper ({wrap}); cell contents untouched.\n")
 # Wide tables (many columns, tiny source font) are set with tighter column padding and scaled to the full text
 # width so that they stay readable in the two-column layout; the others only shrink if wider than the page.
-FULL_WIDTH = {"tab1_confirmatory_d60.tex", "tab2_fold10_6models.tex", "tab4_deployment_profile.tex"}
+FULL_WIDTH = {"tab1_confirmatory_d60.tex", "tab2_fold10_6models.tex", "tab4_deployment_profile.tex",
+              "tab6_external_georgia.tex"}
 
 
 def adapt_table(src_text: str, name: str) -> str:

@@ -63,9 +63,12 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 # Phase 9B.1 (D-64 draft, Fold 9 only, no Fold-10, no external data): blind SQI estimator + Fold-9 routing gate
 .\.venv\Scripts\python.exe -u -m experiments.train_blind_sqi *> logs\phase9b1_train_sqi.log   # -> results/sqi/
 .\.venv\Scripts\python.exe -m experiments.eval_blind_sqi_fold9   # -> results/tables/phase9b1_val_blind_sqi_*, results/sqi/fold9_snr_thresholds.json
-# Phase 9B.2 ONLY after the public push of the D-64 commit (D-64 approved 2026-12-09); each runs ONCE:
-#   .\.venv\Scripts\python.exe -u -m experiments.eval_external_georgia --data-dir <G12EC dir> --allow-external-eval   # locks checked first; 1 line in logs/external_eval_audit.log
-#   .\.venv\Scripts\python.exe -m experiments.phase9b_external_stats   # -> results/tables/phase9b2_external_*
+# Phase 9B.2: DONE 2026-12-09 (D-65). The single audited Georgia run at a9d802c is USED UP: NEVER re-run --allow-external-eval.
+#   logs/external_eval_audit.log = docs/external_eval_audit_record.txt (1 line, sha 834aceb7...f34e); check it with the Fold-10 log at every gate.
+#   Read-only over results/external/georgia/ (git-ignored):
+#   .\.venv\Scripts\python.exe -m experiments.phase9b_external_stats    # -> results/tables/phase9b2_external_{confirmatory,summary,sensitivity}.*
+#   .\.venv\Scripts\python.exe -m experiments.phase9b_external_tables --vram-log logs\phase9b2_vram.log   # -> phase9b2_external_{6models,cohort}.csv
+#   .\.venv\Scripts\python.exe -m experiments.generate_phase7_artifacts # also fig6/tab6 (fig1-5, tab1-5 unchanged)
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

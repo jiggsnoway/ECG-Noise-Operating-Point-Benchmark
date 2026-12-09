@@ -317,13 +317,144 @@ def section_deployment() -> list[str]:
     return out
 
 
+EXTERNAL_AUDIT = ROOT / "logs" / "external_eval_audit.log"
+EXTERNAL_RECORD = ROOT / "docs" / "external_eval_audit_record.txt"
+E_NAME = {"ResNet18-1D": "ResNet18-1D", "BiLSTM": "Bi-LSTM", "TCN": "TCN", "Transformer-1D": "1D-Transformer",
+          "S4D": "S4D", "BiMamba-2": "BiMamba-2", "bimamba2 vs resnet1d18": "BiMamba-2 NA vs ResNet18-1D NA"}
+
+
+def section_external() -> list[str]:
+    """Section 9B: Georgia G12EC (separate cohort; never mixed with the PTB-XL Fold-10 sections above)."""
+    rec = EXTERNAL_RECORD if EXTERNAL_RECORD.exists() else EXTERNAL_AUDIT
+    sha = hashlib.sha256(rec.read_bytes()).hexdigest()
+    lines = rec.read_text(encoding="utf-8").strip().splitlines()
+    assert len(lines) == 1 and "dataset=georgia_g12ec" in lines[0]
+    commit = lines[0].split("commit=")[1].split()[0]
+    coh = dict(zip(T("phase9b2_external_cohort.csv")["key"], T("phase9b2_external_cohort.csv")["value"]))
+    n = lambda k: int(float(coh[k]))  # noqa: E731
+    g = lambda k: float(coh[k])       # noqa: E731
+    conf = T("phase9b2_external_confirmatory.csv")
+    six = T("phase9b2_external_6models.csv")
+    r5 = T("phase9b2_external_sensitivity.csv")
+    out = ["## 9B. Prospective external validation (Georgia G12EC) and blind SQI routing "
+           "(sources: `results/tables/phase9b2_external_{cohort,confirmatory,6models,summary,sensitivity}.csv`)", "",
+           "Separate cohort: none of these numbers is a PTB-XL Fold-10 result. Protocol frozen and published before "
+           "the download: tag `d64-protocol-lock` (commit `a9d802c`), "
+           "https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock .", "",
+           f"- External seal: `logs/external_eval_audit.log` holds {len(lines)} entry at commit `{commit[:7]}` "
+           f"(clean tree enforced at session start), SHA-256 `{sha}`; tracked copy "
+           "`docs/external_eval_audit_record.txt`.",
+           f"- Cohort: {n('n_headers')} G12EC headers (PhysioNet Challenge 2021 v1.0.3, 500 Hz); excluded "
+           f"{n('short')} records shorter than 10 s and {n('zero_mapped')} with no mapped label (R4); "
+           f"{n('bad_leads')} with missing leads. Primary cohort {n('n_included')} records "
+           f"(R5 broad-STTC cohort {n('n_included_broad_sttc')}).",
+           "- Positives (prevalence): " + ", ".join(f"{c} {n('n_pos_' + c)} ({f3(g('prev_' + c))})" for c in CLASSES)
+           + f"; mean {f3(g('n_labels_per_record_mean'), 2)} labels per record.",
+           f"- Blind SNR estimate on as-recorded Georgia: mean {f3(g('snr_hat_mean__clean'), 1)} dB, median "
+           f"{f3(g('snr_hat_median__clean'), 1)} dB ({f3(100 * g('snr_hat_frac_below_24__clean'), 1)} % below 24 dB); "
+           f"at 0 dB mean {f3(g('snr_hat_mean__mixed_+0dB'), 2)} dB; at −6 dB mean "
+           f"{f3(g('snr_hat_mean__mixed_-6dB'), 2)} dB.",
+           f"- Single audited run: {n('n_runs')} frozen checkpoints x 3 conditions in {f3(g('eval_seconds'), 1)} s; "
+           f"peak GPU memory in use (nvidia-smi, whole device) {n('peak_gpu_memory_used_mib_nvidia_smi')} MiB.",
+           f"- Statistics: B = {int(conf.n_boot.iloc[0])} record-level bootstrap (seed {int(conf.boot_seed.iloc[0])}; "
+           "no patient identifier in G12EC), seed-averaged paired contrasts, Holm within family (E1 6, E2 2, E3 3, "
+           "E4 6 = 17 tests).", ""]
+    meta = json.loads((ROOT / "results" / "sqi" / "blind_sqi_estimator_meta.json").read_text(encoding="utf-8"))
+    acc, nz, tr = meta["fold9"]["overall_7_levels"], meta["fold9"]["overall_noisy_6_levels"], meta["train"]
+    lat = meta["latency_cpu_batch1"]
+    route = T("phase9b1_val_blind_sqi_routing.csv")
+    gate = json.loads((TABLES / "phase9b1_val_blind_sqi_gate.json").read_text(encoding="utf-8"))
+    rb = {p: one(route, model="bimamba2", policy=p, condition="mixed_-6dB") for p in ("clean_locked_cv", "blind_interp")}
+    out += ["### 9B.0 Blind SQI/SNR estimator and Fold-9 routing gate (sources: "
+            "`results/sqi/blind_sqi_estimator_meta.json`, `results/tables/phase9b1_val_blind_sqi_{accuracy,routing,gate}.*`)",
+            "",
+            f"- Estimator: {meta['model']}, {meta['n_features']} reference-free features, trained on PTB-XL Folds "
+            f"{tr['folds']} ({tr['n_records']} records, {tr['n_examples']} examples) with the NSTDB {tr['noise_partition']} "
+            f"partition; clean sentinel {f3(meta['clean_sentinel_db'], 0)} dB.",
+            f"- Fold 9 (val partition, 7 levels): MAE {f3(acc['mae_db'], 2)} dB, R² {f3(acc['r2'])}, n = {acc['n']}; "
+            f"noisy levels only: MAE {f3(nz['mae_db'], 2)} dB, R² {f3(nz['r2'])}. CPU batch-1 latency "
+            f"{f3(lat['median_ms'], 2)} ms (median).",
+            f"- Fold-9 gate (5-fold patient-grouped CV): GO = {gate['GO']}. BiMamba-2 NA −6 dB FAR clean-locked "
+            f"{ms(rb['clean_locked_cv'].far_mean, rb['clean_locked_cv'].far_sd)} (sens "
+            f"{f3(rb['clean_locked_cv'].sens_path_macro_mean)}) → blind-routed "
+            f"{ms(rb['blind_interp'].far_mean, rb['blind_interp'].far_sd)} (sens "
+            f"{f3(rb['blind_interp'].sens_path_macro_mean)}).", ""]
+    out += ["### 9B.1 E1–E4 confirmatory contrasts (Δ = arm A − arm B)", "",
+           "| Test | Arm A (mean ± SD) | Arm B (mean ± SD) | Δ | 95 % CI | p Holm | Verdict |", "|---|---|---|---|---|---|---|"]
+    for _, r in conf.iterrows():
+        one_sided = r["test"] == "one_sided_less"
+        ci = f"(−inf, {f3(r.ci_hi, 3, True)}]" if one_sided else f"[{f3(r.ci_lo, 3, True)}, {f3(r.ci_hi, 3, True)}]"
+        if r["family"] == "E4":
+            verdict = "NI shown" if r.reject_h0 else "NI not shown"
+        else:
+            verdict = "reject H0" if r.reject_h0 else "n.s."
+        out.append(f"| {r.test_id} ({E_NAME[r.architecture]}) | {ms(r.a_mean, r.a_sd)} | {ms(r.b_mean, r.b_sd)} | "
+                   f"{f3(r.delta, 3, True)} | {ci} | {pv(r.p_holm)} | {verdict} |")
+    e1 = conf[conf.family == "E1"]
+    out += ["", f"- E1 range of Δ: {f3(e1.delta.max(), 3, True)} to {f3(e1.delta.min(), 3, True)}; "
+            f"{int(e1.reject_h0.sum())}/6 rejected.",
+            f"- E3 realised macro pathology sensitivity (routed vs locked, Δ, 95 % CI):"]
+    for _, r in conf[conf.family == "E3"].iterrows():
+        out.append(f"  - {E_NAME[r.architecture]}: {f3(r.sens_a_mean)} vs {f3(r.sens_b_mean)}, "
+                   f"Δ {f3(r.delta_sens, 3, True)} [{f3(r.delta_sens_ci_lo, 3, True)}, {f3(r.delta_sens_ci_hi, 3, True)}]")
+    out += ["", "### 9B.2 Six architectures on Georgia (mean ± SD over seeds; FAR macro over MI/STTC/CD/HYP)", "",
+            "| Model | Regime | AUROC as-rec. | AUROC −6 dB | locked FAR as-rec. | locked FAR −6 dB | routed FAR as-rec. "
+            "| routed FAR −6 dB | oracle FAR@95% −6 dB | sens locked as-rec. | sens locked −6 dB | sens routed −6 dB |",
+            "|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for reg in ("clean", "noise_aware"):
+        for m in MODELS:
+            c0 = one(six, model=m, regime=reg, condition="clean")
+            c6 = one(six, model=m, regime=reg, condition="mixed_-6dB")
+            na = reg == "noise_aware"
+            out.append(" | ".join([
+                f"| {NAME[m]}", "NA" if na else "clean", ms(c0.auroc_macro_mean, c0.auroc_macro_sd),
+                ms(c6.auroc_macro_mean, c6.auroc_macro_sd), ms(c0.clean_locked_far_mean, c0.clean_locked_far_sd),
+                ms(c6.clean_locked_far_mean, c6.clean_locked_far_sd),
+                ms(c0.blind_routed_far_mean, c0.blind_routed_far_sd) if na else "—",
+                ms(c6.blind_routed_far_mean, c6.blind_routed_far_sd) if na else "—",
+                ms(c6.oracle_georgia_far_mean, c6.oracle_georgia_far_sd), f3(c0.clean_locked_sens_macro_mean),
+                f3(c6.clean_locked_sens_macro_mean), f3(c6.blind_routed_sens_macro_mean) if na else "—"]) + " |")
+    na6 = six[(six.regime == "noise_aware") & (six.condition == "mixed_-6dB")]
+    cl6 = six[(six.regime == "clean") & (six.condition == "mixed_-6dB")]
+    all0 = six[six.condition == "clean"]
+    out += ["", f"- Clean-trained −6 dB clean-locked FAR range: {f3(cl6.clean_locked_far_mean.min())} to "
+            f"{f3(cl6.clean_locked_far_mean.max())}; noise-aware: {f3(na6.clean_locked_far_mean.min())} to "
+            f"{f3(na6.clean_locked_far_mean.max())}; noise-aware blind-routed: {f3(na6.blind_routed_far_mean.min())} "
+            f"to {f3(na6.blind_routed_far_mean.max())}.",
+            f"- As-recorded macro-AUROC range over all 12 arms: {f3(all0.auroc_macro_mean.min())} to "
+            f"{f3(all0.auroc_macro_mean.max())}; as-recorded clean-locked pathology sensitivity range: "
+            f"{f3(all0.clean_locked_sens_macro_mean.min())} to {f3(all0.clean_locked_sens_macro_mean.max())}; "
+            f"as-recorded clean-locked FAR range: {f3(all0.clean_locked_far_mean.min())} to "
+            f"{f3(all0.clean_locked_far_mean.max())}.",
+            f"- Noise-aware −6 dB blind-routed pathology sensitivity range: {f3(na6.blind_routed_sens_macro_mean.min())} "
+            f"to {f3(na6.blind_routed_sens_macro_mean.max())}; Georgia oracle FAR@95% range "
+            f"{f3(na6.oracle_georgia_far_mean.min())} to {f3(na6.oracle_georgia_far_mean.max())}.",
+            "", "### 9B.3 R5 broad-STTC sensitivity map (secondary; noise-aware, −6 dB)", ""]
+    r5_6 = r5[r5.condition == "mixed_-6dB"]
+    for _, r in r5_6.iterrows():
+        out.append(f"- {E_NAME[r.architecture]}: clean-locked {f3(r.clean_locked_far_mean)} (sens "
+                   f"{f3(r.clean_locked_sens_macro_mean)}), blind-routed {f3(r.blind_routed_far_mean)} (sens "
+                   f"{f3(r.blind_routed_sens_macro_mean)}).")
+    prim = T("phase9b2_external_summary.csv")
+    j = prim.merge(r5, on=["model", "condition"], suffixes=("", "_r5"))
+    j6 = j[j.condition == "mixed_-6dB"]
+    dfar = max((j6[f"{p}_far_mean"] - j6[f"{p}_far_mean_r5"]).abs().max() for p in ("clean_locked", "blind_routed"))
+    dsen = max((j6[f"{p}_sens_macro_mean"] - j6[f"{p}_sens_macro_mean_r5"]).abs().max()
+               for p in ("clean_locked", "blind_routed"))
+    out += [f"- R5 cohort n = {int(r5.n_mean.iloc[0])}; STTC prevalence {f3(r5.prev_STTC_mean.iloc[0])} "
+            f"(primary map {f3(g('prev_STTC'))}).",
+            f"- Largest |R5 − primary| change at −6 dB (noise-aware, clean-locked and blind-routed): FAR {f3(dfar)}, "
+            f"pathology sensitivity {f3(dsen)}.", ""]
+    return out
+
+
 def build() -> str:
     lines = ["# MANUSCRIPT NUMBERS — script-generated, do not edit by hand", "",
              "Generated by `python -m experiments.make_manuscript_numbers` from committed tables; regenerated and "
              "compared by `tests/test_phase7_artifacts.py`. Quote numbers from here (or the cited CSV), never from "
              "memory. Exploratory results are labelled as such.", ""]
     for f in (section_provenance, section_cohort, section_confirmatory, section_six_models, section_exploratory,
-              section_threshold_shift, section_calibration, section_warmup, section_500hz, section_deployment):
+              section_threshold_shift, section_calibration, section_warmup, section_500hz, section_deployment, section_external):
         lines += f()
     return "\n".join(lines)
 

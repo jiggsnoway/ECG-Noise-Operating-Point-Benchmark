@@ -102,8 +102,8 @@ the classes at equal sensitivity, whereas \fartau{} asks how many false alarms t
 produce once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) equalled
 that of ResNet18-1D (0.564). The shift error, \fartau{} minus oracle \faroracle{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
 +0.015 for the 1D-Transformer, +0.021 for S4D and +0.066 for the Bi-LSTM. The BiMamba-2 deficit in F1 is
-therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data, not worse
-ranking. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
+therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data; its ranking
+was as good as ResNet18-1D's. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
 BiMamba-2 flagged MI, STTC and CD with sensitivity 0.978, 0.980 and 0.979, above the 0.95 target, and the
 excess sensitivity was paid for in false alarms. Locking thresholds on mixed-SNR Fold 9 instead of clean
 Fold 9 reduced the BiMamba-2 $-$6\,dB false-alarm rate (mixed-SNR-locked FAR) only to 0.647.
@@ -134,8 +134,8 @@ Clean training produced a different failure. At $-$6\,dB, clean-trained models l
 (0.374--0.549); all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP
 sensitivity in a seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
 \fartau{} of the clean-trained models (0.715), but only because it also missed disease: STTC 0.873, CD 0.893 and
-HYP 0.567. Its low false-alarm rate is a silent-miss mode, not robustness, which is why sensitivity must be
-read with every \fartau{} value.
+HYP 0.567. Its low false-alarm rate reflects missed disease, which is why sensitivity must be read with every
+\fartau{} value.
 
 Band-pass filtering did not substitute for noise-aware training. Training clean models on band-passed
 inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory X5:
@@ -180,3 +180,63 @@ Two protocol checks used Fold 9 only (Appendix~\ref{app:checks}). Extending the 
 5 or 8 epochs gave no consistent change ($-$6\,dB \fartau{} 0.627, 0.603 and 0.665), so the shared warmup cap
 did not disadvantage it. A 500\,Hz probe showed that BiMamba-2 at 5,000 samples per lead does not fit at
 batch size 64 on the 6\,GB GPU, so a 500\,Hz arm could not be run under equal treatment.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Prospective external validation on Georgia G12EC}
+\label{sec:res:georgia}
+
+% Georgia floats: a separate cohort, kept apart from the Fold-10 tables and figures above
+\input{tables/tab6_external_georgia}
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig6_external_georgia.pdf}
+  \caption{Prospective zero-shot validation on Georgia G12EC (separate cohort; protocol published before the
+  download). (a) Macro FAR at $-$6\,dB for the six noise-aware architectures under clean-locked thresholds
+  (\fartau{}), blind SQI-routed thresholds and the in-sample Georgia oracle \faroracle{}, with clean-trained
+  models at clean-locked thresholds for reference (mean $\pm$ seed SD). (b) The 17 E1--E4 confirmatory contrasts
+  with record-bootstrap 95\% CIs ($B = 2000$) and Holm-adjusted $p$-values; the dashed line marks the E4
+  non-inferiority margin.}
+  \label{fig:georgia}
+\end{figure*}
+
+The results in this subsection come from another hospital and another label vocabulary, so they are reported
+separately from the Fold-10 results. Of the 10,344 Georgia recordings, 46 were shorter than
+10\,s and 1,650 had no code in the crosswalk, which left 8,064 records for the primary analysis (8,648 under the
+R5 map). Prevalence differed from PTB-XL: STTC 0.503, CD 0.276, HYP 0.266, NORM 0.215 and MI 0.001. The MI value
+rests on 7 positive records, so MI sensitivity, and the macro sensitivity that includes it, is imprecise. The
+audited run of 36 checkpoints under three conditions took 1126.5\,s, with at most 1879\,MiB of GPU memory in use.
+
+\textit{Domain shift.} On as-recorded Georgia ECGs, macro-AUROC ranged from 0.781 to 0.808 across the twelve
+architecture--regime combinations (Table~\ref{tab:georgia}), against 0.894 to 0.909 on clean Fold 10. The
+clean-locked thresholds no longer delivered their intended sensitivity: realised pathology sensitivity was 0.885
+to 0.910, and \fartau{} was 0.549 to 0.606, compared with 0.382 to 0.442 on clean Fold 10. The blind estimator
+placed as-recorded Georgia ECGs at a mean of 19.1\,dB, well below the 30\,dB clean sentinel, so it treated real
+recordings from this hospital as mildly noisy.
+
+\textit{E1 was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \fartau{} by between
+0.047 (S4D) and 0.210 (TCN), with Holm $p = 0.003$ in every case (Fig.~\ref{fig:georgia}). Clean-trained models
+flagged most records at $-$6\,dB (\fartau{} 0.743 to 0.965). Clean-trained S4D had the lowest of these values
+because its sensitivity also dropped, to 0.831, the same silent-miss pattern seen on Fold 10.
+
+\textit{E2 replicated the Fold-10 architecture result.} At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D had
+the same macro-AUROC (0.765 vs 0.765; Holm $p = 0.998$), while BiMamba-2 had the higher \fartau{} (0.771 vs 0.698;
+$\Delta$ +0.073, 95\% CI [+0.069, +0.077], Holm $p = 0.002$). The difference points the same way as F1 on
+Fold 10 ($\Delta$ +0.1179) and is smaller. BiMamba-2 again had the largest seed spread (SD 0.079 vs 0.011).
+
+\textit{E3: blind routing lowered heavy-noise false alarms and cost sensitivity.} Routing by the estimated SNR
+lowered $-$6\,dB FAR from 0.771 to 0.666 for BiMamba-2 ($\Delta$ $-$0.105), from 0.754 to 0.643 for TCN ($\Delta$
+$-$0.112) and from 0.698 to 0.658 for ResNet18-1D ($\Delta$ $-$0.040), with Holm $p = 0.003$ in each case, and it
+reduced the BiMamba-2 seed SD from 0.079 to 0.010. On Fold 9, routed thresholds had kept sensitivity at the target
+(0.953 for BiMamba-2). On Georgia they did not: realised pathology sensitivity fell from 0.956 to 0.911 for
+BiMamba-2, from 0.973 to 0.937 for TCN and from 0.931 to 0.906 for ResNet18-1D. Part of the FAR reduction was
+therefore paid for with missed disease. The same trade explains why routed FAR could fall below the Georgia
+oracle \faroracle{} (0.658 vs 0.734 for ResNet18-1D): the oracle holds sensitivity at exactly 0.95.
+
+\textit{E4 was supported for all six architectures.} On as-recorded ECGs, routing changed FAR by between
+$-$0.004 and +0.006, and every one-sided upper bound stayed below the +0.02 margin (Holm $p = 0.003$). Routing
+therefore did not add false alarms when no noise was added, even though the estimator rated these recordings
+below the clean sentinel.
+
+\textit{R5 sensitivity analysis.} Under the broad STTC map (8,648 records, STTC prevalence 0.577), no noise-aware
+$-$6\,dB FAR changed by more than 0.005 and no pathology sensitivity by more than 0.002, so no conclusion changed.

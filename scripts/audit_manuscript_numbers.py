@@ -46,6 +46,10 @@ SOURCES = [
     "configs/base_noise_aware.yaml",                # noise-aware regime, FA-loss params, schedule
     "experiments/hpo.py",                           # shared HPO search space
     "docs/literature_review.md",                    # literature values quoted in Related Work
+    "results/tables/latex/tab6_external_georgia.tex",   # Phase 9B.2 Georgia table (separate cohort)
+    "results/tables/phase9b2_external_cohort.csv",      # Georgia cohort accounting
+    "results/sqi/blind_sqi_estimator_meta.json",        # blind SQI estimator (Folds 1-8 training counts)
+    "configs/external/georgia_snomed_map.yaml",         # D-64 label crosswalk
 ]
 
 # Headline claims: each token must appear in the manuscript prose and verbatim in MANUSCRIPT_NUMBERS.md.
@@ -64,7 +68,24 @@ HEADLINES = {
     "FA-loss calibration intercept / mean P": ["1.145", "1.125", "1.096", "0.414", "0.394", "0.392", "0.259"],
     "deployment latency": ["4.45", "5.38", "31.37", "0.080", "2.739", "4.03", "243.50", "87.5"],
     "cohort and bootstrap": ["2146", "1917", "2158", "1877", "513", "2000"],
+    # Phase 9B.2 (D-65): Georgia G12EC, a separate cohort (MANUSCRIPT_NUMBERS.md section 9B)
+    "9B cohort accounting": ["10344", "46", "1650", "8064", "8648"],
+    "9B E1 range (NA - clean, -6 dB FAR)": ["0.047", "0.210"],
+    "9B E2 BiMamba-2 NA - ResNet18-1D NA": ["0.771", "0.698", "+0.073", "+0.069", "+0.077", "0.998"],
+    "9B E3 routed - locked FAR, -6 dB": ["0.105", "0.112", "0.040", "0.666", "0.643", "0.658"],
+    "9B E3 realised sensitivity": ["0.956", "0.911", "0.973", "0.937", "0.931", "0.906"],
+    "9B as-recorded transfer": ["0.781", "0.808", "0.885", "0.910", "0.549", "0.606"],
+    "9B blind estimator": ["2.22", "0.928", "19.70", "0.662", "0.544", "0.953"],
 }
+EXTERNAL_AUDIT_LOG = ROOT / "logs" / "external_eval_audit.log"
+EXTERNAL_RECORD = ROOT / "docs" / "external_eval_audit_record.txt"
+EXTERNAL_SHA256 = "834aceb72f0f495b04989f7124fdcfcb449f84d036c6a19daef4c0661c26f34e"
+PROTOCOL_COMMIT = "a9d802c1ac494631e4da066a68ef1779a9b8528c"
+REPO_URL = "https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark"
+RELEASE_URL = REPO_URL + "/releases/tag/d64-protocol-lock"
+# file -> URLs that must appear in it (comments ignored)
+URL_REQUIREMENTS = {"main.tex": [REPO_URL], "sections/07_appendix.tex": [REPO_URL],
+                    "sections/03_methods.tex": [RELEASE_URL], "sections/05_discussion.tex": [RELEASE_URL]}
 
 PLACEHOLDER_RE = re.compile(r"\bNaN\b|TODO_NUMBER|\bTBD\b|\?\?")
 AUTHOR_PLACEHOLDER_RE = re.compile(r"(?:[A-Z]+\\_)*PLACEHOLDER|AUTHOR~NAME~\d|AFFILIATION\\_\d|MONTH DD, YYYY")
@@ -276,6 +297,37 @@ def check_seal() -> list[str]:
     return errors
 
 
+def check_external_seal() -> list[str]:
+    """Phase 9B.2: the Georgia audit log holds one clean entry at the protocol commit, matches its tracked copy
+    byte for byte, and has the recorded SHA-256."""
+    errors = []
+    if not EXTERNAL_RECORD.exists():
+        return ["docs/external_eval_audit_record.txt missing"]
+    rec = EXTERNAL_RECORD.read_bytes()
+    if hashlib.sha256(rec).hexdigest() != EXTERNAL_SHA256:
+        errors.append("docs/external_eval_audit_record.txt SHA-256 changed")
+    lines = rec.decode("utf-8").splitlines()
+    if len(lines) != 1 or f"commit={PROTOCOL_COMMIT}" not in lines[0] or "dataset=georgia_g12ec" not in lines[0]:
+        errors.append("external audit record is not a single georgia_g12ec entry at the protocol commit")
+    if EXTERNAL_AUDIT_LOG.exists() and EXTERNAL_AUDIT_LOG.read_bytes() != rec:
+        errors.append("logs/external_eval_audit.log differs from docs/external_eval_audit_record.txt")
+    return errors
+
+
+def check_urls() -> list[str]:
+    """Live repository / protocol-release URLs present; the old 'upon publication' availability text is gone."""
+    errors = []
+    for rel, urls in URL_REQUIREMENTS.items():
+        text = strip_comments((MS / rel).read_text(encoding="utf-8"))
+        for u in urls:
+            if f"\\url{{{u}}}" not in text:
+                errors.append(f"{rel}: missing \\url{{{u}}}")
+    for f in [MS / "main.tex"] + sorted((MS / "sections").glob("*.tex")):
+        if re.search(r"upon\s+publication", strip_comments(f.read_text(encoding="utf-8")), re.I):
+            errors.append(f"{f.relative_to(MS)}: placeholder availability text ('upon publication')")
+    return errors
+
+
 ABSTRACT_MAX_WORDS = 250
 
 
@@ -342,6 +394,9 @@ def run() -> tuple[bool, dict]:
     checks["unverified_bib"] = [f"references.bib: {k} still flagged TODO_VERIFY_BIB" for k in sorted(todo)]
     # Phase 9A (D-63): FAR terminology and pre-specification wording; abstract length
     checks["terminology"] = check_terminology()
+    # Phase 9B.2 (D-65): Georgia external seal and live GitHub URLs
+    checks["external_seal"] = check_external_seal()
+    checks["urls"] = check_urls()
     report["checks"] = checks
     report["cited_keys"] = cited
     report["todo_verify_bib"] = todo

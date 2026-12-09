@@ -100,6 +100,7 @@ an exact (line-ending-normalised) match.
 | `fig3_single_noise_and_calibration` | single-artifact FAR; ECE and slope vs SNR; FA probability shift | `phase6_test_6models.csv`, `phase6_test_diag_calibration.csv` | `generate_phase7_artifacts` |
 | `fig4_pareto_efficiency` | −6 dB FAR / AUROC vs GPU batch-1 latency | `phase6_test_6models.csv`, `phase7_deployment_profile.csv` | `generate_phase7_artifacts` |
 | `fig5_confirmatory_forest` | the 17 D-60 confirmatory contrasts | `phase6_test_confirmatory.csv` | `generate_phase7_artifacts` |
+| `fig6_external_georgia` | GEORGIA G12EC (separate cohort): (a) -6 dB clean-locked vs blind-routed vs Georgia oracle FAR, (b) E1-E4 forest | `phase9b2_external_6models.csv`, `phase9b2_external_confirmatory.csv` | `phase9b_external_tables`, then `generate_phase7_artifacts` |
 
 ### LaTeX tables (`results/tables/latex/`, booktabs)
 | Artifact | Content | Source tables | Command |
@@ -109,6 +110,7 @@ an exact (line-ending-normalised) match.
 | `tab3_ablations_and_oracle.tex` | FA loss (F4), band-pass training (X5), frozen vs oracle thresholds | `phase6_test_confirmatory.csv`, `phase6_test_exploratory.csv`, `phase6_test_diag_oracle.csv` | `generate_phase7_artifacts` |
 | `tab4_deployment_profile.tex` | params, checkpoint, GPU/CPU latency, VRAM, training cost | `phase7_deployment_profile.csv` (+ `_meta.json`) | `profile_deployment`, then `generate_phase7_artifacts` |
 | `tab5_posthoc_exploratory.tex` | EXPLORATORY: SNR-matched Fold-9 thresholds; FA-model recalibration | `phase7_test_posthoc_exploratory.csv` | `phase7_posthoc_check`, then `generate_phase7_artifacts` |
+| `tab6_external_georgia.tex` | GEORGIA G12EC: 6 models x 2 regimes, AUROC, clean-locked / blind-routed / oracle FAR, sensitivity | `phase9b2_external_6models.csv`, `phase9b2_external_cohort.csv` | `phase9b_external_tables`, then `generate_phase7_artifacts` |
 
 ### Result tables (`results/tables/`)
 | Table | Producer | Reads |
@@ -122,6 +124,14 @@ an exact (line-ending-normalised) match.
 | `phase7_val_transformer_warmup.*` | `experiments.phase7_warmup_table` | Fold-9 `val_metrics.json`, `env_meta.json` |
 | `phase7_test_posthoc_exploratory.*` | `experiments.phase7_posthoc_check` | stored `val_preds.npz`, `test_preds.npz`, `thresholds_fold9.json` (read-only) |
 | `phase7_s4d_cpu_profile.*` | `experiments.profile_s4d_cpu` | `final_s4d_noise_aware_bce_s42/best.pt` |
+| `phase9b1_val_blind_sqi_*`, `results/sqi/*` | `experiments.train_blind_sqi`, `experiments.eval_blind_sqi_fold9` | Folds 1-8 / Fold 9 + NSTDB train / val partitions |
+| `phase9b2_external_{confirmatory,summary,sensitivity}.*` | `experiments.phase9b_external_stats` (locked at `a9d802c`) | `results/external/georgia/` (git-ignored, from the single audited run) |
+| `phase9b2_external_{6models,cohort}.csv` | `experiments.phase9b_external_tables --vram-log logs/phase9b2_vram.log` | same saved predictions (descriptive, both regimes) |
+
+Georgia (D-65): `experiments.eval_external_georgia --data-dir data/external/georgia --allow-external-eval` ran once at
+`a9d802c` (refuses a dirty tree; one line in `logs/external_eval_audit.log`, tracked copy
+`docs/external_eval_audit_record.txt`, SHA-256 `834aceb7...f34e`). It must not be re-run. The 20,688 downloaded
+files matched the PhysioNet `SHA256SUMS.txt` manifest.
 
 ### Documents
 | Document | Content |

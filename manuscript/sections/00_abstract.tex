@@ -1,24 +1,24 @@
-% Structured abstract (IEEE JBHI). Numbers: docs/MANUSCRIPT_NUMBERS.md sections 2 and 5.
+% Structured abstract (IEEE JBHI). Numbers: docs/MANUSCRIPT_NUMBERS.md sections 2 and 9B.
 \begin{abstract}
-\textit{Objective:} To test whether rankings by threshold-free AUROC predict false alarms at a fixed
-high-sensitivity operating point when 12-lead ECGs are corrupted by physiological noise, and whether selective
-state-space models (SSMs) lower false alarms. \textit{Methods:} Six architectures (ResNet18-1D, TCN,
-1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses under clean and noise-aware
-regimes with equal tuning budgets and three seeds; MIT-BIH NSTDB noise from a time-disjoint partition was added
-at $-$6 to 24\,dB. The primary endpoint, clean-locked FAR (\fartau{}), is the false-alarm rate at per-class
-thresholds frozen to achieve 95\% sensitivity on clean Fold 9, interpreted jointly with realised test
-sensitivity. An internally pre-specified plan (17 tests, patient-level bootstrap, Holm correction) was applied to
-Fold 10 after a single audited unlock. \textit{Results:} At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D had
-equal macro-AUROC (0.8716 vs 0.8718), yet BiMamba-2 had a higher \fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179,
-95\% CI [+0.0646, +0.1433], Holm $p=0.004$); the primary SSM hypothesis was not supported. Noise-aware training
-lowered $-$6\,dB \fartau{} in all six architectures (by 0.1349 to 0.3041); a false-alarm-asymmetric loss did not.
-Exploratory analyses attributed the BiMamba-2 deficit mostly to threshold shift: its oracle iso-sensitivity
-\faroracle{} (0.566) matched ResNet18-1D (0.564), and Fold-9 SNR-matched thresholds lowered its FAR from 0.686 to
-0.554. \textit{Conclusion:} Under noise, the training regime matters more than the architecture, and equal AUROC
-can hide large false-alarm differences; high-sensitivity ECG decision support should be evaluated at frozen
-operating points under realistic noise.
+\textit{Objective:} To test whether AUROC rankings predict false alarms at a fixed high-sensitivity operating
+point when 12-lead ECGs are noisy, whether selective state-space models (SSMs) reduce those
+alarms, and whether the findings transfer to another hospital. \textit{Methods:} Six architectures (ResNet18-1D,
+TCN, 1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses, clean or with noise, under
+equal tuning budgets and three seeds. Time-disjoint MIT-BIH NSTDB noise was added at $-$6 to 24\,dB. The primary endpoint, clean-locked FAR (\fartau{}), is the false-alarm rate at per-class thresholds frozen
+for 95\% sensitivity on clean validation data. An internally pre-specified 17-test plan was applied once to PTB-XL
+Fold 10. A second 17-test protocol, adding a reference-free signal-quality (SQI) threshold router, was
+published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot. \textit{Results:} At
+$-$6\,dB on Fold 10, noise-aware BiMamba-2 matched ResNet18-1D on macro-AUROC (0.8716 vs 0.8718) but had a higher
+\fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm $p=0.004$), so the SSM hypothesis
+was not supported. Noise-aware training lowered $-$6\,dB \fartau{} in every architecture (by 0.1349 to 0.3041).
+On Georgia, noise-aware training again lowered $-$6\,dB \fartau{} in all six architectures, and BiMamba-2 again
+exceeded ResNet18-1D at equal AUROC ($\Delta$ +0.073). SQI routing lowered $-$6\,dB FAR by 0.040 to 0.112 without
+raising FAR on as-recorded ECGs, but sensitivity fell to 0.906--0.937. \textit{Conclusion:} Under noise,
+training regime matters more than the architecture, equal AUROC can hide large false-alarm differences, and
+thresholds locked at one hospital do not keep their sensitivity at another.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Electrocardiography, false alarms, noise robustness, operating point, PTB-XL, state-space models, Mamba.
+Electrocardiography, external validation, false alarms, noise robustness, operating point, PTB-XL, signal
+quality, state-space models.
 \end{IEEEkeywords}

@@ -2,55 +2,88 @@
 \label{sec:discussion}
 
 \subsection{Principal findings}
-The internally pre-specified test of the SSM hypothesis was negative: under heavy noise, noise-aware BiMamba-2
+The internally pre-specified test of the SSM hypothesis was negative. Under heavy noise, noise-aware BiMamba-2
 produced more false alarms at its clean-locked thresholds than noise-aware ResNet18-1D, although the two ranked
-records equally well. Two confirmatory results were positive and larger than any architecture effect. Noise-aware training
-lowered $-$6\,dB \fartau{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
+records equally well. Two confirmatory results were positive and larger than any architecture effect: noise-aware
+training lowered $-$6\,dB \fartau{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
 non-inferior on clean AUROC. A loss function that penalises false positives did not lower false alarms at its
-locked parameters. In this benchmark, the training regime and the placement of the operating point mattered
-more than the choice of sequence model.
+locked parameters. In this benchmark the training regime and the placement of the operating point mattered more
+than the choice of sequence model. The prospective Georgia evaluation, run under a protocol published before the
+download, reproduced the two main findings at another hospital: noise-aware training lowered heavy-noise false
+alarms in all six architectures, and BiMamba-2 again raised more false alarms than ResNet18-1D at equal AUROC.
 
 \subsection{Why AUROC-based model selection can mislead deployment}
-AUROC is invariant to any monotone transformation of a model's scores. A deployed high-sensitivity system,
-in contrast, depends on where those scores fall relative to a fixed threshold. The exploratory decomposition
-indicates that noise moved BiMamba-2's and TCN's scores relative to their clean-locked thresholds (shift errors
-+0.120 and +0.127), which pushed sensitivity above target and raised false alarms, while ResNet18-1D's operating
-point barely moved (+0.004). Selecting a model by clean or even noisy AUROC, or by an iso-sensitivity
-\faroracle{} that re-tunes thresholds on the evaluation data, would not have revealed this. The
-seed spread points the same way: the BiMamba-2 $-$6\,dB \fartau{} varied far more across seeds (SD 0.099) than
-its AUROC did (SD 0.002), so a single-seed evaluation could have produced either conclusion. Benchmarks
-intended to inform clinical deployment should report operating-point metrics at thresholds frozen on separate
-data, with per-class sensitivity, across graded noise levels and several seeds.
+AUROC is invariant to any monotone transformation of a model's scores, whereas a deployed high-sensitivity system
+depends on where those scores fall relative to a fixed threshold. The exploratory decomposition indicates that
+noise moved BiMamba-2's and TCN's scores relative to their clean-locked thresholds (shift errors +0.120 and
++0.127). That pushed sensitivity above target and raised false alarms, while ResNet18-1D's operating point barely
+moved (+0.004). Model selection by clean or noisy AUROC, or by an iso-sensitivity \faroracle{} that re-tunes
+thresholds on the evaluation data, would have missed this. The seed spread points the same way: BiMamba-2's
+$-$6\,dB \fartau{} varied far more across seeds (SD 0.099) than its AUROC did (SD 0.002), so a single-seed
+evaluation could have produced either conclusion. Georgia showed the same pattern, with equal $-$6\,dB AUROC, a
+higher false-alarm rate and the largest seed spread for BiMamba-2. Benchmarks meant to inform clinical
+deployment should report operating-point metrics at thresholds frozen on separate data, with per-class
+sensitivity, across graded noise levels and several seeds.
+
+\subsection{What transferred across hospitals}
+Three things transferred to Georgia: the benefit of noise-aware training, the ordering of BiMamba-2 and
+ResNet18-1D at equal AUROC, and the safety of SQI routing on recordings without added noise (E4). The clean
+operating point did not transfer. Thresholds locked at 95\% sensitivity on PTB-XL Fold 9 gave 0.885 to 0.910
+sensitivity on as-recorded Georgia ECGs, with false-alarm rates of 0.549 to 0.606, and macro-AUROC fell from
+0.894--0.909 to 0.781--0.808. Several differences between the cohorts could explain this: a different population and recording
+system, 500\,Hz acquisition, SNOMED-CT labels mapped onto SCP-ECG superclasses, and very different prevalences
+(MI 0.001 in Georgia). Our design cannot separate these causes. In practice, a high-sensitivity ECG model moved
+to a new site needs its thresholds checked, and probably re-locked, on local data before use, whatever its
+architecture or training regime.
+
+\subsection{Blind SQI routing without the true SNR}
+The exploratory Fold-10 analysis lowered BiMamba-2's $-$6\,dB false-alarm rate from 0.686 (\fartau{}) to 0.554
+(Fold-9 SNR-matched FAR) using the true SNR, with pathology-macro sensitivity of 0.939--0.949. The blind estimator
+removes the need for the true SNR. Within PTB-XL it reproduced most of that gain and kept sensitivity at the
+target. On Georgia, routing again lowered heavy-noise false alarms by 0.040 to 0.112 and steadied BiMamba-2
+across seeds, but part of the reduction came from lower sensitivity (0.906 to 0.937 after routing). Routing
+corrects for how noise moves the scores. It cannot correct a site-level shift that moves the scores of clean
+recordings as well, and the estimator itself read as-recorded Georgia ECGs as about 19\,dB, which suggests
+recording characteristics outside its training distribution. Blind routing is therefore safe to add, since it
+did not raise false alarms on as-recorded data, but by itself it does not keep the operating point at the target
+at a new site.
 
 \subsection{Clinical implications for alarm fatigue}
-For telemetry and emergency use, the results suggest three practical points. First, exposing a model to
-realistic noise during training is the most effective lever we tested, and it removed the clean-trained
-failure in which NORM sensitivity collapsed and nearly every record was flagged. Second, a low false-alarm
-rate is meaningful only with sensitivity alongside it: clean-trained S4D appeared quiet under heavy noise
-because it missed STTC, CD and HYP. Third, operating points could be conditioned on signal quality. In the
-exploratory analysis, thresholds fitted on Fold 9 at the matching SNR transferred to new patients and new
-noise segments and lowered BiMamba-2's $-$6\,dB false-alarm rate from 0.686 (\fartau{}) to 0.554 (Fold-9
-SNR-matched FAR). Deploying this needs a run-time
-estimate of the SNR or a signal-quality index, and it lowered pathology-macro sensitivity to 0.939--0.949,
-slightly below the 95\% target. Such SQI-guided thresholding is a hypothesis for prospective testing, not a
-validated method.
+For telemetry and emergency use, the results suggest four practical points. First, exposing a model to realistic
+noise during training was the most effective lever we tested, at both hospitals. It removed the clean-trained
+failure in which NORM sensitivity collapsed and nearly every record was flagged. Second, a low false-alarm rate is
+meaningful only with sensitivity next to it: clean-trained S4D appeared quiet under heavy noise because it missed
+STTC, CD and HYP, and it did the same on Georgia. Third, operating points can be conditioned on signal quality
+without knowing the true noise level, which lowers heavy-noise false alarms. Fourth, thresholds must be
+re-checked at each deployment site, because neither clean-locked nor routed thresholds held 95\% sensitivity on
+Georgia.
 
-Recalibration is not a substitute. Platt scaling repaired the FA loss's probability offset on clean data, but
-neither Platt nor temperature scaling changed the clean-locked FAR, because a monotone per-class map preserves the order of
-the scores and thus the 95\%-sensitivity operating point on the data it was locked on.
+Recalibration is no substitute. Platt scaling repaired the FA loss's probability offset on clean data, but
+neither Platt nor temperature scaling changed the clean-locked FAR: a monotone per-class map preserves the order
+of the scores and so preserves the 95\%-sensitivity operating point on the data it was locked on.
 
 \subsection{Limitations}
 \label{sec:limitations}
 \begin{enumerate}
-  \item \textit{Internal, not external, pre-specification.} The hypotheses, the comparator selection (decision
-        D-60) and the evaluation scripts were locked in local Git commits before the single audited Fold-10
-        unlock, but the protocol was not deposited in an external, timestamped registry (e.g., OSF) before test
-        evaluation. Independent verification of the pre-unlock chronology therefore relies on the released,
-        un-squashed Git history, the commit hashes recorded in every run's \texttt{env\_meta.json}, the one-entry
-        Fold-10 unlock audit log (Appendix~\ref{app:audit}) and the scripts that regenerate every artifact.
-  \item \textit{Single cohort and synthetic noise.} All results come from PTB-XL with synthetic NSTDB noise.
-        PTB-XL's own quality-flagged records were only mildly harder than clean records, and no prospective,
-        wearable or external cohort was tested.
+  \item \textit{Internal pre-specification for Fold 10.} The hypotheses, the comparator selection (decision D-60)
+        and the evaluation scripts were locked in local Git commits before the single audited Fold-10 unlock, but
+        that protocol was not deposited in an external, timestamped registry (e.g., OSF) before test evaluation.
+        Independent verification of the pre-unlock chronology relies on the released, un-squashed Git
+        history, the commit hashes in every run's \texttt{env\_meta.json}, the one-entry Fold-10 audit log
+        (Appendix~\ref{app:audit}) and the scripts that regenerate every artifact. The Georgia protocol, in
+        contrast, was published before the download as the tagged release
+        \texttt{d64-protocol-lock}.\footnote{\url{https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock}}
+  \item \textit{Record-level bootstrap on Georgia.} G12EC headers carry no patient identifier, so the Georgia
+        intervals resample records. Patients with several recordings would make these intervals too narrow, and
+        the very small Georgia CIs should be read with this in mind.
+  \item \textit{Label crosswalk and prevalence.} Georgia labels are SNOMED-CT codes mapped to SCP-ECG
+        superclasses. The crosswalk was fixed before the download, but the two vocabularies do not match one to
+        one: 1,650 records had no mapped code, and only 7 records were MI-positive, so MI sensitivity on Georgia
+        is uninformative. The broad-STTC analysis changed no conclusion, but other crosswalk choices could
+        change absolute values.
+  \item \textit{Synthetic noise.} At both sites, the noise conditions were built from NSTDB recordings mixed into
+        the ECGs. PTB-XL's own quality-flagged records were only mildly harder than clean records, and no
+        wearable cohort with naturally recorded artifacts was tested.
   \item \textit{Sampling rate.} At 100\,Hz the Nyquist frequency is 50\,Hz, so muscle-artifact energy above
         50\,Hz is absent and the ma stress is milder than in raw recordings. A 500\,Hz arm was not feasible under
         equal treatment on the available GPU.
@@ -58,12 +91,12 @@ the scores and thus the 95\%-sensitivity operating point on the data it was lock
         values obtained with crops and multi-crop aggregation~\cite{strodthoff2021benchmark}, which are not
         directly comparable with our single-pass protocol. Conclusions about pretrained or foundation models
         cannot be drawn.
-  \item \textit{Locked FA-loss parameters.} The FA loss was tested only at $\gamma_{-}=2$ and margin 0.05; H5 is
-        not supported for this parameterisation, not for asymmetric losses in general.
-  \item \textit{H3 not evaluable.} Every noise type, including em, was present in training, so robustness to
-        an unseen artifact type remains untested.
-  \item \textit{Noise-level knowledge.} The SNR-matched threshold analysis is exploratory, used the true SNR,
-        and was performed after the confirmatory tests.
+  \item \textit{Locked FA-loss parameters.} The FA loss was tested only at $\gamma_{-}=2$ and margin 0.05, so H5
+        is not supported for this parameterisation; asymmetric losses in general remain untested.
+  \item \textit{H3 not evaluable.} Every noise type, including em, was present in training, so robustness to an
+        unseen artifact type remains untested.
+  \item \textit{SNR estimation.} The blind estimator was trained on PTB-XL with NSTDB noise. It rated as-recorded
+        Georgia ECGs at about 19\,dB and has not been tested on real artifacts.
   \item \textit{Implementation-dependent cost.} BiMamba-2 latency was measured with a pure-PyTorch scan on
         Windows; fused Linux kernels would be faster. S4D CPU latency could be reduced by caching its kernel.
         Accuracy results do not depend on these implementations, but the latency comparison does.

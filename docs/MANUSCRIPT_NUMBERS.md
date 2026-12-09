@@ -231,3 +231,80 @@ GPU NVIDIA GeForce RTX 4050 Laptop GPU (bf16 autocast); CPU AMD Ryzen 7 7735HS w
 
 - S4D CPU latency: `aten::exp` takes 87.5 % of self CPU time (48 calls per forward = 4 per `S4DKernel.forward` x 12 kernels): the SSM convolution kernel is regenerated on every forward pass, dominated by the complex exponential over the (H, N/2, L) Vandermonde grid (`src/models/s4d.py`). The kernel depends only on the weights, so it could be cached for inference (not done here; all models were profiled as trained).
 - BiMamba-2 uses the pure-PyTorch SSD scan (official fused `mamba-ssm` kernels are Linux-only).
+
+## 9B. Prospective external validation (Georgia G12EC) and blind SQI routing (sources: `results/tables/phase9b2_external_{cohort,confirmatory,6models,summary,sensitivity}.csv`)
+
+Separate cohort: none of these numbers is a PTB-XL Fold-10 result. Protocol frozen and published before the download: tag `d64-protocol-lock` (commit `a9d802c`), https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock .
+
+- External seal: `logs/external_eval_audit.log` holds 1 entry at commit `a9d802c` (clean tree enforced at session start), SHA-256 `834aceb72f0f495b04989f7124fdcfcb449f84d036c6a19daef4c0661c26f34e`; tracked copy `docs/external_eval_audit_record.txt`.
+- Cohort: 10344 G12EC headers (PhysioNet Challenge 2021 v1.0.3, 500 Hz); excluded 46 records shorter than 10 s and 1650 with no mapped label (R4); 0 with missing leads. Primary cohort 8064 records (R5 broad-STTC cohort 8648).
+- Positives (prevalence): NORM 1735 (0.215), MI 7 (0.001), STTC 4059 (0.503), CD 2227 (0.276), HYP 2146 (0.266); mean 1.26 labels per record.
+- Blind SNR estimate on as-recorded Georgia: mean 19.1 dB, median 19.6 dB (92.5 % below 24 dB); at 0 dB mean 0.05 dB; at −6 dB mean −5.13 dB.
+- Single audited run: 36 frozen checkpoints x 3 conditions in 1126.5 s; peak GPU memory in use (nvidia-smi, whole device) 1879 MiB.
+- Statistics: B = 2000 record-level bootstrap (seed 20261209; no patient identifier in G12EC), seed-averaged paired contrasts, Holm within family (E1 6, E2 2, E3 3, E4 6 = 17 tests).
+
+### 9B.0 Blind SQI/SNR estimator and Fold-9 routing gate (sources: `results/sqi/blind_sqi_estimator_meta.json`, `results/tables/phase9b1_val_blind_sqi_{accuracy,routing,gate}.*`)
+
+- Estimator: sklearn HistGradientBoostingRegressor, 72 reference-free features, trained on PTB-XL Folds 1-8 (17084 records, 68336 examples) with the NSTDB train partition; clean sentinel 30 dB.
+- Fold 9 (val partition, 7 levels): MAE 2.22 dB, R² 0.928, n = 15022; noisy levels only: MAE 2.52 dB, R² 0.887. CPU batch-1 latency 19.70 ms (median).
+- Fold-9 gate (5-fold patient-grouped CV): GO = True. BiMamba-2 NA −6 dB FAR clean-locked 0.662 ± 0.107 (sens 0.973) → blind-routed 0.544 ± 0.023 (sens 0.953).
+
+### 9B.1 E1–E4 confirmatory contrasts (Δ = arm A − arm B)
+
+| Test | Arm A (mean ± SD) | Arm B (mean ± SD) | Δ | 95 % CI | p Holm | Verdict |
+|---|---|---|---|---|---|---|
+| E1_resnet1d18 (ResNet18-1D) | 0.698 ± 0.011 | 0.871 ± 0.094 | −0.173 | (−inf, −0.168] | 0.003 | reject H0 |
+| E1_bilstm (Bi-LSTM) | 0.709 ± 0.024 | 0.907 ± 0.051 | −0.198 | (−inf, −0.193] | 0.003 | reject H0 |
+| E1_tcn (TCN) | 0.754 ± 0.038 | 0.965 ± 0.029 | −0.210 | (−inf, −0.205] | 0.003 | reject H0 |
+| E1_transformer1d (1D-Transformer) | 0.741 ± 0.001 | 0.935 ± 0.018 | −0.194 | (−inf, −0.189] | 0.003 | reject H0 |
+| E1_s4d (S4D) | 0.696 ± 0.052 | 0.743 ± 0.104 | −0.047 | (−inf, −0.041] | 0.003 | reject H0 |
+| E1_bimamba2 (BiMamba-2) | 0.771 ± 0.079 | 0.887 ± 0.064 | −0.117 | (−inf, −0.112] | 0.003 | reject H0 |
+| E2_far (BiMamba-2 NA vs ResNet18-1D NA) | 0.771 ± 0.079 | 0.698 ± 0.011 | +0.073 | [+0.069, +0.077] | 0.002 | reject H0 |
+| E2_auroc (BiMamba-2 NA vs ResNet18-1D NA) | 0.765 ± 0.000 | 0.765 ± 0.002 | −0.000 | [−0.015, +0.014] | 0.998 | n.s. |
+| E3_bimamba2 (BiMamba-2) | 0.666 ± 0.010 | 0.771 ± 0.079 | −0.105 | [−0.108, −0.102] | 0.003 | reject H0 |
+| E3_tcn (TCN) | 0.643 ± 0.005 | 0.754 ± 0.038 | −0.112 | [−0.115, −0.109] | 0.003 | reject H0 |
+| E3_resnet1d18 (ResNet18-1D) | 0.658 ± 0.019 | 0.698 ± 0.011 | −0.040 | [−0.043, −0.038] | 0.003 | reject H0 |
+| E4_resnet1d18 (ResNet18-1D) | 0.574 ± 0.018 | 0.568 ± 0.019 | +0.006 | (−inf, +0.007] | 0.003 | NI shown |
+| E4_bilstm (Bi-LSTM) | 0.556 ± 0.021 | 0.550 ± 0.017 | +0.006 | (−inf, +0.006] | 0.003 | NI shown |
+| E4_tcn (TCN) | 0.548 ± 0.005 | 0.552 ± 0.006 | −0.004 | (−inf, −0.004] | 0.003 | NI shown |
+| E4_transformer1d (1D-Transformer) | 0.585 ± 0.016 | 0.584 ± 0.012 | +0.001 | (−inf, +0.002] | 0.003 | NI shown |
+| E4_s4d (S4D) | 0.567 ± 0.007 | 0.565 ± 0.008 | +0.002 | (−inf, +0.003] | 0.003 | NI shown |
+| E4_bimamba2 (BiMamba-2) | 0.556 ± 0.007 | 0.558 ± 0.009 | −0.002 | (−inf, −0.002] | 0.003 | NI shown |
+
+- E1 range of Δ: −0.047 to −0.210; 6/6 rejected.
+- E3 realised macro pathology sensitivity (routed vs locked, Δ, 95 % CI):
+  - BiMamba-2: 0.911 vs 0.956, Δ −0.045 [−0.104, −0.020]
+  - TCN: 0.937 vs 0.973, Δ −0.036 [−0.039, −0.034]
+  - ResNet18-1D: 0.906 vs 0.931, Δ −0.025 [−0.055, −0.012]
+
+### 9B.2 Six architectures on Georgia (mean ± SD over seeds; FAR macro over MI/STTC/CD/HYP)
+
+| Model | Regime | AUROC as-rec. | AUROC −6 dB | locked FAR as-rec. | locked FAR −6 dB | routed FAR as-rec. | routed FAR −6 dB | oracle FAR@95% −6 dB | sens locked as-rec. | sens locked −6 dB | sens routed −6 dB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| ResNet18-1D | clean | 0.800 ± 0.011 | 0.686 ± 0.008 | 0.562 ± 0.012 | 0.871 ± 0.094 | — | — | 0.849 ± 0.029 | 0.891 | 0.894 | — |
+| TCN | clean | 0.793 ± 0.004 | 0.692 ± 0.007 | 0.549 ± 0.014 | 0.965 ± 0.029 | — | — | 0.809 ± 0.026 | 0.885 | 0.975 | — |
+| 1D-Transformer | clean | 0.783 ± 0.007 | 0.650 ± 0.007 | 0.606 ± 0.025 | 0.935 ± 0.018 | — | — | 0.863 ± 0.017 | 0.896 | 0.986 | — |
+| Bi-LSTM | clean | 0.796 ± 0.004 | 0.666 ± 0.013 | 0.562 ± 0.014 | 0.907 ± 0.051 | — | — | 0.857 ± 0.014 | 0.894 | 0.929 | — |
+| S4D | clean | 0.790 ± 0.002 | 0.646 ± 0.037 | 0.582 ± 0.002 | 0.743 ± 0.104 | — | — | 0.853 ± 0.049 | 0.896 | 0.831 | — |
+| BiMamba-2 | clean | 0.804 ± 0.006 | 0.674 ± 0.026 | 0.577 ± 0.007 | 0.887 ± 0.064 | — | — | 0.855 ± 0.018 | 0.910 | 0.930 | — |
+| ResNet18-1D | NA | 0.793 ± 0.002 | 0.765 ± 0.002 | 0.568 ± 0.019 | 0.698 ± 0.011 | 0.574 ± 0.018 | 0.658 ± 0.019 | 0.734 ± 0.030 | 0.894 | 0.931 | 0.906 |
+| TCN | NA | 0.801 ± 0.010 | 0.767 ± 0.006 | 0.552 ± 0.006 | 0.754 ± 0.038 | 0.548 ± 0.005 | 0.643 ± 0.005 | 0.689 ± 0.007 | 0.908 | 0.973 | 0.937 |
+| 1D-Transformer | NA | 0.781 ± 0.005 | 0.728 ± 0.006 | 0.584 ± 0.012 | 0.741 ± 0.001 | 0.585 ± 0.016 | 0.726 ± 0.014 | 0.766 ± 0.012 | 0.905 | 0.919 | 0.900 |
+| Bi-LSTM | NA | 0.808 ± 0.007 | 0.766 ± 0.005 | 0.550 ± 0.017 | 0.709 ± 0.024 | 0.556 ± 0.021 | 0.636 ± 0.011 | 0.697 ± 0.004 | 0.905 | 0.940 | 0.880 |
+| S4D | NA | 0.796 ± 0.008 | 0.757 ± 0.006 | 0.565 ± 0.008 | 0.696 ± 0.052 | 0.567 ± 0.007 | 0.663 ± 0.023 | 0.690 ± 0.014 | 0.906 | 0.952 | 0.940 |
+| BiMamba-2 | NA | 0.802 ± 0.003 | 0.765 ± 0.000 | 0.558 ± 0.009 | 0.771 ± 0.079 | 0.556 ± 0.007 | 0.666 ± 0.010 | 0.721 ± 0.031 | 0.904 | 0.956 | 0.911 |
+
+- Clean-trained −6 dB clean-locked FAR range: 0.743 to 0.965; noise-aware: 0.696 to 0.771; noise-aware blind-routed: 0.636 to 0.726.
+- As-recorded macro-AUROC range over all 12 arms: 0.781 to 0.808; as-recorded clean-locked pathology sensitivity range: 0.885 to 0.910; as-recorded clean-locked FAR range: 0.549 to 0.606.
+- Noise-aware −6 dB blind-routed pathology sensitivity range: 0.880 to 0.940; Georgia oracle FAR@95% range 0.689 to 0.766.
+
+### 9B.3 R5 broad-STTC sensitivity map (secondary; noise-aware, −6 dB)
+
+- ResNet18-1D: clean-locked 0.696 (sens 0.930), blind-routed 0.654 (sens 0.904).
+- Bi-LSTM: clean-locked 0.706 (sens 0.938), blind-routed 0.632 (sens 0.879).
+- TCN: clean-locked 0.752 (sens 0.972), blind-routed 0.639 (sens 0.935).
+- 1D-Transformer: clean-locked 0.739 (sens 0.918), blind-routed 0.723 (sens 0.898).
+- S4D: clean-locked 0.693 (sens 0.950), blind-routed 0.659 (sens 0.938).
+- BiMamba-2: clean-locked 0.769 (sens 0.954), blind-routed 0.662 (sens 0.909).
+- R5 cohort n = 8648; STTC prevalence 0.577 (primary map 0.503).
+- Largest |R5 − primary| change at −6 dB (noise-aware, clean-locked and blind-routed): FAR 0.005, pathology sensitivity 0.002.

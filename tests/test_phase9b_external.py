@@ -1,4 +1,4 @@
-"""Phase 9B.1 (draft D-64): blind SQI features, SNR routing, data isolation, Georgia harness, external seal,
+"""Phase 9B.1 (D-64) and 9B.2 (D-65): blind SQI features, SNR routing, data isolation, Georgia harness, external seal,
 and the unchanged Fold-10 audit record. No Fold-10 access; no external data (synthetic WFDB records only)."""
 from __future__ import annotations
 
@@ -366,9 +366,11 @@ def test_external_stats_end_to_end_on_synthetic_outputs(tmp_path):
     assert sens.prev_STTC_mean.iloc[0] > summ.prev_STTC_mean.iloc[0]
     for f in ("confirmatory", "summary", "sensitivity"):
         assert (out / f"phase9b2_external_{f}.md").read_text(encoding="utf-8").startswith("# Phase 9B.2")
+    real = {p.name: p.read_bytes() for p in (ROOT / "results" / "tables").glob("phase9b2_external_*")}
     with pytest.raises(SystemExit, match="results/tables"):        # synthetic outputs never reach results/tables
         st.main(["--in-dir", str(d), "--n-boot", "300"])
-    assert not list((ROOT / "results" / "tables").glob("phase9b2_external_*"))
+    # the real Georgia tables (Phase 9B.2) are left byte-identical by the refused synthetic call
+    assert {p.name: p.read_bytes() for p in (ROOT / "results" / "tables").glob("phase9b2_external_*")} == real
 
 
 SQI_READY = (ROOT / "results" / "sqi" / "blind_sqi_estimator.joblib").exists() and \
@@ -418,3 +420,99 @@ def test_georgia_harness_end_to_end_on_synthetic_wfdb(tmp_path, monkeypatch):
 def test_fold10_audit_log_and_record_byte_identical():
     assert _sha(AUDIT_LOG) == AUDIT_SHA256 and _sha(AUDIT_RECORD) == AUDIT_SHA256
     assert len(AUDIT_LOG.read_bytes().splitlines()) == 1
+
+
+# ------------------------------------------------------------------------------------------- Phase 9B.2 (D-65)
+EXT_RECORD = ROOT / "docs" / "external_eval_audit_record.txt"
+EXT_LOG = ROOT / "logs" / "external_eval_audit.log"
+EXT_SHA256 = "834aceb72f0f495b04989f7124fdcfcb449f84d036c6a19daef4c0661c26f34e"
+PROTOCOL_COMMIT = "a9d802c1ac494631e4da066a68ef1779a9b8528c"
+TABLES = ROOT / "results" / "tables"
+
+
+def test_external_audit_record_is_one_clean_entry_at_protocol_commit():
+    """The single audited Georgia session: one line at the published protocol commit; the tracked copy is
+    byte-identical to logs/ (when present); the Fold-10 audit log is untouched."""
+    assert _sha(EXT_RECORD) == EXT_SHA256
+    lines = EXT_RECORD.read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 1
+    assert f"commit={PROTOCOL_COMMIT}" in lines[0] and "dataset=georgia_g12ec" in lines[0]
+    if EXT_LOG.exists():                       # logs/ is git-ignored; a fresh clone only has the tracked copy
+        assert EXT_LOG.read_bytes() == EXT_RECORD.read_bytes()
+    assert _sha(AUDIT_LOG) == AUDIT_SHA256 and _sha(AUDIT_RECORD) == AUDIT_SHA256
+
+
+def test_georgia_confirmatory_table_structure():
+    from experiments.phase9b_external_stats import BOOT_SEED_9B, FAMILY_SIZES, N_BOOT_9B
+    c = pd.read_csv(TABLES / "phase9b2_external_confirmatory.csv")
+    assert len(c) == 17 and c.family.value_counts().to_dict() == FAMILY_SIZES
+    assert (c.n_boot == N_BOOT_9B).all() and (c.boot_seed == BOOT_SEED_9B).all()
+    assert np.allclose(c.delta, c.a_mean - c.b_mean, atol=2e-6)
+    assert ((c.p_holm >= c.p_raw - 1e-9) & (c.p_holm <= 1)).all()
+    assert (c.reject_h0 == (c.p_holm < 0.05)).all()
+
+
+def test_georgia_six_model_table_matches_frozen_stats_summary():
+    """tab6/fig6 inputs (both regimes) agree exactly with the locked stats script's noise-aware summary."""
+    six = pd.read_csv(TABLES / "phase9b2_external_6models.csv")
+    summ = pd.read_csv(TABLES / "phase9b2_external_summary.csv")
+    assert len(six) == 6 * 2 * 3 and (six.n_seeds == 3).all()
+    assert six[six.regime == "clean"].blind_routed_far_mean.isna().all()
+    m = six[six.regime == "noise_aware"].merge(summ, on=["model", "condition"], suffixes=("", "_s"))
+    assert len(m) == 18
+    for col in ("clean_locked_far_mean", "clean_locked_far_sd", "blind_routed_far_mean", "oracle_georgia_far_mean",
+                "auroc_macro_mean", "clean_locked_sens_macro_mean", "blind_routed_sens_macro_mean"):
+        assert np.allclose(m[col], m[col + "_s"], atol=1e-6), col
+    conf = pd.read_csv(TABLES / "phase9b2_external_confirmatory.csv").set_index("test_id")
+    na6 = six[(six.regime == "noise_aware") & (six.condition == "mixed_-6dB")].set_index("model")
+    assert abs(conf.loc["E2_far", "a_mean"] - na6.loc["bimamba2", "clean_locked_far_mean"]) < 1e-6
+
+
+def test_georgia_cohort_accounting_is_consistent():
+    coh = pd.read_csv(TABLES / "phase9b2_external_cohort.csv").set_index("key")["value"]
+    n = {k: int(float(coh[k])) for k in ("n_headers", "short", "zero_mapped", "bad_leads", "n_included",
+                                         "n_included_broad_sttc", "zero_mapped_primary_only")}
+    assert n["n_headers"] == 10344
+    assert n["n_headers"] - n["short"] - n["zero_mapped"] - n["bad_leads"] == n["n_included_broad_sttc"]
+    assert n["n_included_broad_sttc"] - n["zero_mapped_primary_only"] == n["n_included"]
+    assert coh["commit"] == PROTOCOL_COMMIT and coh["dataset"] == "georgia_g12ec"
+    pos = sum(int(float(coh[f"n_pos_{c}"])) for c in ("NORM", "MI", "STTC", "CD", "HYP"))
+    assert abs(pos / n["n_included"] - float(coh["n_labels_per_record_mean"])) < 1e-6
+
+
+def test_tab6_cells_match_six_model_csv():
+    from experiments.generate_phase7_artifacts import pm
+    t = (TABLES / "latex" / "tab6_external_georgia.tex").read_text(encoding="utf-8")
+    six = pd.read_csv(TABLES / "phase9b2_external_6models.csv")
+    r = six[(six.model == "bimamba2") & (six.regime == "noise_aware") & (six.condition == "mixed_-6dB")].iloc[0]
+    row = next(l for l in t.splitlines() if l.startswith("BiMamba-2 & NA"))
+    for a, b in (("clean_locked_far_mean", "clean_locked_far_sd"), ("blind_routed_far_mean", "blind_routed_far_sd"),
+                 ("oracle_georgia_far_mean", "oracle_georgia_far_sd")):
+        assert pm(r[a], r[b]) in row
+    assert row.count("&") == 12 and "tab:georgia" in t and "8064" in t
+
+
+def test_fig6_and_tab6_are_separate_from_fold10_artifacts():
+    import experiments.generate_phase7_artifacts as g
+    assert len(g.FIGURES) == 5 and len(g.TEX) == 5           # Fold-10 artifact lists unchanged
+    assert g.FIGURES_9B == ("fig6_external_georgia",) and g.TEX_9B == ("tab6_external_georgia",)
+    for ext in ("pdf", "png"):
+        assert (ROOT / "results" / "figures" / f"fig6_external_georgia.{ext}").stat().st_size > 10_000
+    src = Path(g.__file__).read_text(encoding="utf-8")
+    load_body = src.split("def load() ->", 1)[1].split("\ndef ", 1)[0]
+    assert "phase9b2" not in load_body                         # fig1-fig5 / tab1-tab5 never read Georgia tables
+
+
+def test_georgia_descriptive_tables_regenerate(tmp_path):
+    """Re-derive the 6-model and cohort tables from the saved run outputs (git-ignored; present locally)."""
+    from experiments import phase9b_external_tables as pt
+    if not (pt.IN_DIR / "external_metrics.json").exists():
+        pytest.skip("results/external/georgia not present (fresh clone)")
+    pt.main(["--in-dir", str(pt.IN_DIR), "--out", str(tmp_path)])
+    a = pd.read_csv(tmp_path / "phase9b2_external_6models.csv")
+    b = pd.read_csv(TABLES / "phase9b2_external_6models.csv")
+    pd.testing.assert_frame_equal(a, b, check_exact=False, atol=1e-6)
+    ca = pd.read_csv(tmp_path / "phase9b2_external_cohort.csv").set_index("key")["value"]
+    cb = pd.read_csv(TABLES / "phase9b2_external_cohort.csv").set_index("key")["value"]
+    shared = [k for k in cb.index if k != "peak_gpu_memory_used_mib_nvidia_smi"]
+    assert (ca[shared].astype(str) == cb[shared].astype(str)).all()

@@ -29,6 +29,23 @@ Get-FileHash docs\test_unlock_audit_record.txt -Algorithm SHA256
 `logs/test_unlock_audit.log`. Every run's `env_meta.json` records its commit and `dirty: false`. Details, the full
 artifact map and the commands that regenerate every table and figure are in [REPRODUCIBILITY.md](REPRODUCIBILITY.md).
 
+## Prospective external validation (Georgia G12EC)
+A second confirmatory protocol (decision D-64: blind SQI threshold routing, SNOMED-CT crosswalk, 17 tests E1-E4) was
+committed as `a9d802c` and published as the release
+[`d64-protocol-lock`](https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock)
+before any Georgia recording was downloaded. The 36 core checkpoints were then evaluated once, zero-shot, on 8,064
+G12EC records (PhysioNet Challenge 2021 v1.0.3) in an audited session (decision D-65). The tracked copy of that
+one-line audit log is `docs/external_eval_audit_record.txt`:
+
+```powershell
+Get-FileHash docs\external_eval_audit_record.txt -Algorithm SHA256
+#   expect 834ACEB72F0F495B04989F7124FDCFCB449F84D036C6A19DAEF4C0661C26F34E (one line, commit=a9d802c...)
+```
+
+Georgia results are reported separately from Fold 10 (`tab6_external_georgia`, `fig6_external_georgia`,
+`results/tables/phase9b2_external_*`, Section 9B of `docs/MANUSCRIPT_NUMBERS.md`). The data stay git-ignored under
+`data/external/georgia/`.
+
 ## Layout
 | Path | Content |
 |---|---|

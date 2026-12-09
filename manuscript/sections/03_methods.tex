@@ -100,7 +100,8 @@ macro-AUROC, expected calibration error (ECE), and the calibration intercept $\a
 The confirmatory analysis was internally pre-specified prior to test unlock: hypotheses, comparators, endpoints,
 bootstrap procedure and multiplicity control were written as code, committed to the project's version-control
 repository and approved as decision D-60 before Fold 10 was opened. The plan was not deposited in an external,
-timestamped registry (Section~\ref{sec:limitations}). It comprises
+timestamped registry (Section~\ref{sec:limitations}); the later Georgia protocol was
+(Section~\ref{sec:methods:external}). It comprises
 17 tests in four families: F1 (H1, m = 4), noise-aware BiMamba-2 versus the best noise-aware baseline on Fold 9
 (ResNet18-1D) for $-$6\,dB \fartau{}, $-$6\,dB macro-AUROC, native-noisy \fartau{} and clean \fartau{}; F2 (H2,
 m = 1), clean macro-AUROC non-inferiority of noise-aware BiMamba-2 versus the best clean-trained baseline on
@@ -122,3 +123,58 @@ Holm--Bonferroni procedure within each family at $\alpha = 0.05$~\cite{holm1979}
 Fold 10 was evaluated in a single audited session over all 51 frozen runs. The unlock is recorded as one
 entry in an audit log whose hash is checked by the test suite; all later analyses read only the stored
 predictions (Appendix~\ref{app:audit}).
+
+\subsection{External validation and blind SQI threshold routing}
+\label{sec:methods:external}
+
+\textit{Blind SNR estimator.} The SNR-matched thresholds of the exploratory Fold-10 analysis
+(Section~\ref{sec:res:mechanism}) require the true noise level, which a deployed system does not have. We
+therefore trained a reference-free estimator of record-level SNR. For each lead we computed 18 signal-quality
+features: log power fractions in six frequency bands, spectral entropy, the ratio of high-frequency to QRS-band
+power, first- and second-derivative energy, line length, the median absolute first difference, kurtosis,
+skewness, peak-to-peak amplitude, the maximum autocorrelation at lags of 0.3 to 2\,s, and the fractions of flat
+and saturated samples. Each feature was summarised across the 12 leads by its median, interquartile range,
+minimum and maximum, which gave 72 features that do not depend on signal scale. A gradient-boosted regression
+tree (scikit-learn \texttt{HistGradientBoostingRegressor}) was fitted to 68,336 examples drawn from the 17,084
+records of Folds 1--8, with noise taken only from the NSTDB training segment and clean records labelled with a
+30\,dB sentinel. On Fold 9, with noise from the validation segment, the mean absolute error was 2.22\,dB
+($R^2$ 0.928) over the clean condition and the six mixed levels, and one estimate took 19.70\,ms at batch size 1
+on the CPU.
+
+\textit{Routing policy and Fold-9 gate.} For every noise-aware run, per-class 95\%-sensitivity thresholds were
+fitted on Fold 9 at $-$6, 0, 6, 12, 18 and 24\,dB and on clean records (30\,dB). At run time the estimated SNR of
+each ECG, clamped to [$-$6, 30]\,dB, selects its thresholds by linear interpolation between neighbouring levels.
+Before any external data were used, the policy had to pass a gate with criteria fixed in code, evaluated by
+five-fold patient-grouped cross-validation inside Fold 9: routing could not raise clean FAR by more than 0.01 in
+any architecture, macro pathology sensitivity had to stay at or above 0.93, and the $-$6\,dB FAR of noise-aware
+BiMamba-2 had to fall without a larger seed spread. All criteria were met; for BiMamba-2 the $-$6\,dB FAR fell
+from 0.662 to 0.544 with sensitivity 0.953. The full-Fold-9 threshold table and the estimator were then frozen
+and their SHA-256 digests committed.
+
+\textit{Georgia cohort and label crosswalk.} The external cohort is the training portion of the Georgia 12-lead
+ECG Challenge database (G12EC) from the PhysioNet/Computing in Cardiology Challenge
+2021~\cite{reyna2021cinc,challenge2021_physionet}: 10,344 12-lead recordings of 5 to 10\,s at 500\,Hz from a
+population in the southeastern United States, labelled with SNOMED-CT codes. G12EC labels were mapped to the PTB-XL superclasses through a
+crosswalk of 35 codes (MI 4, STTC 9, CD 15, HYP 7) built from the official CinC 2020 mapping tables, whose
+SHA-256 digests were locked before the download and re-verified, entry by entry, before evaluation. Sinus rhythm
+with no other mapped code served as the NORM proxy, records with no mapped code were excluded, and a broader STTC
+map was fixed in advance as a secondary sensitivity analysis (R5). Records shorter than 10\,s were excluded;
+longer records would have been cut to their first 10\,s. Signals were resampled to 100\,Hz, reordered to the
+PTB-XL lead order and z-scored per record and lead after noise mixing. Noise came from the NSTDB test segment
+with the same projection and SNR definition as for Fold 10, at three conditions: as recorded, 0\,dB and
+$-$6\,dB.
+
+\textit{Protocol, single run and statistics.} The crosswalk, the frozen artifacts, the evaluation harness and the
+analysis script were approved as decision D-64, committed (\texttt{a9d802c}) and published as the tagged release
+\texttt{d64-protocol-lock}\footnote{\url{https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock}}
+before
+any Georgia recording was downloaded. The 36 core checkpoints were then evaluated zero-shot, with their stored
+Fold-9 thresholds and no adaptation, in one audited session that refuses to start on a modified working tree and
+writes one line to a separate external audit log. The protocol specifies 17 confirmatory tests in four Holm
+families: E1 (m = 6), noise-aware minus clean-trained $-$6\,dB \fartau{} for each architecture, one-sided; E2
+(m = 2), noise-aware BiMamba-2 minus ResNet18-1D at $-$6\,dB on \fartau{} and on macro-AUROC, two-sided; E3
+(m = 3), blind-routed minus clean-locked $-$6\,dB FAR for noise-aware BiMamba-2, TCN and ResNet18-1D, two-sided
+and reported with the realised sensitivity of both policies; and E4 (m = 6), non-inferiority of blind-routed
+versus clean-locked FAR on as-recorded ECGs with margin +0.02, one-sided. G12EC headers carry no patient
+identifier, so the 2000 bootstrap replicates resample records rather than patients. The Georgia oracle
+\faroracle{}, which re-locks the thresholds on Georgia itself, is a descriptive in-sample reference.

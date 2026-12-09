@@ -13,6 +13,9 @@ Figures (results/figures/, .pdf + 300 DPI .png; Okabe-Ito palette + per-model ma
   fig5_confirmatory_forest              the 17 D-60 confirmatory contrasts (zero line, −0.01 NI margin)
 LaTeX (results/tables/latex/, booktabs): tab1_confirmatory_d60, tab2_fold10_6models, tab3_ablations_and_oracle,
   tab4_deployment_profile, tab5_posthoc_exploratory (EXPLORATORY post-hoc check, D-62; never confirmatory).
+Phase 9B.2 (D-65), a SEPARATE cohort (Georgia G12EC, prospective zero-shot external validation): fig6_external_georgia
+  ((a) -6 dB clean-locked vs blind SQI-routed vs Georgia oracle FAR@95%, (b) E1-E4 forest) and tab6_external_georgia,
+  from results/tables/phase9b2_external_{confirmatory,6models,cohort}.csv. fig1-fig5 and tab1-tab5 never read them.
 Terminology (D-63, labels only; every number unchanged): clean-locked FAR = FAR_tau95, the macro false-alarm rate at
 per-class thresholds frozen at 95% sensitivity on clean Fold 9 (also mixed-SNR-locked and Fold-9 SNR-matched FAR);
 "Oracle FAR@95%" (iso-sensitivity) is reserved for the in-sample Fold-10 oracle that re-locks thresholds on the test
@@ -550,6 +553,138 @@ def tab5(d) -> str:
            f"scores; maximum absolute change {inv.max():.0f} over all arms, seeds and settings).")
     return _wrap(body, cap, "tab:posthoc", "lcccccc")
 
+# ----------------------------------------------------------------------------------------------- Phase 9B.2 (D-65)
+# Georgia G12EC external validation: kept apart from the PTB-XL Fold-10 artifacts (fig1-fig5, tab1-tab5), which this
+# block never reads or writes. Inputs (committed, script-generated): phase9b2_external_{confirmatory,6models}.csv.
+FIGURES_9B = ("fig6_external_georgia",)
+FO_TEX = r"$\mathrm{FAR}@95\%$"                  # oracle (iso-sensitivity) label, D-63
+NI_9B = 0.02                                       # E4 non-inferiority margin (D-64)
+TEX_9B = ("tab6_external_georgia",)
+E_DISPLAY = {"ResNet18-1D": "ResNet18-1D", "BiLSTM": "Bi-LSTM", "TCN": "TCN", "Transformer-1D": "1D-Transformer",
+             "S4D": "S4D", "BiMamba-2": "BiMamba-2", "bimamba2 vs resnet1d18": "BiMamba-2 vs ResNet18-1D"}
+
+
+def load_9b() -> dict[str, pd.DataFrame] | None:
+    f = {n: TABLES / f"phase9b2_external_{n}.csv" for n in ("confirmatory", "6models", "cohort")}
+    if not all(p.exists() for p in f.values()):
+        return None
+    return {n: pd.read_csv(p) for n, p in f.items()}
+
+
+def _e_label(r) -> str:
+    if r["family"] == "E2":
+        return "E2  BiMamba-2 − ResNet18-1D (NA): " + (FT if r["test_id"].endswith("far") else "AUROC")
+    arch = E_DISPLAY[r["architecture"]]
+    what = {"E1": "NA − clean-trained, " + FT, "E3": "routed − locked, −6 dB", "E4": "routed − locked, as-rec."}
+    return f"{r['family']}  {arch}: {what[r['family']]}"
+
+
+def fig6(e, plt) -> None:
+    six, conf = e["6models"], e["confirmatory"]
+    if len(conf) != 17:
+        raise ValueError(f"expected 17 E1-E4 contrasts, got {len(conf)}")
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(7.16, 3.6), gridspec_kw={"width_ratios": [0.95, 1.3]})
+    # (a) -6 dB: clean-locked vs blind-routed vs Georgia oracle (NA), clean-trained clean-locked as reference
+    pols = (("clean_locked", "NA clean-locked " + FT, "#0072B2", "o"),
+            ("blind_routed", "NA blind SQI-routed", "#D55E00", "s"),
+            ("oracle_georgia", "NA Georgia oracle FAR@95%", "#009E73", "^"))
+    x = np.arange(len(MODELS))
+    for k, (pol, lab, col, mk) in enumerate(pols):
+        mu = np.array([one(six, model=m, regime="noise_aware", condition="mixed_-6dB")[f"{pol}_far_mean"]
+                       for m in MODELS])
+        sd = np.array([one(six, model=m, regime="noise_aware", condition="mixed_-6dB")[f"{pol}_far_sd"]
+                       for m in MODELS])
+        finite(mu, sd)
+        ax.errorbar(x + (k - 1.5) * 0.17, mu, yerr=sd, fmt=mk, color=col, ms=4.5, lw=1.0, capsize=1.5, label=lab)
+    mu = np.array([one(six, model=m, regime="clean", condition="mixed_-6dB")["clean_locked_far_mean"] for m in MODELS])
+    sd = np.array([one(six, model=m, regime="clean", condition="mixed_-6dB")["clean_locked_far_sd"] for m in MODELS])
+    finite(mu, sd)
+    ax.errorbar(x + 1.5 * 0.17, mu, yerr=sd, fmt="D", color=MUTED, mfc="white", ms=4, lw=1.0, capsize=1.5,
+                label="clean-trained, clean-locked " + FT)
+    ax.set_xticks(x, [NAME[m] for m in MODELS], rotation=35, ha="right")
+    ax.set_ylabel("Macro FAR (MI/STTC/CD/HYP), −6 dB")
+    ax.set_ylim(0.30, 1.0)
+    ax.set_title("(a) Georgia G12EC, −6 dB mixed NSTDB noise", loc="left")
+    ax.legend(loc="lower left", ncol=1, fontsize=5.6, frameon=True, framealpha=0.95, edgecolor=GRID,
+              handletextpad=0.3, borderpad=0.4)
+    ax.grid(axis="x", visible=False)
+    # (b) E1-E4 forest, record-bootstrap 95% CI, Holm p
+    sub = conf.reset_index(drop=True)
+    n = len(sub)
+    for i, r in sub.iterrows():
+        yv = n - 1 - i
+        lo, hi = r["ci_lo"], r["ci_hi"]
+        col = INK if r["reject_h0"] else MUTED
+        finite(r["delta"], hi)
+        if np.isfinite(lo):
+            bx.plot([lo, hi], [yv, yv], color=col, lw=1.2)
+        else:   # one-sided interval (-inf, hi]
+            bx.annotate("", xy=(-0.42, yv), xytext=(hi, yv), arrowprops={"arrowstyle": "->", "color": col, "lw": 1.1})
+        bx.scatter([r["delta"]], [yv], s=20, zorder=3, color=col if r["reject_h0"] else "white", edgecolor=col, lw=1)
+        p = r["p_holm"]
+        bx.text(1.01, yv, ("p<0.001" if p < 0.001 else f"p={p:.3f}"), transform=bx.get_yaxis_transform(),
+                fontsize=5.8, va="center", color=col)
+    fam_start = sub.groupby("family", sort=False).head(1).index
+    for i in fam_start[1:]:
+        bx.axhline(n - i - 0.5, color=GRID, lw=0.8)
+    bx.axvline(0, color=MUTED, lw=0.8)
+    e4 = [n - 1 - i for i in sub.index[sub.family == "E4"]]
+    bx.plot([NI_9B, NI_9B], [min(e4) - 0.4, max(e4) + 0.4], color="#D55E00", lw=0.9, ls="--")
+    bx.text(NI_9B + 0.008, min(e4) - 0.35, "E4 NI\nmargin\n+0.02", color="#D55E00", fontsize=5.6, va="bottom")
+    bx.set_yticks(range(n), [_e_label(r) for _, r in sub.iterrows()][::-1], fontsize=5.6)
+    bx.set_xlim(-0.42, 0.22)
+    bx.set_ylim(-0.6, n - 0.4)
+    bx.set_xlabel("Δ (arm A − arm B), record-bootstrap 95% CI (B = 2000)")
+    bx.set_title("(b) E1–E4 confirmatory contrasts (FAR unless noted)", loc="left")
+    bx.grid(axis="y", visible=False)
+    fig.text(0.01, 0.0, "Error bars: SD over seeds 42/123/456. (b) Holm-adjusted p within family; filled = H0 "
+             "rejected, open = not rejected; arrows = one-sided intervals.", fontsize=6, color=MUTED)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    _save(fig, FIGURES_9B[0])
+    plt.close(fig)
+
+
+def tab6(e) -> str:
+    six = e["6models"]
+    body = [" & & \\multicolumn{2}{c}{macro-AUROC} & \\multicolumn{2}{c}{clean-locked " + FT_TEX + "} & "
+            "\\multicolumn{2}{c}{blind SQI-routed FAR} & \\multicolumn{2}{c}{oracle " + FO_TEX + "} & "
+            "\\multicolumn{3}{c}{pathology sensitivity} \\\\",
+            "\\cmidrule(lr){3-4}\\cmidrule(lr){5-6}\\cmidrule(lr){7-8}\\cmidrule(lr){9-10}\\cmidrule(lr){11-13}",
+            "Model & Regime & as-rec. & $-$6 dB & as-rec. & $-$6 dB & as-rec. & $-$6 dB & as-rec. & $-$6 dB & "
+            "as-rec. & $-$6 dB & routed \\\\", "\\midrule"]
+    for reg in ("clean", "noise_aware"):
+        for m in MODELS:
+            c0 = one(six, model=m, regime=reg, condition="clean")
+            c6 = one(six, model=m, regime=reg, condition="mixed_-6dB")
+            cells = [pm(c0["auroc_macro_mean"], c0["auroc_macro_sd"]), pm(c6["auroc_macro_mean"], c6["auroc_macro_sd"]),
+                     pm(c0["clean_locked_far_mean"], c0["clean_locked_far_sd"]),
+                     pm(c6["clean_locked_far_mean"], c6["clean_locked_far_sd"])]
+            if reg == "noise_aware":
+                cells += [pm(c0["blind_routed_far_mean"], c0["blind_routed_far_sd"]),
+                          pm(c6["blind_routed_far_mean"], c6["blind_routed_far_sd"])]
+            else:
+                cells += ["--", "--"]
+            cells += [pm(c0["oracle_georgia_far_mean"], c0["oracle_georgia_far_sd"]),
+                      pm(c6["oracle_georgia_far_mean"], c6["oracle_georgia_far_sd"]),
+                      num(c0["clean_locked_sens_macro_mean"]), num(c6["clean_locked_sens_macro_mean"]),
+                      num(c6["blind_routed_sens_macro_mean"]) if reg == "noise_aware" else "--"]
+            body.append(f"{NAME[m]} & {'NA' if reg == 'noise_aware' else 'clean'} & " + " & ".join(cells) + " \\\\")
+        if reg == "clean":
+            body.append("\\midrule")
+    coh = dict(zip(e["cohort"]["key"], e["cohort"]["value"]))
+    cap = ("Prospective zero-shot external validation on Georgia G12EC (protocol locked and published before "
+           f"download; $n = {int(float(coh['n_included']))}$ records; separate from the PTB-XL Fold-10 results in "
+           "Tables~\\ref{tab:confirmatory}--\\ref{tab:posthoc}). Single models, mean $\\pm$ SD over seeds "
+           "42/123/456. As-rec.\\ = as recorded (no added noise); $-$6 dB = mixed NSTDB test-partition noise. "
+           "Clean-locked " + FT_TEX + ": stored Fold-9 clean thresholds. Blind SQI-routed: Fold-9 SNR-level "
+           "thresholds selected by the reference-free SNR estimate (noise-aware runs only). Oracle " + FO_TEX +
+           ": thresholds re-locked on Georgia itself (in-sample reference, not deployable). Pathology "
+           "sensitivity = realised macro sensitivity over MI/STTC/CD/HYP (target 0.95) at the clean-locked "
+           "thresholds, and at the blind-routed thresholds at $-$6 dB (routed). MI has only "
+           f"{int(float(coh['n_pos_MI']))} positive records here, so MI sensitivity is very imprecise. "
+           "NA = noise-aware training.")
+    return _wrap(body, cap, "tab:georgia", "ll" + "c" * 11, size="\\tiny")
+
 
 def main(argv=None) -> int:
     import argparse
@@ -573,6 +708,14 @@ def main(argv=None) -> int:
         print(f"wrote results/figures/{n}.pdf/.png")
     for n in TEX:
         print(f"wrote results/tables/latex/{n}.tex")
+    e = load_9b()        # Phase 9B.2 Georgia artifacts (separate cohort; skipped until its CSVs exist)
+    if e is not None:
+        fig6(e, plt)
+        text = tab6(e)
+        if re.search(r"\bnan\b|\binf\]", text, re.I):
+            raise ValueError("tab6: non-finite token")
+        (LATEX / f"{TEX_9B[0]}.tex").write_text(text, encoding="utf-8", newline="\n")
+        print(f"wrote results/figures/{FIGURES_9B[0]}.pdf/.png and results/tables/latex/{TEX_9B[0]}.tex")
     return 0
 
 
