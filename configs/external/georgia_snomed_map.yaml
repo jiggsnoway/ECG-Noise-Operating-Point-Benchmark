@@ -1,0 +1,107 @@
+# Phase 9B.1.3 (draft D-64): Georgia 12-Lead ECG Challenge database (G12EC) SNOMED-CT -> PTB-XL superclass map.
+#
+# Code provenance (no code is typed from memory):
+#   SNOMED CT codes, abbreviations and Dx names: official PhysioNet/CinC Challenge 2020 label tables
+#     https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_scored.csv   (27 rows)
+#     https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_unscored.csv (84 rows)
+#     read 2026-12-09; transcribed twice independently, and both reads agreed on every abbreviation, code
+#     and Georgia count. Re-verify byte-for-byte against the CSVs in Phase 9B.2, before any Georgia label is read
+#     (eval_external_georgia.py refuses to run until official_table_sha256 below is filled in).
+#   PTB-XL side: data/raw/ptb-xl/scp_statements.csv (local, official PTB-XL v1.0.3). A superclass is taken
+#     from that file's diagnostic_class column for the matched SCP statement; never assigned by hand.
+#
+# Rules (fixed before any Georgia data is seen):
+#   R1 primary map: a Georgia code maps to superclass C only if it matches a PTB-XL DIAGNOSTIC statement
+#      (scp_statements.diagnostic == 1) of class C ("exact"), or it is an unspecified parent whose every
+#      PTB-XL diagnostic child lies in C ("parent"). Codes whose closest PTB-XL statement is form- or
+#      rhythm-only (diagnostic == 0, e.g. ST depression -> STD_, T-wave inversion -> INVT) are zero-mapped,
+#      because PTB-XL superclass labels are built from diagnostic statements only (src/data/ptbxl.py).
+#   R2 multi-label: a record's superclass vector is the OR over the primary-map classes of all its codes.
+#   R3 NORM proxy: G12EC has no "normal ECG" statement. NORM = 1 iff the record's code set is exactly
+#      {426783006 sinus rhythm}; otherwise NORM = 0. NORM is a proxy and is reported, but it is not part
+#      of macro FAR (macro FAR = MI/STTC/CD/HYP, unchanged).
+#   R4 zero-mapped records: a record with no primary-map class and not NORM-proxy is EXCLUDED from all
+#      metrics (the same rule as drop_unlabelled for PTB-XL); excluded counts are reported per code.
+#   R5 sensitivity analysis (pre-specified, secondary): "broad_sttc" adds the codes listed under
+#      sensitivity_broad_sttc to STTC.
+#   R6 equivalence: 713427006 and 59118001 both map to CRBBB, following the Challenge's own scoring note
+#      ("We score 713427006 and 59118001 as the same diagnosis").
+version: 1
+status: "DRAFT - awaiting PI sign-off (D-64)"
+official_tables:
+  scored_url: https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_scored.csv
+  unscored_url: https://raw.githubusercontent.com/physionetchallenges/evaluation-2020/master/dx_mapping_unscored.csv
+  scored_rows: 27
+  unscored_rows: 84
+  official_table_sha256: null   # filled in Phase 9B.2 from the downloaded CSVs; null blocks external evaluation
+ptbxl_scp_statements: data/raw/ptb-xl/scp_statements.csv
+superclasses: [NORM, MI, STTC, CD, HYP]
+norm_proxy:
+  rule: "code set == {426783006}"
+  codes: [426783006]
+
+# primary map: snomed code -> {abbr, dx (official Dx column), ptbxl_scp, superclass, level}
+primary_map:
+  # ---- MI
+  164865005: {abbr: MI,      dx: "myocardial infarction",            ptbxl_scp: null,      superclass: MI,   level: parent}
+  54329005:  {abbr: AnMI,    dx: "anterior myocardial infarction",   ptbxl_scp: AMI,       superclass: MI,   level: exact}
+  57054005:  {abbr: AMI,     dx: "acute myocardial infarction",      ptbxl_scp: null,      superclass: MI,   level: parent}
+  164867002: {abbr: OldMI,   dx: "old myocardial infarction",        ptbxl_scp: null,      superclass: MI,   level: parent}
+  # ---- STTC (ischaemia statements are STTC in PTB-XL: ISC_, ISCAN, ISCIN, ISCLA)
+  426434006: {abbr: AnMIs,   dx: "anterior ischemia",                ptbxl_scp: ISCAN,     superclass: STTC, level: exact}
+  425419005: {abbr: IIs,     dx: "inferior ischaemia",               ptbxl_scp: ISCIN,     superclass: STTC, level: exact}
+  425623009: {abbr: LIs,     dx: "lateral ischaemia",                ptbxl_scp: ISCLA,     superclass: STTC, level: exact}
+  164861001: {abbr: MIs,     dx: "myocardial ischemia",              ptbxl_scp: ISC_,      superclass: STTC, level: exact}
+  413444003: {abbr: AMIs,    dx: "acute myocardial ischemia",        ptbxl_scp: ISC_,      superclass: STTC, level: exact}
+  413844008: {abbr: CMI,     dx: "chronic myocardial ischemia",      ptbxl_scp: ISC_,      superclass: STTC, level: exact}
+  428750005: {abbr: NSSTTA,  dx: "nonspecific st t abnormality",     ptbxl_scp: NST_,      superclass: STTC, level: exact}
+  55930002:  {abbr: STC,     dx: "s t changes",                      ptbxl_scp: NST_,      superclass: STTC, level: exact}
+  111975006: {abbr: LQT,     dx: "prolonged qt interval",            ptbxl_scp: LNGQT,     superclass: STTC, level: exact}
+  # ---- CD
+  270492004: {abbr: IAVB,    dx: "1st degree av block",              ptbxl_scp: 1AVB,      superclass: CD,   level: exact}
+  195042002: {abbr: IIAVB,   dx: "2nd degree av block",              ptbxl_scp: 2AVB,      superclass: CD,   level: exact}
+  54016002:  {abbr: MoI,     dx: "mobitz type i wenckebach atrioventricular block", ptbxl_scp: 2AVB, superclass: CD, level: exact}
+  27885002:  {abbr: CHB,     dx: "complete heart block",             ptbxl_scp: 3AVB,      superclass: CD,   level: exact}
+  233917008: {abbr: AVB,     dx: "av block",                         ptbxl_scp: null,      superclass: CD,   level: parent}
+  713427006: {abbr: CRBBB,   dx: "complete right bundle branch block", ptbxl_scp: CRBBB,   superclass: CD,   level: exact}
+  59118001:  {abbr: RBBB,    dx: "right bundle branch block",        ptbxl_scp: CRBBB,     superclass: CD,   level: exact}
+  713426002: {abbr: IRBBB,   dx: "incomplete right bundle branch block", ptbxl_scp: IRBBB, superclass: CD,   level: exact}
+  164909002: {abbr: LBBB,    dx: "left bundle branch block",         ptbxl_scp: CLBBB,     superclass: CD,   level: exact}
+  251120003: {abbr: ILBBB,   dx: "incomplete left bundle branch block", ptbxl_scp: ILBBB,  superclass: CD,   level: exact}
+  6374002:   {abbr: BBB,     dx: "bundle branch block",              ptbxl_scp: null,      superclass: CD,   level: parent}
+  445118002: {abbr: LAnFB,   dx: "left anterior fascicular block",   ptbxl_scp: LAFB,      superclass: CD,   level: exact}
+  445211001: {abbr: LPFB,    dx: "left posterior fascicular block",  ptbxl_scp: LPFB,      superclass: CD,   level: exact}
+  698252002: {abbr: NSIVCB,  dx: "nonspecific intraventricular conduction disorder", ptbxl_scp: IVCD, superclass: CD, level: exact}
+  74390002:  {abbr: WPW,     dx: "wolff parkinson white pattern",    ptbxl_scp: WPW,       superclass: CD,   level: exact}
+  # ---- HYP
+  164873001: {abbr: LVH,     dx: "left ventricular hypertrophy",     ptbxl_scp: LVH,       superclass: HYP,  level: exact}
+  89792004:  {abbr: RVH,     dx: "right ventricular hypertrophy",    ptbxl_scp: RVH,       superclass: HYP,  level: exact}
+  266249003: {abbr: VH,      dx: "ventricular hypertrophy",          ptbxl_scp: null,      superclass: HYP,  level: parent}
+  67741000119109: {abbr: LAE, dx: "left atrial enlargement",         ptbxl_scp: LAO/LAE,   superclass: HYP,  level: exact}
+  446813000: {abbr: LAH,     dx: "left atrial hypertrophy",          ptbxl_scp: LAO/LAE,   superclass: HYP,  level: exact}
+  253352002: {abbr: LAA,     dx: "left atrial abnormality",          ptbxl_scp: LAO/LAE,   superclass: HYP,  level: exact}
+  446358003: {abbr: RAH,     dx: "right atrial hypertrophy",         ptbxl_scp: RAO/RAE,   superclass: HYP,  level: exact}
+
+# zero-mapped under R1 (closest PTB-XL statement is not diagnostic, or there is none); listed for transparency
+zero_mapped:
+  429622005: {abbr: STD,    dx: "st depression",            closest_ptbxl: STD_,  reason: "form statement"}
+  164931005: {abbr: STE,    dx: "st elevation",             closest_ptbxl: STE_,  reason: "form statement"}
+  164930006: {abbr: STIAb,  dx: "st interval abnormal",     closest_ptbxl: null,  reason: "no PTB-XL diagnostic equivalent"}
+  704997005: {abbr: ISTD,   dx: "inferior ST segment depression", closest_ptbxl: STD_, reason: "form statement"}
+  164934002: {abbr: TAb,    dx: "t wave abnormal",          closest_ptbxl: TAB_,  reason: "form statement"}
+  59931005:  {abbr: TInv,   dx: "t wave inversion",         closest_ptbxl: INVT,  reason: "form statement"}
+  251259000: {abbr: HTV,    dx: "high t-voltage",           closest_ptbxl: null,  reason: "no PTB-XL equivalent"}
+  164917005: {abbr: QAb,    dx: "qwave abnormal",           closest_ptbxl: QWAVE, reason: "form statement"}
+  164951009: {abbr: abQRS,  dx: "abnormal QRS",             closest_ptbxl: ABQRS, reason: "form statement"}
+  164947007: {abbr: LPR,    dx: "prolonged pr interval",    closest_ptbxl: LPR,   reason: "form statement"}
+  251146004: {abbr: LQRSV,  dx: "low qrs voltages",         closest_ptbxl: LVOLT, reason: "form statement"}
+  370365005: {abbr: LVS,    dx: "left ventricular strain",  closest_ptbxl: null,  reason: "no PTB-XL equivalent"}
+  39732003:  {abbr: LAD,    dx: "left axis deviation",      closest_ptbxl: null,  reason: "axis; not a PTB-XL statement"}
+  47665007:  {abbr: RAD,    dx: "right axis deviation",     closest_ptbxl: null,  reason: "axis; not a PTB-XL statement"}
+  251200008: {abbr: ICA,    dx: "indeterminate cardiac axis", closest_ptbxl: null, reason: "axis; not a PTB-XL statement"}
+  10370003:  {abbr: PR,     dx: "pacing rhythm",            closest_ptbxl: PACE,  reason: "rhythm statement"}
+  # every other Challenge code (rhythm / ectopy / axis, e.g. AF, AFL, SB, STach, PAC, PVC) is zero-mapped
+  # under R1; see the official tables.
+
+# R5 pre-specified secondary analysis: added to STTC
+sensitivity_broad_sttc: [429622005, 164931005, 164930006, 704997005, 164934002, 59931005]
