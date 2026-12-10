@@ -160,10 +160,11 @@ identifier, and no attempt was made to re-identify any individual. All data were
 listed in the Acknowledgments.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
-During the preparation of this work, the author used generative AI coding and writing assistants (Claude and
-Gemini) in order to assist with software engineering, test automation, LaTeX formatting, and language editing.
-After using these tools, the author reviewed, verified, and edited all code, statistical analyses, and
-manuscript content as needed and takes full responsibility for the content of the published article.
+We used Claude while doing the research and writing the manuscript. It helped us brainstorm and refine ideas,
+think through methods, tighten technical explanations, and clean up the language. We checked everything it gave
+us and rewrote it where needed. The methodology, experimental design, implementation, results, and
+interpretations are ours, and so is responsibility for the final manuscript. We did not use AI to produce any of
+the experimental results reported here.
 
 \section*{Data and code availability}
 Code, configurations, result tables and the full commit history are available at

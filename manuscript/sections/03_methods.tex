@@ -66,19 +66,6 @@ training inputs of clean-trained ResNet18-1D and TCN, to test whether the effect
 a train--test mismatch. In total, 51 frozen runs were evaluated on Fold 10: 36 core runs (6 architectures
 $\times$ 2 regimes $\times$ 3 seeds) and 15 ablation runs.
 
-% Results floats are defined here so that they reach the first Results pages (two-column floats appear at the
-% earliest on the page after their definition).
-\input{tables/tab1_confirmatory_d60}
-
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=0.78\textwidth]{fig5_confirmatory_forest.pdf}
-  \caption{The 17 internally pre-specified confirmatory contrasts on Fold 10 ($\Delta$ = arm A $-$ arm B with
-  patient-bootstrap 95\% CI, $B = 2000$; Holm correction within family). Numerical values in
-  Table~\ref{tab:confirmatory}.}
-  \label{fig:forest}
-\end{figure*}
-
 \subsection{Operating points and metrics}
 For each class, the operating threshold $\tau_{95}$ was the largest threshold that gave at least 95\%
 sensitivity on clean Fold 9; a secondary policy locked thresholds on mixed-SNR Fold 9. Thresholds were never
