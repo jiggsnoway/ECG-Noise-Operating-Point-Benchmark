@@ -1,6 +1,6 @@
 """Phase 10.6: audit the BSPC submission package (submission_bspc/) without touching manuscript/ or results/.
 
-Checks: manuscript/ unchanged since the Phase 10 base commit; both audit logs byte-identical; BSPC sources equal
+Checks: manuscript/ has no uncommitted changes; both audit logs byte-identical; BSPC sources equal
 the generated ones; abstract <= 250 words with no citation/footnote; no IEEE markup; the seven back-matter
 sections before the bibliography; highlights (3-5 bullets, <= 85 characters); graphical abstract (>= 1328 x 531
 px, >= 300 DPI, 5:2); flat source folder resolving every figure and citation; ASCII-only .tex/.bib; headline
@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from scripts import audit_manuscript_numbers as ms_audit  # noqa: E402
 from scripts import build_bspc_package as bspc  # noqa: E402
 
-BASE_COMMIT = "74c6096"   # HEAD when Phase 10 started (55ec0d8 + the author-block commit); manuscript/ frozen here
+BASE_COMMIT = "HEAD"      # manuscript/ is the source of truth; the BSPC package must be built from its committed state
 GIT = r"C:\Program Files\Git\cmd\git.exe"
 SUB = ROOT / "submission_bspc"
 MAIN = bspc.FLAT / "main_bspc.tex"
@@ -216,7 +216,7 @@ def check_tables() -> list[str]:
     """Every inlined table keeps the caption, label and tabular body of its manuscript/tables/ source verbatim."""
     errs = []
     corpus = {MAIN.name: MAIN.read_text(encoding="utf-8"), SUPP.name: SUPP.read_text(encoding="utf-8")}
-    expect = {MAIN.name: [f"tab{i}" for i in range(1, 7)], SUPP.name: ["tabA1", "tabA2", "tabA3"]}
+    expect = {MAIN.name: [f"tab{i}" for i in range(1, 7)], SUPP.name: ["tabA1", "tabA2", "tabA3", "tabA4", "tabA5"]}
     for fname, prefixes in expect.items():
         for pre in prefixes:
             src = next((ROOT / "manuscript" / "tables").glob(f"{pre}_*.tex"))

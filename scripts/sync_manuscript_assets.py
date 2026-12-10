@@ -98,7 +98,7 @@ def table_a1_perclass() -> str:
              "\\begin{table*}[!t]\n\\centering\n\\scriptsize\n",
              "\\caption{Per-class sensitivity on Fold 10 at the frozen clean Fold-9 thresholds (target 0.95), "
              "clean input and mixed NSTDB noise at 0 and $-$6\\,dB; mean $\\pm$ SD over seeds 42/123/456. "
-             "Realised sensitivity accompanying every clean-locked \\fartau{} value (D-40, D-63).}\n",
+             "Realised sensitivity accompanying every clean-locked \\fartau{} value.}\n",
              "\\label{tab:perclass}\n\\begin{adjustbox}{max width=\\textwidth}\n",
              "\\begin{tabular}{lll" + "c" * len(CLASSES) + "}\n\\toprule\n",
              "Model & Regime & Condition & " + " & ".join(CLASSES) + " \\\\\n\\midrule\n"]
@@ -125,7 +125,7 @@ def table_a2_warmup() -> str:
             ("−6 dB FAR", "$-$6\\,dB \\fartau{}"), ("−6 dB ECE", "$-$6\\,dB ECE")]
     lines = [GEN_HEADER.format(src=src),
              "\\begin{table*}[!t]\n\\centering\n\\footnotesize\n",
-             "\\caption{D-43 warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; "
+             "\\caption{Warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; "
              "warmup 3 = frozen final runs). Mean $\\pm$ SD; \\fartau{} = FAR at thresholds frozen at 95\\% "
              "sensitivity on clean Fold 9.}\n",
              "\\label{tab:warmup}\n\\begin{adjustbox}{max width=\\textwidth}\n",
@@ -162,10 +162,82 @@ def table_a3_500hz() -> str:
     return "".join(lines)
 
 
+def table_a4_crosswalk() -> str:
+    """Georgia G12EC SNOMED-CT -> PTB-XL superclass crosswalk, read from the frozen protocol config."""
+    import yaml
+    src = "configs/external/georgia_snomed_map.yaml"
+    cfg = yaml.safe_load((ROOT / src).read_text(encoding="utf-8"))
+    pm = cfg["primary_map"]
+    lines = [GEN_HEADER.format(src=src),
+             "\\begin{table*}[!t]\n\\centering\n\\scriptsize\n",
+             "\\caption{Georgia G12EC label crosswalk, fixed before the download. SNOMED-CT codes, abbreviations "
+             "and names are those of the official PhysioNet/CinC 2020 mapping tables; the PTB-XL statement and "
+             "superclass come from the PTB-XL statement table. Exact = the code matches a PTB-XL diagnostic "
+             "statement; parent = an unspecified parent code whose PTB-XL diagnostic children all lie in one "
+             "superclass. NORM proxy = sinus rhythm (426783006) as the only code. The ST/T form codes in the "
+             "last block have no diagnostic PTB-XL statement and are unmapped in the primary analysis; the "
+             "pre-specified broad-STTC analysis adds them to STTC. Rhythm, ectopy, axis and other form codes "
+             "are unmapped, and records with no mapped code are excluded.}\n",
+             "\\label{tab:crosswalk}\n\\begin{adjustbox}{max width=\\textwidth}\n",
+             "\\begin{tabular}{llllll}\n\\toprule\n",
+             "Superclass & SNOMED-CT & Abbr. & Name & PTB-XL & Level \\\\\n\\midrule\n"]
+    for i, cls in enumerate(("MI", "STTC", "CD", "HYP")):
+        if i:
+            lines.append("\\midrule\n")
+        for code, e in pm.items():
+            if e["superclass"] != cls:
+                continue
+            scp = (e["ptbxl_scp"] or "---").replace("_", "\\_")
+            lines.append(f"{cls} & {code} & {e['abbr']} & {e['dx']} & {scp} & {e['level']} \\\\\n")
+    lines.append("\\midrule\n")
+    zm = cfg["zero_mapped"]
+    for code in cfg["sensitivity_broad_sttc"]:
+        e = zm[code]
+        scp = (e["closest_ptbxl"] or "---").replace("_", "\\_")
+        lines.append(f"STTC (broad only) & {code} & {e['abbr']} & {e['dx']} & {scp} & form \\\\\n")
+    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table*}\n")
+    return "".join(lines)
+
+
+def table_a5_mi_posthoc() -> str:
+    """POST HOC, EXPLORATORY: Georgia MI true positives with Clopper-Pearson CIs and MI-excluded sensitivity."""
+    src = "results/tables/phase10_georgia_mi_posthoc.csv"
+    df = pd.read_csv(ROOT / src)
+    df = df[(df["regime"] == "noise_aware") & (df["condition"].isin(["clean", "mixed_-6dB"]))]
+    names = dict(MODELS)
+    n_mi = int(df["n_mi"].iloc[0])
+    lines = [GEN_HEADER.format(src=src),
+             "\\begin{table*}[!t]\n\\centering\n\\footnotesize\n",
+             "\\caption{Post hoc, exploratory analysis of the stored Georgia G12EC predictions (noise-aware models; "
+             f"not part of the pre-specified protocol). Only {n_mi} records are MI-positive. MI TP = MI true "
+             f"positives per seed (42/123/456) out of {n_mi}; MI 95\\% CI = range of the exact Clopper--Pearson "
+             "intervals over the three seeds. Pathology-macro sensitivity is shown with MI (MI, STTC, CD, HYP; "
+             "the pre-specified definition) and without MI (STTC, CD, HYP), mean over seeds. As rec. = as "
+             "recorded.}\n",
+             "\\label{tab:mi_posthoc}\n\\begin{adjustbox}{max width=\\textwidth}\n",
+             "\\begin{tabular}{lllcccc}\n\\toprule\n",
+             "Model & Condition & Thresholds & MI TP & MI 95\\% CI & Sens. with MI & Sens. without MI "
+             "\\\\\n\\midrule\n"]
+    cond_lab = {"clean": "as rec.", "mixed_-6dB": "$-$6\\,dB"}
+    pol_lab = {"clean_locked": "clean-locked", "blind_routed": "SQI-routed"}
+    for i, (key, label) in enumerate(MODELS):
+        if i:
+            lines.append("\\midrule\n")
+        sub = df[df["model"] == key]
+        for j, r in enumerate(sub.itertuples()):
+            lines.append(f"{label if j == 0 else ''} & {cond_lab[r.condition]} & {pol_lab[r.policy]} & "
+                         f"{r.mi_tp_per_seed} & [{r.mi_ci_lo_min:.3f}, {r.mi_ci_hi_max:.3f}] & "
+                         f"{r.sens_macro4_mean:.3f} & {r.sens_macro3_noMI_mean:.3f} \\\\\n")
+    lines.append("\\bottomrule\n\\end{tabular}\n\\end{adjustbox}\n\\end{table*}\n")
+    return "".join(lines)
+
+
 GENERATED = {
     "tabA1_perclass_sensitivity.tex": table_a1_perclass,
     "tabA2_warmup_d43.tex": table_a2_warmup,
     "tabA3_500hz_probe.tex": table_a3_500hz,
+    "tabA4_georgia_crosswalk.tex": table_a4_crosswalk,
+    "tabA5_georgia_mi_posthoc.tex": table_a5_mi_posthoc,
 }
 
 

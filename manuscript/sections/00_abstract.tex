@@ -1,21 +1,23 @@
 % Structured abstract (IEEE JBHI). Numbers: docs/MANUSCRIPT_NUMBERS.md sections 2 and 9B.
 \begin{abstract}
-\textit{Objective:} To test whether AUROC rankings predict false alarms at a fixed high-sensitivity operating
-point when 12-lead ECGs are noisy, whether selective state-space models (SSMs) reduce those
-alarms, and whether the findings transfer to another hospital. \textit{Methods:} Six architectures (ResNet18-1D,
-TCN, 1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses, clean or with noise, under
-equal tuning budgets and three seeds. Time-disjoint MIT-BIH NSTDB noise was added at $-$6 to 24\,dB. The primary endpoint, clean-locked FAR (\fartau{}), is the false-alarm rate at per-class thresholds frozen
-for 95\% sensitivity on clean validation data. An internally pre-specified 17-test plan was applied once to PTB-XL
-Fold 10. A second 17-test protocol, adding a reference-free signal-quality (SQI) threshold router, was
+\textit{Objective:} To test whether AUROC rankings predict false-positive rates at a fixed high-sensitivity
+operating point when 12-lead ECGs are noisy, whether selective state-space models (SSMs) lower those rates, and
+whether the findings transfer to another hospital. \textit{Methods:} Six architectures (ResNet18-1D, TCN,
+1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses, clean or with noise, under equal
+tuning budgets and three seeds. Time-disjoint MIT-BIH NSTDB noise was added at $-$6 to 24\,dB. The primary
+endpoint, clean-locked FAR (\fartau{}), is the record-level false-positive rate at per-class thresholds frozen
+for 95\% sensitivity on clean validation data. An internally pre-specified 17-test plan was applied once to
+PTB-XL Fold 10. A second 17-test protocol, adding a reference-free signal-quality (SQI) threshold router, was
 published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot. \textit{Results:} At
-$-$6\,dB on Fold 10, noise-aware BiMamba-2 matched ResNet18-1D on macro-AUROC (0.8716 vs 0.8718) but had a higher
-\fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm $p=0.004$), so the SSM hypothesis
-was not supported. Noise-aware training lowered $-$6\,dB \fartau{} in every architecture (by 0.1349 to 0.3041).
-On Georgia, noise-aware training again lowered $-$6\,dB \fartau{} in all six architectures, and BiMamba-2 again
-exceeded ResNet18-1D at equal AUROC ($\Delta$ +0.073). SQI routing lowered $-$6\,dB FAR by 0.040 to 0.112 without
-raising FAR on as-recorded ECGs, but sensitivity fell to 0.906--0.937. \textit{Conclusion:} Under noise,
-training regime matters more than the architecture, equal AUROC can hide large false-alarm differences, and
-thresholds locked at one hospital do not keep their sensitivity at another.
+$-$6\,dB on Fold 10, noise-aware BiMamba-2 and ResNet18-1D had similar macro-AUROC (0.8716 vs 0.8718), but
+BiMamba-2 had a higher \fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm
+$p=0.004$), so the SSM hypothesis was not supported. Noise-aware training lowered $-$6\,dB \fartau{} in every
+architecture (by 0.1349 to 0.3041), and again on Georgia, where BiMamba-2 also exceeded ResNet18-1D at
+similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR by 0.040
+to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs.
+\textit{Conclusion:} Under noise, training
+regime matters more than architecture, similar AUROC can hide large false-positive differences, and thresholds
+locked at one hospital do not keep their sensitivity at another.
 \end{abstract}
 
 \begin{IEEEkeywords}

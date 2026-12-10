@@ -71,10 +71,22 @@
 \appendices
 \input{sections/07_appendix}
 
+\section*{Ethics and Data Use}
+This study is a secondary analysis of publicly available, de-identified ECG data hosted on PhysioNet; no new
+data were collected and no ethics approval was required for this analysis. PTB-XL was released with the approval
+of the Institutional Ethics Committee (PTB-2020-1), with pseudonymised patient information and shifted recording
+dates~\cite{wagner2020ptbxl}. Only the three noise recordings of the MIT-BIH Noise Stress Test Database were
+used. The Georgia recordings come from the public PhysioNet/CinC Challenge 2021 release; their headers carry no
+patient identifier, and no attempt was made to re-identify any individual. All data were used under their
+licences: PTB-XL (CC BY 4.0)~\cite{ptbxl_physionet}, the MIT-BIH Noise Stress Test Database
+(ODC-By 1.0)~\cite{nstdb_physionet} and the PhysioNet/CinC Challenge 2021 data (CC BY 4.0)~\cite{challenge2021_physionet}.
+
 \section*{Acknowledgment}
 The author thanks PhysioNet and the creators of the PTB-XL, MIT-BIH Noise Stress Test and Georgia 12-lead ECG
-Challenge databases for making these datasets publicly available. PTB-XL (CC BY 4.0), the MIT-BIH Noise Stress
-Test Database (ODC-By 1.0) and the PhysioNet/CinC Challenge 2021 data (CC BY 4.0) are distributed by PhysioNet.
+Challenge databases for making these datasets publicly available. Generative AI coding and writing assistants
+(Claude and Gemini) were used to assist with software engineering, test automation, LaTeX formatting and
+language editing in all sections. The author reviewed, verified and edited all code, statistical analyses and
+manuscript content and takes full responsibility for the article.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

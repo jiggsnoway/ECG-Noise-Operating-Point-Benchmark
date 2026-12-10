@@ -1,7 +1,7 @@
 \section{Results}
 \label{sec:results}
 
-All values are Fold-10 test results at the frozen \texttt{clean\_fold9} thresholds, given as mean $\pm$ SD
+All values are Fold-10 test results at the frozen clean Fold-9 thresholds, given as mean $\pm$ SD
 over seeds 42, 123 and 456, unless stated otherwise. Section~\ref{sec:res:confirm} reports the confirmatory
 tests; everything marked \emph{exploratory} lies outside the 17 internally pre-specified tests and does not
 change their verdicts. Unless labelled otherwise, a false-alarm rate is the clean-locked \fartau{}.
@@ -26,8 +26,9 @@ Table~\ref{tab:confirmatory} and Fig.~\ref{fig:forest} give the four confirmator
 
 \textit{H1 (F1) was not supported, with a significant effect in the unfavourable direction.} At $-$6\,dB,
 noise-aware BiMamba-2 had a higher \fartau{} than noise-aware ResNet18-1D (0.6858 vs 0.5680; $\Delta$ +0.1179,
-95\% CI [+0.0646, +0.1433], Holm $p = 0.004$), while their $-$6\,dB macro-AUROC was the same (0.8716 vs
-0.8718; $\Delta$ $-$0.0002, Holm $p = 1.000$). Native-noisy \fartau{} ($\Delta$ +0.0251, Holm $p = 0.615$) and
+95\% CI [+0.0646, +0.1433], Holm $p = 0.004$), while their $-$6\,dB macro-AUROC did not differ
+significantly (0.8716 vs 0.8718; $\Delta$ $-$0.0002, Holm $p = 1.000$). This AUROC test was two-sided and was
+not designed to show equivalence. Native-noisy \fartau{} ($\Delta$ +0.0251, Holm $p = 0.615$) and
 clean \fartau{} ($\Delta$ +0.0129, Holm $p = 1.000$) did not differ.
 
 \textit{H2 (F2) was supported.} On clean macro-AUROC, noise-aware BiMamba-2 (0.9070) was non-inferior to the
@@ -75,8 +76,8 @@ On clean input, the twelve architecture--regime combinations were close: macro-A
 0.715--0.958, whereas noise-aware models kept macro-AUROC 0.840--0.881 and \fartau{} 0.568--0.686.
 
 AUROC and \fartau{} ranked the noise-aware models differently. Noise-aware TCN had the highest $-$6\,dB
-macro-AUROC (0.881) but a higher $-$6\,dB \fartau{} (0.654) than ResNet18-1D (0.568), and BiMamba-2 matched
-ResNet18-1D on AUROC (0.872) while having the highest \fartau{} (0.686) and the largest seed spread (SD 0.099
+macro-AUROC (0.881) but a higher $-$6\,dB \fartau{} (0.654) than ResNet18-1D (0.568), and BiMamba-2 had the
+same rounded AUROC as ResNet18-1D (0.872) but the highest \fartau{} (0.686) and the largest seed spread (SD 0.099
 vs 0.030). In exploratory contrasts over the SNR grid, the BiMamba-2 excess over ResNet18-1D was largest at
 0\,dB ($\Delta$ +0.0869, Holm $p = 0.006$ within family) and shrank with increasing SNR (+0.0260 at 12\,dB,
 Holm $p = 0.690$). Averaged over the six SNR levels, BiMamba-2 had the highest \fartau{} of the noise-aware
@@ -98,12 +99,12 @@ To separate ranking quality from operating-point placement, we compared the clea
 oracle iso-sensitivity \faroracle{}, which re-locks the 95\%-sensitivity thresholds on the Fold-10 condition
 itself; the oracle is not deployable and serves only as a reference (Fig.~\ref{fig:shift}a;
 Table~\ref{tab:ablations}C). The two answer different questions: the oracle \faroracle{} asks how well a model separates
-the classes at equal sensitivity, whereas \fartau{} asks how many false alarms the deployed, fixed thresholds
-produce once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) equalled
-that of ResNet18-1D (0.564). The shift error, \fartau{} minus oracle \faroracle{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
+the classes at equal sensitivity, whereas \fartau{} asks how many records the fixed thresholds flag falsely
+once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) was close to that
+of ResNet18-1D (0.564; descriptive, no test). The shift error, \fartau{} minus oracle \faroracle{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
 +0.015 for the 1D-Transformer, +0.021 for S4D and +0.066 for the Bi-LSTM. The BiMamba-2 deficit in F1 is
-therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data; its ranking
-was as good as ResNet18-1D's. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
+therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data, with little
+difference in ranking. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
 BiMamba-2 flagged MI, STTC and CD with sensitivity 0.978, 0.980 and 0.979, above the 0.95 target, and the
 excess sensitivity was paid for in false alarms. Locking thresholds on mixed-SNR Fold 9 instead of clean
 Fold 9 reduced the BiMamba-2 $-$6\,dB false-alarm rate (mixed-SNR-locked FAR) only to 0.647.
@@ -138,7 +139,7 @@ HYP 0.567. Its low false-alarm rate reflects missed disease, which is why sensit
 \fartau{} value.
 
 Band-pass filtering did not substitute for noise-aware training. Training clean models on band-passed
-inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory X5:
+inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory:
 ResNet18-1D 0.760 vs 0.779, $\Delta$ $-$0.0185; TCN 0.791 vs 0.827, $\Delta$ $-$0.0359; Holm $p = 0.002$ for
 both; Table~\ref{tab:ablations}B), so the limited benefit of filtering is not a train--test mismatch.
 
@@ -203,8 +204,10 @@ batch size 64 on the 6\,GB GPU, so a 500\,Hz arm could not be run under equal tr
 The results in this subsection come from another hospital and another label vocabulary, so they are reported
 separately from the Fold-10 results. Of the 10,344 Georgia recordings, 46 were shorter than
 10\,s and 1,650 had no code in the crosswalk, which left 8,064 records for the primary analysis (8,648 under the
-R5 map). Prevalence differed from PTB-XL: STTC 0.503, CD 0.276, HYP 0.266, NORM 0.215 and MI 0.001. The MI value
-rests on 7 positive records, so MI sensitivity, and the macro sensitivity that includes it, is imprecise. The
+broad-STTC map). Prevalence differed from PTB-XL: STTC 0.503, CD 0.276, HYP 0.266, NORM 0.215 and MI 0.001. The
+MI value rests on 7 positive records. One missed MI changes a seed's MI sensitivity by 0.143, and 6 detections
+out of 7 have an exact 95\% Clopper--Pearson interval of 0.421 to 0.996 (post hoc, Table~\ref{tab:mi_posthoc}),
+so Georgia MI sensitivity, and the macro sensitivity that includes it, is unreliable. The
 audited run of 36 checkpoints under three conditions took 1126.5\,s, with at most 1879\,MiB of GPU memory in use.
 
 \textit{Domain shift.} On as-recorded Georgia ECGs, macro-AUROC ranged from 0.781 to 0.808 across the twelve
@@ -219,8 +222,9 @@ recordings from this hospital as mildly noisy.
 flagged most records at $-$6\,dB (\fartau{} 0.743 to 0.965). Clean-trained S4D had the lowest of these values
 because its sensitivity also dropped, to 0.831, the same silent-miss pattern seen on Fold 10.
 
-\textit{E2 replicated the Fold-10 architecture result.} At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D had
-the same macro-AUROC (0.765 vs 0.765; Holm $p = 0.998$), while BiMamba-2 had the higher \fartau{} (0.771 vs 0.698;
+\textit{E2 replicated the Fold-10 architecture result.} At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D did
+not differ significantly in macro-AUROC (0.765 vs 0.765; Holm $p = 0.998$), while BiMamba-2 had the higher
+\fartau{} (0.771 vs 0.698;
 $\Delta$ +0.073, 95\% CI [+0.069, +0.077], Holm $p = 0.002$). The difference points the same way as F1 on
 Fold 10 ($\Delta$ +0.1179) and is smaller. BiMamba-2 again had the largest seed spread (SD 0.079 vs 0.011).
 
@@ -230,13 +234,17 @@ $-$0.112) and from 0.698 to 0.658 for ResNet18-1D ($\Delta$ $-$0.040), with Holm
 reduced the BiMamba-2 seed SD from 0.079 to 0.010. On Fold 9, routed thresholds had kept sensitivity at the target
 (0.953 for BiMamba-2). On Georgia they did not: realised pathology sensitivity fell from 0.956 to 0.911 for
 BiMamba-2, from 0.973 to 0.937 for TCN and from 0.931 to 0.906 for ResNet18-1D. Part of the FAR reduction was
-therefore paid for with missed disease. The same trade explains why routed FAR could fall below the Georgia
+therefore paid for with missed disease. Across all six noise-aware architectures, routed $-$6\,dB sensitivity was
+0.880 to 0.940 (Table~\ref{tab:georgia}). In a post hoc, exploratory check that leaves out the 7 MI records
+(Table~\ref{tab:mi_posthoc}), routed $-$6\,dB sensitivity over STTC, CD and HYP was 0.916 to 0.929 in the three
+E3 architectures, against 0.940 to 0.964 at clean-locked thresholds, so the sensitivity loss is not an artifact
+of the MI estimate. The same trade explains why routed FAR could fall below the Georgia
 oracle \faroracle{} (0.658 vs 0.734 for ResNet18-1D): the oracle holds sensitivity at exactly 0.95.
 
 \textit{E4 was supported for all six architectures.} On as-recorded ECGs, routing changed FAR by between
-$-$0.004 and +0.006, and every one-sided upper bound stayed below the +0.02 margin (Holm $p = 0.003$). Routing
-therefore did not add false alarms when no noise was added, even though the estimator rated these recordings
-below the clean sentinel.
+$-$0.004 and +0.006, and every one-sided upper bound stayed below the +0.02 margin (Holm $p = 0.003$). With no
+added noise, routing was therefore non-inferior on FAR, even though the estimator rated these recordings below
+the clean sentinel.
 
-\textit{R5 sensitivity analysis.} Under the broad STTC map (8,648 records, STTC prevalence 0.577), no noise-aware
+\textit{Broad-STTC sensitivity analysis.} Under the broad STTC map (8,648 records, STTC prevalence 0.577), no noise-aware
 $-$6\,dB FAR changed by more than 0.005 and no pathology sensitivity by more than 0.002, so no conclusion changed.

@@ -12,7 +12,7 @@ false alarms), and values far below 0.95 indicate missed disease.
 \section{Protocol Checks on Fold 9}
 \label{app:checks}
 
-\textit{D-43 warmup check.} The shared search space capped warmup at 3 epochs, and the 1D-Transformer's best
+\textit{Warmup check.} The shared search space capped warmup at 3 epochs, and the 1D-Transformer's best
 trials chose that cap. Six additional Fold-9-only runs with warmup 5 and 8 (Table~\ref{tab:warmup}) showed no
 consistent trend beyond seed variability, so warmup 3 was retained and no Fold-10 result was changed.
 
@@ -25,6 +25,19 @@ across architectures and a new noise pipeline, breaking equal treatment, and was
 
 \input{tables/tabA3_500hz_probe}
 
+\section{Georgia Label Crosswalk and MI Uncertainty}
+\label{app:georgia}
+
+Table~\ref{tab:crosswalk} lists every SNOMED-CT code of the frozen Georgia crosswalk. Table~\ref{tab:mi_posthoc}
+was added after the audited Georgia run. It reads only the stored predictions and is post hoc and exploratory;
+the pre-specified E1--E4 results are unchanged. With 7 MI-positive records, a single missed MI moves a seed's MI
+sensitivity by 0.143, and the exact 95\% intervals span more than half of the unit range. Leaving MI out of the
+pathology macro does not remove the sensitivity loss under SQI routing.
+
+\input{tables/tabA4_georgia_crosswalk}
+
+\input{tables/tabA5_georgia_mi_posthoc}
+
 \section{Fold-10 Seal and Reproducibility Audit Trail}
 \label{app:audit}
 
@@ -33,7 +46,8 @@ across architectures and a new noise pipeline, breaking equal treatment, and was
         loader and never read; all selection, early stopping and threshold locking used Fold 9.
   \item The statistical analysis plan, including the 17 confirmatory tests, comparators chosen on Fold 9,
         bootstrap procedure and multiplicity control, was frozen in code, committed to the local Git
-        repository and approved as decision D-60 before any Fold-10 access. This is an internal
+        repository and approved before any Fold-10 access (plan committed on 8 December 2026 at 15:13,
+        unlock at 15:52, local time UTC+5:30). This is an internal
         pre-specification; the plan was not deposited in an external registry before the unlock.
   \item Fold 10 was then evaluated in one audited session over all 51 frozen runs, using each run's frozen
         checkpoint and frozen Fold-9 thresholds, with no retraining and no threshold re-fitting. The session
@@ -50,10 +64,12 @@ across architectures and a new noise pipeline, breaking equal treatment, and was
         its generating command. Code and reproducibility artifacts, including the full un-squashed commit
         history from which the pre-unlock chronology can be checked, are publicly available at
         \url{https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark}.
-  \item The Georgia G12EC protocol (decision D-64: label crosswalk, SHA-256 digests of the official CinC 2020
+  \item The Georgia G12EC protocol (label crosswalk, SHA-256 digests of the official CinC 2020
         mapping tables and of the frozen SQI estimator and Fold-9 threshold table, evaluation harness and
         statistics script) was committed as \texttt{a9d802c} and published as the release
-        \texttt{d64-protocol-lock} before any Georgia recording was downloaded. The 20,688 downloaded files
+        \texttt{d64-protocol-lock} before any Georgia recording was downloaded. GitHub records the release as
+        published on 9 December 2026 at 12:08 UTC; the first Georgia file was written at 12:16 UTC and the
+        audited evaluation started at 13:59 UTC. The 20,688 downloaded files
         matched the PhysioNet SHA-256 manifest. The external evaluation then ran once, on that commit with an
         unmodified working tree, and wrote a single entry to a separate audit log (SHA-256
         \texttt{834aceb72f0f495b\allowbreak 04989f7124fdcfcb\allowbreak 449f84d036c6a19d\allowbreak aef4c0661c26f34e}),

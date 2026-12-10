@@ -111,6 +111,8 @@ an exact (line-ending-normalised) match.
 | `tab4_deployment_profile.tex` | params, checkpoint, GPU/CPU latency, VRAM, training cost | `phase7_deployment_profile.csv` (+ `_meta.json`) | `profile_deployment`, then `generate_phase7_artifacts` |
 | `tab5_posthoc_exploratory.tex` | EXPLORATORY: SNR-matched Fold-9 thresholds; FA-model recalibration | `phase7_test_posthoc_exploratory.csv` | `phase7_posthoc_check`, then `generate_phase7_artifacts` |
 | `tab6_external_georgia.tex` | GEORGIA G12EC: 6 models x 2 regimes, AUROC, clean-locked / blind-routed / oracle FAR, sensitivity | `phase9b2_external_6models.csv`, `phase9b2_external_cohort.csv` | `phase9b_external_tables`, then `generate_phase7_artifacts` |
+| `tabA4_georgia_crosswalk.tex` | Georgia SNOMED-CT -> PTB-XL crosswalk | `configs/external/georgia_snomed_map.yaml` | `scripts/sync_manuscript_assets.py` |
+| `tabA5_georgia_mi_posthoc.tex` | POST HOC: MI Clopper-Pearson CIs, MI-excluded sensitivity | `phase10_georgia_mi_posthoc.csv` | `phase10_mi_posthoc`, then `scripts/sync_manuscript_assets.py` |
 
 ### Result tables (`results/tables/`)
 | Table | Producer | Reads |
@@ -127,6 +129,7 @@ an exact (line-ending-normalised) match.
 | `phase9b1_val_blind_sqi_*`, `results/sqi/*` | `experiments.train_blind_sqi`, `experiments.eval_blind_sqi_fold9` | Folds 1-8 / Fold 9 + NSTDB train / val partitions |
 | `phase9b2_external_{confirmatory,summary,sensitivity}.*` | `experiments.phase9b_external_stats` (locked at `a9d802c`) | `results/external/georgia/` (git-ignored, from the single audited run) |
 | `phase9b2_external_{6models,cohort}.csv` | `experiments.phase9b_external_tables --vram-log logs/phase9b2_vram.log` | same saved predictions (descriptive, both regimes) |
+| `phase10_georgia_mi_posthoc.{csv,md}` | `experiments.phase10_mi_posthoc` (POST HOC, exploratory) | same saved Georgia predictions (read-only); feeds appendix Table `tabA5` / Supplementary Table S5 |
 
 Georgia (D-65): `experiments.eval_external_georgia --data-dir data/external/georgia --allow-external-eval` ran once at
 `a9d802c` (refuses a dirty tree; one line in `logs/external_eval_audit.log`, tracked copy

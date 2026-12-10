@@ -9,8 +9,8 @@ motion (em)~\cite{moody1984nst}. A decision-support system that is meant to avoi
 At such an operating point, small instabilities in the output scores turn into many false alarms. Observational
 monitoring studies report that most arrhythmia alarms are false and that poor signal quality is a common
 cause~\cite{drew2014alarm}, and false-alarm reduction has been a dedicated research
-challenge~\cite{clifford2015challenge,clifford2016falsealarm}. Alarm fatigue therefore depends on where the
-operating point sits under noise as well as on the classifier's average accuracy.
+challenge~\cite{clifford2015challenge,clifford2016falsealarm}. The false-positive burden of a high-sensitivity
+classifier therefore depends on where its operating point sits under noise as well as on its average accuracy.
 
 \subsection{An evaluation blind spot}
 Most deep-learning ECG benchmarks report threshold-free macro-AUROC on predominantly clean
@@ -18,10 +18,13 @@ records~\cite{strodthoff2021benchmark,wagner2020ptbxl}. AUROC summarises how wel
 negative records. It does not say whether a threshold locked on validation data will still deliver the intended
 sensitivity, and an acceptable false-alarm rate, once signal quality drops. Two models with the same AUROC can
 behave very differently at a frozen threshold if noise shifts their scores by different amounts. This gap
-between leaderboard performance and bedside behaviour is the starting point of this study. Our primary endpoint
-is therefore the clean-locked false-alarm rate, \fartau{}: the false-alarm rate evaluated at per-class thresholds
-frozen to achieve 95\% sensitivity on clean validation data (Fold 9), interpreted jointly with the realised test
-sensitivity. It is distinct from an iso-sensitivity \faroracle{}, which re-locks the thresholds on the test data
+between benchmark rankings and behaviour at a fixed threshold is what led us to this study: a model chosen by
+clean AUROC could pass validation and still flag far more healthy records once electrodes move or muscles
+contract. Our primary endpoint
+is therefore the clean-locked false-alarm rate, \fartau{}: the record-level false-positive rate evaluated at
+per-class thresholds frozen to achieve 95\% sensitivity on clean validation data (Fold 9), interpreted jointly
+with the realised test sensitivity. It counts falsely flagged 10-s records, not alarm events per hour of
+monitoring. It is distinct from an iso-sensitivity \faroracle{}, which re-locks the thresholds on the test data
 so that sensitivity is exactly 95\%; that quantity measures ranking quality but cannot be obtained in deployment.
 
 \subsection{Why the usual fixes seemed insufficient}
@@ -53,7 +56,7 @@ and a test set that is opened once under an analysis plan fixed in advance. We b
 pre-specified its confirmatory analysis internally, in version-controlled code, before the test set was unlocked. Its outcome was
 not the one the SSM hypothesis predicted. Noise-aware training mattered more than architecture, and
 BiMamba-2's higher false-alarm rate under heavy noise came mainly from a noise-induced shift of its scores
-relative to the frozen thresholds; it ranked records as well as ResNet18-1D.
+relative to the frozen thresholds. At equal sensitivity its false-positive rate was close to ResNet18-1D's.
 
 Two questions remained after the Fold-10 analysis. Would these findings hold at a different hospital, with
 other recording hardware and a different label vocabulary? And could the operating-point shift be corrected
@@ -70,8 +73,8 @@ checkpoints were then evaluated on Georgia once, without adaptation.
         record-level SNR grid from $-$6 to 24\,dB.
   \item An internally pre-specified comparison of six architectures under equal budgets at frozen Fold-9
         operating points, evaluated once on Fold 10. The primary SSM hypothesis (H1) was not supported:
-        noise-aware BiMamba-2 had a significantly higher $-$6\,dB \fartau{} than noise-aware ResNet18-1D at
-        equal AUROC.
+        noise-aware BiMamba-2 had a significantly higher $-$6\,dB \fartau{} than noise-aware ResNet18-1D,
+        with no significant difference in AUROC.
   \item Confirmatory evidence that noise-aware training lowers heavy-noise false alarms in every architecture
         (H4), that BiMamba-2 is non-inferior on clean AUROC (H2), and that a false-alarm-asymmetric loss does not
         lower false alarms at its locked parameters (H5).
@@ -83,7 +86,7 @@ checkpoints were then evaluated on Georgia once, without adaptation.
         that selects Fold-9 thresholds matched to the estimated noise level of each ECG, with no access to the
         true SNR.
   \item A prospective, zero-shot external validation on 8,064 Georgia G12EC records under a publicly timestamped
-        17-test protocol. The benefit of noise-aware training and the BiMamba-2 false-alarm excess at equal AUROC
-        both replicated. Blind routing lowered heavy-noise false alarms but did not hold sensitivity at the
-        95\% target.
+        17-test protocol. The benefit of noise-aware training and the BiMamba-2 false-alarm excess at similar
+        AUROC both replicated. Blind routing lowered heavy-noise false alarms and sensitivity together, and did
+        not hold sensitivity at the 95\% target.
 \end{itemize}

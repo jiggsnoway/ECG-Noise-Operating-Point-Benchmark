@@ -50,6 +50,8 @@ SOURCES = [
     "results/tables/phase9b2_external_cohort.csv",      # Georgia cohort accounting
     "results/sqi/blind_sqi_estimator_meta.json",        # blind SQI estimator (Folds 1-8 training counts)
     "configs/external/georgia_snomed_map.yaml",         # D-64 label crosswalk
+    "results/tables/phase10_georgia_mi_posthoc.md",     # post hoc MI uncertainty (Clopper-Pearson, MI-excluded)
+    "docs/protocol_chronology.md",                      # commit, release and audit-log timestamps
 ]
 
 # Headline claims: each token must appear in the manuscript prose and verbatim in MANUSCRIPT_NUMBERS.md.

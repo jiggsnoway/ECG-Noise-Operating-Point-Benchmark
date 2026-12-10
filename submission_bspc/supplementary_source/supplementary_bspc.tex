@@ -34,7 +34,8 @@ Corresponding author e-mail: \texttt{jiggsnoway18@gmail.com}
 \vspace{6pt}
 
 Appendix~S1 gives the full per-class sensitivity at the frozen
-thresholds (Table~S1), Appendix~S2 the two Fold-9 protocol checks (Tables~S2 and~S3), and Appendix~S3 the
+thresholds (Table~S1), Appendix~S2 the two Fold-9 protocol checks (Tables~S2 and~S3), Appendix~S3 the Georgia
+G12EC label crosswalk (Table~S4) and a post hoc MI uncertainty analysis (Table~S5), and Appendix~S4 the
 reproducibility audit trail, including the Fold-10 and Georgia G12EC audit-log records.
 
 \section{Per-class sensitivity reference}
@@ -49,7 +50,7 @@ false alarms), and values far below 0.95 indicate missed disease.
 \begin{table}[!htbp]
 \centering
 \scriptsize
-\caption{Per-class sensitivity on Fold 10 at the frozen clean Fold-9 thresholds (target 0.95), clean input and mixed NSTDB noise at 0 and $-$6\,dB; mean $\pm$ SD over seeds 42/123/456. Realised sensitivity accompanying every clean-locked \fartau{} value (D-40, D-63).}
+\caption{Per-class sensitivity on Fold 10 at the frozen clean Fold-9 thresholds (target 0.95), clean input and mixed NSTDB noise at 0 and $-$6\,dB; mean $\pm$ SD over seeds 42/123/456. Realised sensitivity accompanying every clean-locked \fartau{} value.}
 \label{tab:perclass}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lllccccc}
@@ -100,7 +101,7 @@ BiMamba-2 & NA & clean & 0.957\,$\pm$\,0.004 & 0.959\,$\pm$\,0.008 & 0.940\,$\pm
 
 \section{Protocol checks on Fold 9}
 \label{supp:checks}
-\textit{D-43 warmup check.} The shared search space capped warmup at 3 epochs, and the 1D-Transformer's best
+\textit{Warmup check.} The shared search space capped warmup at 3 epochs, and the 1D-Transformer's best
 trials chose that cap. Six additional Fold-9-only runs with warmup 5 and 8 (Table~S2) showed no
 consistent trend beyond seed variability, so warmup 3 was retained and no Fold-10 result was changed.
 
@@ -108,7 +109,7 @@ consistent trend beyond seed variability, so warmup 3 was retained and no Fold-1
 \begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{D-43 warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; warmup 3 = frozen final runs). Mean $\pm$ SD; \fartau{} = FAR at thresholds frozen at 95\% sensitivity on clean Fold 9.}
+\caption{Warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; warmup 3 = frozen final runs). Mean $\pm$ SD; \fartau{} = FAR at thresholds frozen at 95\% sensitivity on clean Fold 9.}
 \label{tab:warmup}
 \begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{lcccccc}
@@ -151,6 +152,121 @@ BiMamba-2 & 5000 & 16 & 0.712 & 3.83 & 12.6 & ok \\
 \end{adjustbox}
 \end{table}
 
+\section{Georgia label crosswalk and MI uncertainty}
+\label{supp:georgia}
+Table~S4 lists every SNOMED-CT code of the frozen Georgia crosswalk. Table~S5
+was added after the audited Georgia run. It reads only the stored predictions and is post hoc and exploratory;
+the pre-specified E1--E4 results are unchanged. With 7 MI-positive records, a single missed MI moves a seed's MI
+sensitivity by 0.143, and the exact 95\% intervals span more than half of the unit range. Leaving MI out of the
+pathology macro does not remove the sensitivity loss under SQI routing.
+
+% table tabA4_georgia_crosswalk: synced from manuscript/tables/tabA4_georgia_crosswalk.tex (cell contents untouched)
+\begin{table}[!htbp]
+\centering
+\scriptsize
+\caption{Georgia G12EC label crosswalk, fixed before the download. SNOMED-CT codes, abbreviations and names are those of the official PhysioNet/CinC 2020 mapping tables; the PTB-XL statement and superclass come from the PTB-XL statement table. Exact = the code matches a PTB-XL diagnostic statement; parent = an unspecified parent code whose PTB-XL diagnostic children all lie in one superclass. NORM proxy = sinus rhythm (426783006) as the only code. The ST/T form codes in the last block have no diagnostic PTB-XL statement and are unmapped in the primary analysis; the pre-specified broad-STTC analysis adds them to STTC. Rhythm, ectopy, axis and other form codes are unmapped, and records with no mapped code are excluded.}
+\label{tab:crosswalk}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllll}
+\toprule
+Superclass & SNOMED-CT & Abbr. & Name & PTB-XL & Level \\
+\midrule
+MI & 164865005 & MI & myocardial infarction & --- & parent \\
+MI & 54329005 & AnMI & anterior myocardial infarction & AMI & exact \\
+MI & 57054005 & AMI & acute myocardial infarction & --- & parent \\
+MI & 164867002 & OldMI & old myocardial infarction & --- & parent \\
+\midrule
+STTC & 426434006 & AnMIs & anterior ischemia & ISCAN & exact \\
+STTC & 425419005 & IIs & inferior ischaemia & ISCIN & exact \\
+STTC & 425623009 & LIs & lateral ischaemia & ISCLA & exact \\
+STTC & 164861001 & MIs & myocardial ischemia & ISC\_ & exact \\
+STTC & 413444003 & AMIs & acute myocardial ischemia & ISC\_ & exact \\
+STTC & 413844008 & CMI & chronic myocardial ischemia & ISC\_ & exact \\
+STTC & 428750005 & NSSTTA & nonspecific st t abnormality & NST\_ & exact \\
+STTC & 55930002 & STC & s t changes & NST\_ & exact \\
+STTC & 111975006 & LQT & prolonged qt interval & LNGQT & exact \\
+\midrule
+CD & 270492004 & IAVB & 1st degree av block & 1AVB & exact \\
+CD & 195042002 & IIAVB & 2nd degree av block & 2AVB & exact \\
+CD & 54016002 & MoI & mobitz type i wenckebach atrioventricular block & 2AVB & exact \\
+CD & 27885002 & CHB & complete heart block & 3AVB & exact \\
+CD & 233917008 & AVB & av block & --- & parent \\
+CD & 713427006 & CRBBB & complete right bundle branch block & CRBBB & exact \\
+CD & 59118001 & RBBB & right bundle branch block & CRBBB & exact \\
+CD & 713426002 & IRBBB & incomplete right bundle branch block & IRBBB & exact \\
+CD & 164909002 & LBBB & left bundle branch block & CLBBB & exact \\
+CD & 251120003 & ILBBB & incomplete left bundle branch block & ILBBB & exact \\
+CD & 6374002 & BBB & bundle branch block & --- & parent \\
+CD & 445118002 & LAnFB & left anterior fascicular block & LAFB & exact \\
+CD & 445211001 & LPFB & left posterior fascicular block & LPFB & exact \\
+CD & 698252002 & NSIVCB & nonspecific intraventricular conduction disorder & IVCD & exact \\
+CD & 74390002 & WPW & wolff parkinson white pattern & WPW & exact \\
+\midrule
+HYP & 164873001 & LVH & left ventricular hypertrophy & LVH & exact \\
+HYP & 89792004 & RVH & right ventricular hypertrophy & RVH & exact \\
+HYP & 266249003 & VH & ventricular hypertrophy & --- & parent \\
+HYP & 67741000119109 & LAE & left atrial enlargement & LAO/LAE & exact \\
+HYP & 446813000 & LAH & left atrial hypertrophy & LAO/LAE & exact \\
+HYP & 253352002 & LAA & left atrial abnormality & LAO/LAE & exact \\
+HYP & 446358003 & RAH & right atrial hypertrophy & RAO/RAE & exact \\
+\midrule
+STTC (broad only) & 429622005 & STD & st depression & STD\_ & form \\
+STTC (broad only) & 164931005 & STE & st elevation & STE\_ & form \\
+STTC (broad only) & 164930006 & STIAb & st interval abnormal & --- & form \\
+STTC (broad only) & 704997005 & ISTD & inferior ST segment depression & STD\_ & form \\
+STTC (broad only) & 164934002 & TAb & t wave abnormal & TAB\_ & form \\
+STTC (broad only) & 59931005 & TInv & t wave inversion & INVT & form \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+% table tabA5_georgia_mi_posthoc: synced from manuscript/tables/tabA5_georgia_mi_posthoc.tex (cell contents untouched)
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Post hoc, exploratory analysis of the stored Georgia G12EC predictions (noise-aware models; not part of the pre-specified protocol). Only 7 records are MI-positive. MI TP = MI true positives per seed (42/123/456) out of 7; MI 95\% CI = range of the exact Clopper--Pearson intervals over the three seeds. Pathology-macro sensitivity is shown with MI (MI, STTC, CD, HYP; the pre-specified definition) and without MI (STTC, CD, HYP), mean over seeds. As rec. = as recorded.}
+\label{tab:mi_posthoc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllcccc}
+\toprule
+Model & Condition & Thresholds & MI TP & MI 95\% CI & Sens. with MI & Sens. without MI \\
+\midrule
+ResNet18-1D & as rec. & clean-locked & 6/6/6 & [0.421, 0.996] & 0.894 & 0.907 \\
+ & as rec. & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.898 & 0.911 \\
+ & $-$6\,dB & clean-locked & 6/6/7 & [0.421, 1.000] & 0.931 & 0.940 \\
+ & $-$6\,dB & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.906 & 0.922 \\
+\midrule
+TCN & as rec. & clean-locked & 7/6/6 & [0.421, 1.000] & 0.908 & 0.910 \\
+ & as rec. & SQI-routed & 7/6/6 & [0.421, 1.000] & 0.906 & 0.906 \\
+ & $-$6\,dB & clean-locked & 7/7/7 & [0.590, 1.000] & 0.973 & 0.964 \\
+ & $-$6\,dB & SQI-routed & 7/7/7 & [0.590, 1.000] & 0.937 & 0.916 \\
+\midrule
+1D-Transformer & as rec. & clean-locked & 7/6/6 & [0.421, 1.000] & 0.905 & 0.904 \\
+ & as rec. & SQI-routed & 7/6/6 & [0.421, 1.000] & 0.904 & 0.904 \\
+ & $-$6\,dB & clean-locked & 5/7/6 & [0.290, 1.000] & 0.919 & 0.939 \\
+ & $-$6\,dB & SQI-routed & 5/7/5 & [0.290, 1.000] & 0.900 & 0.930 \\
+\midrule
+Bi-LSTM & as rec. & clean-locked & 6/7/6 & [0.421, 1.000] & 0.905 & 0.905 \\
+ & as rec. & SQI-routed & 6/7/6 & [0.421, 1.000] & 0.907 & 0.908 \\
+ & $-$6\,dB & clean-locked & 5/7/7 & [0.290, 1.000] & 0.940 & 0.951 \\
+ & $-$6\,dB & SQI-routed & 5/5/6 & [0.290, 0.996] & 0.880 & 0.920 \\
+\midrule
+S4D & as rec. & clean-locked & 6/6/7 & [0.421, 1.000] & 0.906 & 0.907 \\
+ & as rec. & SQI-routed & 6/6/7 & [0.421, 1.000] & 0.908 & 0.909 \\
+ & $-$6\,dB & clean-locked & 7/7/7 & [0.590, 1.000] & 0.952 & 0.936 \\
+ & $-$6\,dB & SQI-routed & 7/7/7 & [0.590, 1.000] & 0.940 & 0.920 \\
+\midrule
+BiMamba-2 & as rec. & clean-locked & 6/6/7 & [0.421, 1.000] & 0.904 & 0.904 \\
+ & as rec. & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.891 & 0.903 \\
+ & $-$6\,dB & clean-locked & 7/6/7 & [0.421, 1.000] & 0.956 & 0.957 \\
+ & $-$6\,dB & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.911 & 0.929 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
 \section{Fold-10 seal and reproducibility audit trail}
 \label{supp:audit}
 \begin{enumerate}
@@ -158,7 +274,8 @@ BiMamba-2 & 5000 & 16 & 0.712 & 3.83 & 12.6 & ok \\
         loader and never read; all selection, early stopping and threshold locking used Fold 9.
   \item The statistical analysis plan, including the 17 confirmatory tests, comparators chosen on Fold 9,
         bootstrap procedure and multiplicity control, was frozen in code, committed to the local Git
-        repository and approved as decision D-60 before any Fold-10 access. This is an internal
+        repository and approved before any Fold-10 access (plan committed on 8 December 2026 at 15:13,
+        unlock at 15:52, local time UTC+5:30). This is an internal
         pre-specification; the plan was not deposited in an external registry before the unlock.
   \item Fold 10 was then evaluated in one audited session over all 51 frozen runs, using each run's frozen
         checkpoint and frozen Fold-9 thresholds, with no retraining and no threshold re-fitting. The session
@@ -175,10 +292,12 @@ BiMamba-2 & 5000 & 16 & 0.712 & 3.83 & 12.6 & ok \\
         its generating command. Code and reproducibility artifacts, including the full un-squashed commit
         history from which the pre-unlock chronology can be checked, are publicly available at
         \url{https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark}.
-  \item The Georgia G12EC protocol (decision D-64: label crosswalk, SHA-256 digests of the official CinC 2020
+  \item The Georgia G12EC protocol (label crosswalk, SHA-256 digests of the official CinC 2020
         mapping tables and of the frozen SQI estimator and Fold-9 threshold table, evaluation harness and
         statistics script) was committed as \texttt{a9d802c} and published as the release
-        \texttt{d64-protocol-lock} before any Georgia recording was downloaded. The 20,688 downloaded files
+        \texttt{d64-protocol-lock} before any Georgia recording was downloaded. GitHub records the release as
+        published on 9 December 2026 at 12:08 UTC; the first Georgia file was written at 12:16 UTC and the
+        audited evaluation started at 13:59 UTC. The 20,688 downloaded files
         matched the PhysioNet SHA-256 manifest. The external evaluation then ran once, on that commit with an
         unmodified working tree, and wrote a single entry to a separate audit log (SHA-256
         \texttt{834aceb72f0f495b\allowbreak 04989f7124fdcfcb\allowbreak 449f84d036c6a19d\allowbreak aef4c0661c26f34e}),
@@ -201,6 +320,7 @@ python -m venv .venv
 .venv\Scripts\python -m experiments.phase6_diagnostics --split test
 .venv\Scripts\python -m experiments.phase9b_external_stats
 .venv\Scripts\python -m experiments.phase9b_external_tables
+.venv\Scripts\python -m experiments.phase10_mi_posthoc
 .venv\Scripts\python -m experiments.generate_phase7_artifacts
 .venv\Scripts\python -m experiments.make_manuscript_numbers
 \end{verbatim}

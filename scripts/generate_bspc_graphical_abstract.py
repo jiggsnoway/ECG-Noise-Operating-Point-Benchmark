@@ -41,6 +41,7 @@ def load_numbers() -> dict:
         "route": {"BiMamba-2": (geo.loc["E3_bimamba2", "b_mean"], geo.loc["E3_bimamba2", "a_mean"]),  # locked, routed
                   "TCN": (geo.loc["E3_tcn", "b_mean"], geo.loc["E3_tcn", "a_mean"])},
         "e4_ni": int(e4.reject_h0.astype(str).str.lower().eq("true").sum()), "e4_total": len(e4),
+        "route_sens": (geo[geo.family == "E3"].sens_a_mean.min(), geo[geo.family == "E3"].sens_a_mean.max()),
         "n_georgia": 8064,
     }
 
@@ -93,7 +94,7 @@ def draw(nums: dict) -> plt.Figure:
     ax2.legend(loc="upper center", fontsize=9, frameon=False, ncol=2, bbox_to_anchor=(0.5, 1.04),
                handlelength=1.2, columnspacing=1.0)
     fig.text(0.495, 0.93, "PTB-XL Fold 10, -6 dB", ha="center", fontsize=12, fontweight="bold", color=DARK)
-    fig.text(0.495, 0.08, f"Equal AUROC, more false alarms.\nNoise-aware training lowered FAR in "
+    fig.text(0.495, 0.08, f"Similar AUROC, more false positives.\nNoise-aware training lowered FAR in "
              f"{nums['na_wins']}/{nums['na_total']} models", ha="center", fontsize=9.5, color=DARK)
 
     # ---- panel 3: Georgia G12EC and blind SQI routing ------------------------------------------------------------
@@ -120,8 +121,9 @@ def draw(nums: dict) -> plt.Figure:
     ga_b, ga_r = nums["geo_auc"]
     fig.text(0.845, 0.93, f"Georgia G12EC, n = {nums['n_georgia']:,}", ha="center", fontsize=12, fontweight="bold",
              color=DARK)
-    fig.text(0.845, 0.08, f"AUROC {f3(ga_b)} vs {f3(ga_r)}, FAR +{gd:.3f}.\nAs-recorded FAR not raised "
-             f"({nums['e4_ni']}/{nums['e4_total']})", ha="center", fontsize=9.5, color=DARK)
+    s_lo, s_hi = nums["route_sens"]
+    fig.text(0.845, 0.08, f"AUROC {f3(ga_b)} vs {f3(ga_r)}, FAR +{gd:.3f}.\nRouted sensitivity: "
+             f"{f3(s_lo)}-{f3(s_hi)}", ha="center", fontsize=9.5, color=DARK)
 
     for x0, x1 in ((0.285, 0.335), (0.645, 0.695)):
         fig.add_artist(FancyArrowPatch((x0, 0.52), (x1, 0.52), transform=fig.transFigure, arrowstyle="-|>",

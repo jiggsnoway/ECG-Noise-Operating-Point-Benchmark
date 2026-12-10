@@ -56,20 +56,21 @@ LANDSCAPE = {"tab2_fold10_6models", "tab6_external_georgia"}
 
 # ---- BSPC abstract (<= 250 words; every number is verbatim from docs/MANUSCRIPT_NUMBERS.md) ------------------
 ABSTRACT = r"""High-sensitivity ECG classifiers run at fixed decision thresholds, yet they are usually ranked by
-AUROC on clean data. We tested whether AUROC predicts false alarms when 12-lead ECGs are noisy, whether selective
-state-space models (SSMs) reduce those alarms, and whether the findings hold at another hospital. Six
+AUROC on clean data. We tested whether AUROC predicts false-positive rates when 12-lead ECGs are noisy, whether
+selective state-space models (SSMs) lower those rates, and whether the findings hold at another hospital. Six
 architectures (ResNet18-1D, TCN, 1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses,
 clean or with noise, under equal tuning budgets and three seeds, and tested with time-disjoint MIT-BIH NSTDB noise
-at $-$6 to 24\,dB. The primary endpoint, clean-locked FAR (\fartau{}), is the false-alarm rate at per-class
-thresholds frozen for 95\% sensitivity on clean validation data. An internally pre-specified 17-test plan was
-applied once to PTB-XL Fold 10. At $-$6\,dB, noise-aware BiMamba-2 matched ResNet18-1D on macro-AUROC (0.8716 vs
-0.8718) but had a higher \fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm
+at $-$6 to 24\,dB. The primary endpoint, clean-locked FAR (\fartau{}), is the record-level false-positive rate
+at per-class thresholds frozen for 95\% sensitivity on clean validation data. An internally pre-specified 17-test plan was
+applied once to PTB-XL Fold 10. At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D had similar macro-AUROC
+(0.8716 vs 0.8718), but BiMamba-2 had a higher \fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm
 $p=0.004$), so the SSM hypothesis was not supported. Noise-aware training lowered $-$6\,dB \fartau{} in every
 architecture, by 0.1349 to 0.3041. A second 17-test protocol, which adds a reference-free signal-quality (SQI)
-threshold router, was published before 8,064 Georgia G12EC records were evaluated zero-shot. There, noise-aware
-training again helped all six models, and BiMamba-2 again had more false alarms than ResNet18-1D at equal AUROC
-($\Delta$ +0.073). SQI routing lowered $-$6\,dB FAR by 0.040 to 0.112 without raising FAR on as-recorded ECGs, but
-sensitivity fell to 0.906--0.937, so thresholds still need checking at each new site."""
+threshold router, was published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot.
+There, noise-aware training again helped all six models, and BiMamba-2 again had more false alarms than
+ResNet18-1D at similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR
+by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Thresholds
+therefore need checking at each new site."""
 
 KEYWORDS = ["Electrocardiogram", "Noise robustness", "State-space models", "False-alarm rate",
             "Operating-point calibration", "External validation"]
@@ -152,7 +153,11 @@ not-for-profit sectors.
 \section*{Ethical approval}
 Not required. This study performs secondary analysis exclusively on publicly available, de-identified clinical
 ECG datasets hosted on PhysioNet (PTB-XL, MIT-BIH Noise Stress Test Database, and the Georgia 12-Lead ECG
-Challenge Database).
+Challenge Database). PTB-XL was released with the approval of the Institutional Ethics Committee (PTB-2020-1),
+with pseudonymised patient information and shifted recording dates~\cite{wagner2020ptbxl}. Only the three noise
+recordings of the MIT-BIH Noise Stress Test Database were used. The Georgia recordings carry no patient
+identifier, and no attempt was made to re-identify any individual. All data were used under their licences,
+listed in the Acknowledgments.
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 During the preparation of this work, the author used generative AI coding and writing assistants (Claude and
@@ -214,7 +219,8 @@ Corresponding author e-mail: \texttt{%(email)s}
 \vspace{6pt}
 
 Appendix~S1 gives the full per-class sensitivity at the frozen
-thresholds (Table~S1), Appendix~S2 the two Fold-9 protocol checks (Tables~S2 and~S3), and Appendix~S3 the
+thresholds (Table~S1), Appendix~S2 the two Fold-9 protocol checks (Tables~S2 and~S3), Appendix~S3 the Georgia
+G12EC label crosswalk (Table~S4) and a post hoc MI uncertainty analysis (Table~S5), and Appendix~S4 the
 reproducibility audit trail, including the Fold-10 and Georgia G12EC audit-log records.
 """
 
@@ -235,6 +241,7 @@ python -m venv .venv
 .venv\Scripts\python -m experiments.phase6_diagnostics --split test
 .venv\Scripts\python -m experiments.phase9b_external_stats
 .venv\Scripts\python -m experiments.phase9b_external_tables
+.venv\Scripts\python -m experiments.phase10_mi_posthoc
 .venv\Scripts\python -m experiments.generate_phase7_artifacts
 .venv\Scripts\python -m experiments.make_manuscript_numbers
 \end{verbatim}
@@ -279,7 +286,9 @@ def adapt_section(text: str) -> str:
     t = text.replace("\\IEEEPARstart{A}{utomated}", "Automated")
     t = re.sub(r"\\begin\{figure\*\}\[!t\](.*?)\\end\{figure\*\}", figure_fix, t, flags=re.S)
     t = re.sub(r"\\input\{tables/([^}]*)\}", lambda m: table_block(m.group(1)), t)
-    t = t.replace("(Appendix~\\ref{app:audit})", "(Supplementary Material, Appendix~S3)")
+    t = t.replace("(Appendix~\\ref{app:audit})", "(Supplementary Material, Appendix~S4)")
+    t = t.replace("Table~\\ref{tab:crosswalk}", "Supplementary Table~S4")
+    t = t.replace("Table~\\ref{tab:mi_posthoc}", "Supplementary Table~S5")
     t = t.replace("(Appendix~\\ref{app:checks})", "(Supplementary Material, Appendix~S2)")
     for bad in ("IEEE", "\\appendices", "app:"):
         assert bad not in t, f"unconverted {bad!r} left in the section text"
@@ -298,21 +307,24 @@ def main_tex() -> str:
 def supp_tex() -> str:
     app = (MS / "sections" / "07_appendix.tex").read_text(encoding="utf-8")
     parts = re.split(r"\\section\{[^}]*\}\s*\\label\{app:[^}]*\}", app)
-    assert len(parts) == 4, "manuscript appendix layout changed"
-    a, b, c = parts[1], parts[2], parts[3]
+    assert len(parts) == 5, "manuscript appendix layout changed"
+    a, b, g, c = parts[1], parts[2], parts[3], parts[4]
     a = a.replace("Table~\\ref{tab:perclass}", "Table~S1")
     b = b.replace("(Table~\\ref{tab:warmup})", "(Table~S2)").replace("(Table~\\ref{tab:500hz})", "(Table~S3)")
-    for x in (a, b):
+    g = g.replace("Table~\\ref{tab:crosswalk}", "Table~S4").replace("Table~\\ref{tab:mi_posthoc}", "Table~S5")
+    for x in (a, b, g):
         assert "\\ref{" not in x
     inp = lambda m: table_block(m.group(1), prefer_here=True)  # noqa: E731
     a = re.sub(r"\\input\{tables/([^}]*)\}", inp, a)
     b = re.sub(r"\\input\{tables/([^}]*)\}", inp, b)
+    g = re.sub(r"\\input\{tables/([^}]*)\}", inp, g)
     head = ("% BSPC Supplementary Material. Generated by scripts/build_bspc_package.py from\n"
             "% manuscript/sections/07_appendix.tex and manuscript/tables/tabA*.tex; do not edit by hand.\n")
     pre = SUPP_PREAMBLE % {"title": TITLE, "author": AUTHOR, "email": EMAIL, "dept": DEPT, "inst": INST}
     return (head + pre
             + "\n\\section{Per-class sensitivity reference}\n\\label{supp:perclass}\n" + a.strip() + "\n"
             + "\n\\section{Protocol checks on Fold 9}\n\\label{supp:checks}\n" + b.strip() + "\n"
+            + "\n\\section{Georgia label crosswalk and MI uncertainty}\n\\label{supp:georgia}\n" + g.strip() + "\n"
             + "\n\\section{Fold-10 seal and reproducibility audit trail}\n\\label{supp:audit}\n" + c.strip() + "\n"
             + SUPP_REPRO + "\n\\end{document}\n")
 
@@ -320,8 +332,8 @@ def supp_tex() -> str:
 # ---- highlights, cover letter --------------------------------------------------------------------------------
 HIGHLIGHTS = [
     "Noise-aware training cut heavy-noise false alarms in all six ECG architectures",
-    "BiMamba-2 matched ResNet18-1D on AUROC but had +0.118 FAR from threshold shift",
-    "Blind SQI routing cut -6 dB false alarms without raising FAR on as-recorded ECGs",
+    "At similar AUROC, BiMamba-2 had 0.118 more FAR than ResNet18-1D from threshold shift",
+    "Blind SQI routing cut -6 dB false-positive rates but also lowered sensitivity",
     "Zero-shot test on 8,064 Georgia ECGs replicated the AUROC versus false-alarm split",
     "Thresholds locked at one hospital lost their 95% sensitivity target at another",
 ]
@@ -334,22 +346,22 @@ COVER_LETTER = [
     "Biomedical Signal Processing and Control.",
     "",
     "ECG decision support runs at a fixed high-sensitivity threshold, but classifiers are usually compared by "
-    "AUROC on clean recordings. The manuscript asks whether that ranking predicts the false alarms a clinician "
-    "would see once realistic electrode-motion, muscle and baseline-wander noise is added, and whether selective "
+    "AUROC on clean recordings. The manuscript asks whether that ranking predicts the record-level "
+    "false-positive rate at a frozen threshold once realistic electrode-motion, muscle and baseline-wander noise is added, and whether selective "
     "state-space models (Mamba-type networks) help. We trained six architectures on PTB-XL under equal tuning "
     "budgets and three seeds, added time-disjoint MIT-BIH NSTDB noise from 24 to -6 dB, and tested them once on "
     "the held-out fold under an internally pre-specified 17-test plan. This signal-quality question, studied at "
     "a fixed clinical operating point, falls within the journal's scope.",
     "",
-    "At -6 dB, BiMamba-2 and ResNet18-1D had the same macro-AUROC, yet BiMamba-2 "
+    "At -6 dB, BiMamba-2 and ResNet18-1D did not differ significantly in macro-AUROC, yet BiMamba-2 "
     "produced significantly more false alarms at the frozen thresholds, because noise shifted its scores. "
     "Noise-aware training reduced heavy-noise false alarms in every architecture and mattered more than the "
     "choice of model. We then built a reference-free signal-quality estimator that selects noise-matched "
     "thresholds without knowing the true noise level, and published a second confirmatory protocol as a "
     "GitHub release before downloading any external data. On 8,064 Georgia G12EC recordings, evaluated "
     "zero-shot, the benefit of noise-aware training and the AUROC versus false-alarm split both replicated. "
-    "Blind routing lowered heavy-noise false alarms without adding alarms on as-recorded ECGs, but neither "
-    "policy held 95% sensitivity at the new hospital, which we report as a limitation for deployment.",
+    "Blind routing lowered heavy-noise false alarms but also lowered sensitivity, and neither policy held 95% "
+    "sensitivity at the new hospital, which we report as a limitation for deployment.",
     "",
     "All code, configurations, result tables and the full commit history are public at " + REPO_URL + ", and "
     "the external protocol lock is the release " + RELEASE_URL + ". The datasets are open PhysioNet resources.",

@@ -407,7 +407,7 @@ def tab1(d) -> str:
         body.append(f"{r['id']} & {tex_esc(arm_label(r['arm_a']))} & {tex_esc(arm_label(r['arm_b']))} & "
                     f"{view} {ep} & {'NI ($-$0.01)' if ni else 'two-sided'} & {num(r['delta'], 4, True)} & {ci} & "
                     f"{pval(r['p_holm'])} & {dec} \\\\")
-    cap = ("D-60 confirmatory contrasts on Fold 10 (held-out test), internally pre-specified prior to test unlock. "
+    cap = ("Confirmatory contrasts on Fold 10 (held-out test), internally pre-specified prior to test unlock. "
            "$\\Delta$ = arm A $-$ arm B, "
            "seed-averaged (seeds 42/123/456); patient-level bootstrap 95\\% CI ($B=2000$); Holm correction within "
            "family (F1: $H_1$ architecture, F2: $H_2$ clean non-inferiority, F3: $H_4$ threshold transfer, "
@@ -454,7 +454,7 @@ def tab3(d) -> str:
                     f"{num(r['delta'], 4, True)} & {ci} & {pval(r['p_holm'])} \\\\")
     body += ["\\midrule",
              "\\multicolumn{7}{l}{\\textit{(B) Band-pass training vs inference-only band-pass (clean-trained; "
-             "exploratory X5)}} \\\\",
+             "exploratory)}} \\\\",
              "Model & Endpoint & inference BP & BP-trained & $\\Delta$ & 95\\% CI & $p_\\mathrm{Holm}$ \\\\",
              "\\midrule"]
     for _, r in x[x["family"].str.startswith("X5")].iterrows():
@@ -478,7 +478,7 @@ def tab3(d) -> str:
                     f"{num(fz['threshold_shift_error'], 3, True)} & \\\\")
     cap = ("Fold-10 ablations and threshold-transfer diagnostics (mean $\\pm$ SD over seeds). (A) FA loss: "
            "$\\Delta$ with patient-bootstrap 95\\% CI and Holm-adjusted $p$ (F4 family; AUROC rows are one-sided "
-           "non-inferiority, margin $-$0.01). (B) exploratory band-pass comparison (X5, Holm within family). "
+           "non-inferiority, margin $-$0.01). (B) exploratory band-pass comparison (Holm within family). "
            "(C) macro FAR at thresholds frozen on clean Fold 9 (clean-locked, " + FT_TEX + ") or on mixed-SNR "
            "Fold 9 (mixed-SNR-locked), and the in-sample Oracle FAR@95\\% (iso-sensitivity: thresholds re-locked "
            "to 95\\% sensitivity on the Fold-10 condition itself; not deployable); shift error = clean-locked FAR "

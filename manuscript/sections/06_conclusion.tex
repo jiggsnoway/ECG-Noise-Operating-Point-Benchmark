@@ -3,13 +3,15 @@
 
 In an internally pre-specified, equal-budget benchmark of six architectures on PTB-XL with time-disjoint NSTDB
 noise and a single audited test-set unlock, a selective state-space model did not reduce the clean-locked
-false-alarm rate, measured at thresholds frozen for 95\% sensitivity. Noise-aware BiMamba-2 matched noise-aware
-ResNet18-1D in AUROC at $-$6\,dB but produced significantly more false alarms, mostly because noise shifted its
+record-level false-alarm rate, measured at thresholds frozen for 95\% sensitivity. Noise-aware BiMamba-2 and
+noise-aware ResNet18-1D did not differ significantly in AUROC at $-$6\,dB, but BiMamba-2 produced significantly
+more false alarms, mostly because noise shifted its
 scores relative to thresholds locked on clean data. Noise-aware training lowered heavy-noise false alarms in every
 architecture, whereas a false-alarm-asymmetric loss and post-hoc recalibration did not. A prospective, zero-shot
 evaluation on Georgia G12EC, under a protocol published before the download, reproduced the benefit of
-noise-aware training and the BiMamba-2 excess at equal AUROC. A blind signal-quality estimator lowered
-heavy-noise false alarms without adding alarms on as-recorded ECGs. At the new hospital, however, neither the
+noise-aware training and the BiMamba-2 excess at similar AUROC. Thresholds routed by a blind signal-quality
+estimator lowered heavy-noise false alarms, but realised sensitivity fell with them (0.906 to 0.937 in the three
+pre-specified contrasts); on as-recorded ECGs routing did not raise FAR. At the new hospital, neither the
 clean-locked nor the routed thresholds kept sensitivity at the 95\% target. High-sensitivity ECG decision support
 should be trained with realistic noise, evaluated at frozen operating points across graded noise with per-class
 sensitivity next to every false-alarm rate, and have its thresholds re-checked at each deployment site.
