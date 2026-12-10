@@ -36,7 +36,7 @@ SEALS = {
 }
 BACKMATTER = ["CRediT authorship contribution statement", "Declaration of competing interest", "Funding",
               "Ethical approval",
-              "Declaration of generative AI and AI-assisted technologies in the writing process",
+              "Declaration of generative AI and AI-assisted technologies in the manuscript preparation process",
               "Data and code availability", "Acknowledgments"]
 EXTRA_SOURCES = ["requirements.lock.txt", "REPRODUCIBILITY.md"]   # software versions quoted in the supplement
 ABSTRACT_MAX = 250

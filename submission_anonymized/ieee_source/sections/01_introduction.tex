@@ -1,0 +1,92 @@
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{A}{utomated} interpretation of the 12-lead electrocardiogram (ECG) is moving from offline
+reading towards decision support in telemetry, emergency and ambulatory care. In these settings recordings
+are routinely degraded by non-stationary artifacts: baseline wander (bw), muscle artifact (ma) and electrode
+motion (em)~\cite{moody1984nst}. A decision-support system that is meant to avoid missed myocardial infarction
+(MI), ST/T change (STTC), conduction disturbance (CD) or hypertrophy (HYP) has to run at high sensitivity.
+At such an operating point, small instabilities in the output scores turn into many false alarms. Observational
+monitoring studies report that most arrhythmia alarms are false and that poor signal quality is a common
+cause~\cite{drew2014alarm}, and false-alarm reduction has been a dedicated research
+challenge~\cite{clifford2015challenge,clifford2016falsealarm}. The false-positive burden of a high-sensitivity
+classifier therefore depends on where its operating point sits under noise as well as on its average accuracy.
+
+\subsection{An evaluation blind spot}
+Most deep-learning ECG benchmarks report threshold-free macro-AUROC on predominantly clean
+records~\cite{strodthoff2021benchmark,wagner2020ptbxl}. AUROC summarises how well a model ranks positive above
+negative records. It does not say whether a threshold locked on validation data will still deliver the intended
+sensitivity, and an acceptable false-alarm rate, once signal quality drops. Two models with the same AUROC can
+behave very differently at a frozen threshold if noise shifts their scores by different amounts. This gap
+between benchmark rankings and behaviour at a fixed threshold is what led us to this study: a model chosen by
+clean AUROC could pass validation and still flag far more healthy records once electrodes move or muscles
+contract. Our primary endpoint
+is therefore the clean-locked false-alarm rate, \fartau{}: the record-level false-positive rate evaluated at
+per-class thresholds frozen to achieve 95\% sensitivity on clean validation data (Fold 9), interpreted jointly
+with the realised test sensitivity. It counts falsely flagged 10-s records, not alarm events per hour of
+monitoring. It is distinct from an iso-sensitivity \faroracle{}, which re-locks the thresholds on the test data
+so that sensitivity is exactly 95\%; that quantity measures ranking quality but cannot be obtained in deployment.
+
+\subsection{Why the usual fixes seemed insufficient}
+Classical 0.5--40\,Hz band-pass filtering removes much of the baseline wander, but electrode-motion and
+muscle artifacts overlap the QRS and ST-T spectrum and cannot be filtered out without distorting diagnostic
+content. Two other remedies are noise-aware training, in which training records are corrupted with realistic
+noise, and loss functions that penalise false positives more heavily, such as asymmetric focal-type
+losses~\cite{ridnik2021asl,lin2017focal}. Whether either remedy controls false alarms at a high-sensitivity
+operating point had not been tested under a common protocol.
+
+\subsection{Why selective state-space models}
+A 10-s 12-lead ECG at 100\,Hz has 1,000 time steps per lead, and diagnosis needs both local waveform morphology
+and rhythm across several beats. One-dimensional CNNs and TCNs~\cite{he2016resnet,bai2018tcn} use fixed local
+or dilated kernels; recurrent networks~\cite{hochreiter1997lstm,schuster1997bidirectional} process the sequence
+step by step; Transformers~\cite{vaswani2017attention} scale quadratically with sequence length. Structured
+state-space models (S4, S4D)~\cite{gu2022s4,gu2022s4d} propagate context across long sequences in near-linear
+time, and selective SSMs (Mamba, Mamba-2)~\cite{gu2023mamba,dao2024mamba2} make the state update depend on the
+input. This suggested a testable hypothesis: input-dependent gating might down-weight transient noise bursts
+while carrying clean cardiac context across the 10-s window, and so lower false alarms under noise. SSMs have
+been applied to ECG classification with competitive clean
+accuracy~\cite{mehari2022s4ecg,qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026msca}, but noise sensitivity
+of Mamba-type ECG models has been noted without quantitative testing~\cite{jiang2025ecgmamba}.
+
+\subsection{Why a pre-specified, equal-budget, sealed-test design}
+Testing whether a selective SSM actually reduces clinical false alarms, rather than winning on clean AUROC
+under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
+splits, noise partitions that never overlap between training and test, thresholds frozen on validation data,
+and a test set that is opened once under an analysis plan fixed in advance. We built such a benchmark and
+pre-specified its confirmatory analysis internally, in version-controlled code, before the test set was unlocked. Its outcome was
+not the one the SSM hypothesis predicted. Noise-aware training mattered more than architecture, and
+BiMamba-2's higher false-alarm rate under heavy noise came mainly from a noise-induced shift of its scores
+relative to the frozen thresholds. At equal sensitivity its false-positive rate was close to ResNet18-1D's.
+
+Two questions remained after the Fold-10 analysis. Would these findings hold at a different hospital, with
+other recording hardware and a different label vocabulary? And could the operating-point shift be corrected
+without knowing the true noise level? We therefore trained a reference-free signal-quality estimator on the
+training folds, used it to pick noise-matched thresholds for each ECG, and wrote a second confirmatory protocol
+for the Georgia 12-lead ECG Challenge database (G12EC)~\cite{reyna2021cinc,challenge2021_physionet}. That
+protocol was published as a tagged GitHub release before any Georgia recording was downloaded, and the 36 frozen
+checkpoints were then evaluated on Georgia once, without adaptation.
+
+\subsection{Contributions}
+\begin{itemize}
+  \item A leak-controlled noise-stress protocol for multi-label 12-lead ECG: PTB-XL patient-disjoint folds,
+        MIT-BIH NSTDB noise split in time with 30-s guards, nine-electrode projection to 12 leads, and a
+        record-level SNR grid from $-$6 to 24\,dB.
+  \item An internally pre-specified comparison of six architectures under equal budgets at frozen Fold-9
+        operating points, evaluated once on Fold 10. The primary SSM hypothesis (H1) was not supported:
+        noise-aware BiMamba-2 had a significantly higher $-$6\,dB \fartau{} than noise-aware ResNet18-1D,
+        with no significant difference in AUROC.
+  \item Confirmatory evidence that noise-aware training lowers heavy-noise false alarms in every architecture
+        (H4), that BiMamba-2 is non-inferior on clean AUROC (H2), and that a false-alarm-asymmetric loss does not
+        lower false alarms at its locked parameters (H5).
+  \item An exploratory mechanistic decomposition (oracle iso-sensitivity and Fold-9 SNR-matched thresholds,
+        per-class sensitivity,
+        calibration and recalibration) together with a deployment profile of latency and memory for all six
+        architectures.
+  \item A blind SQI threshold controller: a 72-feature, reference-free SNR estimator trained on PTB-XL Folds 1--8
+        that selects Fold-9 thresholds matched to the estimated noise level of each ECG, with no access to the
+        true SNR.
+  \item A prospective, zero-shot external validation on 8,064 Georgia G12EC records under a publicly timestamped
+        17-test protocol. The benefit of noise-aware training and the BiMamba-2 false-alarm excess at similar
+        AUROC both replicated. Blind routing lowered heavy-noise false alarms and sensitivity together, and did
+        not hold sensitivity at the 95\% target.
+\end{itemize}

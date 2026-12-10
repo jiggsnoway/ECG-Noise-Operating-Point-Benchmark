@@ -399,7 +399,8 @@ change their verdicts. Unless labelled otherwise, a false-alarm rate is the clea
 \subsection{Confirmatory outcomes}
 \label{sec:res:confirm}
 
-% floats for Section IV-A, then IV-B
+Table~\ref{tab:confirmatory} and Fig.~\ref{fig:forest} give the four confirmatory families.
+
 % table tab1_confirmatory_d60: synced from manuscript/tables/tab1_confirmatory_d60.tex (cell contents untouched)
 \begin{table}[!tbp]
 \centering
@@ -447,6 +448,37 @@ F4.6 & BiMamba-2 NA FA & BiMamba-2 NA & clean AUROC & NI ($-$0.01) & $-$0.0040 &
   \label{fig:forest}
 \end{figure}
 
+\textit{H1 (F1) was not supported, with a significant effect in the unfavourable direction.} At $-$6\,dB,
+noise-aware BiMamba-2 had a higher \fartau{} than noise-aware ResNet18-1D (0.6858 vs 0.5680; $\Delta$ +0.1179,
+95\% CI [+0.0646, +0.1433], Holm $p = 0.004$), while their $-$6\,dB macro-AUROC did not differ
+significantly (0.8716 vs 0.8718; $\Delta$ $-$0.0002, Holm $p = 1.000$). This AUROC test was two-sided and was
+not designed to show equivalence. Native-noisy \fartau{} ($\Delta$ +0.0251, Holm $p = 0.615$) and
+clean \fartau{} ($\Delta$ +0.0129, Holm $p = 1.000$) did not differ.
+
+\textit{H2 (F2) was supported.} On clean macro-AUROC, noise-aware BiMamba-2 (0.9070) was non-inferior to the
+clean-trained TCN (0.9089): $\Delta$ $-$0.0020 with one-sided lower bound $-$0.0048, above the $-$0.01 margin
+(Holm $p < 0.001$).
+
+\textit{H4 (F3) was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \fartau{} at
+clean-locked thresholds by between 0.1349 (S4D) and 0.3041 (TCN), with Holm $p = 0.006$ in every case.
+
+\textit{H5 (F4) was not supported.} At its locked parameters, the FA loss never lowered $-$6\,dB \fartau{}: the
+change was +0.0356 for ResNet18-1D (Holm $p = 0.250$), +0.0774 for TCN (Holm $p = 0.003$) and +0.0430 for
+BiMamba-2 (Holm $p = 0.042$). Clean macro-AUROC was non-inferior for all three ($\Delta$ $-$0.0037,
+$-$0.0016 and $-$0.0040).
+
+\textit{H3 was not evaluable}, because no arm was trained with a noise type held out.
+
+% ---------------------------------------------------------------------------------------------------------
+\subsection{Six-architecture degradation under noise}
+\label{sec:res:grid}
+
+On clean input, the twelve architecture--regime combinations were close: macro-AUROC ranged from 0.894
+(clean-trained 1D-Transformer) to 0.909 (clean-trained TCN) and \fartau{} from 0.382 (noise-aware Bi-LSTM) to
+0.442 (clean-trained 1D-Transformer) (Table~\ref{tab:fold10}). Noise separated the two regimes
+(Fig.~\ref{fig:snr}). At $-$6\,dB, clean-trained models fell to macro-AUROC 0.694--0.781 and \fartau{}
+0.715--0.958, whereas noise-aware models kept macro-AUROC 0.840--0.881 and \fartau{} 0.568--0.686.
+
 % table tab2_fold10_6models: synced from manuscript/tables/tab2_fold10_6models.tex (cell contents untouched)
 \begin{sidewaystable}
 \centering
@@ -489,59 +521,6 @@ BiMamba-2 & NA & 0.907\,$\pm$\,0.002 & 0.872\,$\pm$\,0.002 & 0.408\,$\pm$\,0.017
   \label{fig:snr}
 \end{figure}
 
-Table~\ref{tab:confirmatory} and Fig.~\ref{fig:forest} give the four confirmatory families.
-
-\textit{H1 (F1) was not supported, with a significant effect in the unfavourable direction.} At $-$6\,dB,
-noise-aware BiMamba-2 had a higher \fartau{} than noise-aware ResNet18-1D (0.6858 vs 0.5680; $\Delta$ +0.1179,
-95\% CI [+0.0646, +0.1433], Holm $p = 0.004$), while their $-$6\,dB macro-AUROC did not differ
-significantly (0.8716 vs 0.8718; $\Delta$ $-$0.0002, Holm $p = 1.000$). This AUROC test was two-sided and was
-not designed to show equivalence. Native-noisy \fartau{} ($\Delta$ +0.0251, Holm $p = 0.615$) and
-clean \fartau{} ($\Delta$ +0.0129, Holm $p = 1.000$) did not differ.
-
-\textit{H2 (F2) was supported.} On clean macro-AUROC, noise-aware BiMamba-2 (0.9070) was non-inferior to the
-clean-trained TCN (0.9089): $\Delta$ $-$0.0020 with one-sided lower bound $-$0.0048, above the $-$0.01 margin
-(Holm $p < 0.001$).
-
-\textit{H4 (F3) was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \fartau{} at
-clean-locked thresholds by between 0.1349 (S4D) and 0.3041 (TCN), with Holm $p = 0.006$ in every case.
-
-\textit{H5 (F4) was not supported.} At its locked parameters, the FA loss never lowered $-$6\,dB \fartau{}: the
-change was +0.0356 for ResNet18-1D (Holm $p = 0.250$), +0.0774 for TCN (Holm $p = 0.003$) and +0.0430 for
-BiMamba-2 (Holm $p = 0.042$). Clean macro-AUROC was non-inferior for all three ($\Delta$ $-$0.0037,
-$-$0.0016 and $-$0.0040).
-
-\textit{H3 was not evaluable}, because no arm was trained with a noise type held out.
-
-% ---------------------------------------------------------------------------------------------------------
-\subsection{Six-architecture degradation under noise}
-\label{sec:res:grid}
-
-% floats for Sections IV-B to IV-D, in order of first citation
-\begin{figure}[!tbp]
-  \centering
-  \includegraphics[width=0.95\textwidth]{fig3_single_noise_and_calibration.pdf}
-  \caption{(a) Clean-locked \fartau{} under single-artifact NSTDB noise at $-$6\,dB (noise-aware models). (b) ECE and
-  (c) calibration slope across SNR (noise-aware). (d) Mean predicted probability on clean Fold 10 for BCE
-  (filled) and FA-loss (open) models, with the FA calibration intercept $\alpha$.}
-  \label{fig:calib}
-\end{figure}
-
-\begin{figure}[!tbp]
-  \centering
-  \includegraphics[width=1.0\textwidth]{fig2_threshold_shift_and_sensitivity.pdf}
-  \caption{Exploratory threshold-shift decomposition at $-$6\,dB on Fold 10. (a) Clean-locked \fartau{}
-  (thresholds frozen on clean Fold 9, filled) versus the oracle iso-sensitivity \faroracle{} (thresholds
-  re-locked to 95\% sensitivity on the Fold-10 condition; in-sample, not deployable; open). (b) Realised per-class
-  sensitivity at the frozen thresholds (target 0.95).}
-  \label{fig:shift}
-\end{figure}
-
-On clean input, the twelve architecture--regime combinations were close: macro-AUROC ranged from 0.894
-(clean-trained 1D-Transformer) to 0.909 (clean-trained TCN) and \fartau{} from 0.382 (noise-aware Bi-LSTM) to
-0.442 (clean-trained 1D-Transformer) (Table~\ref{tab:fold10}). Noise separated the two regimes
-(Fig.~\ref{fig:snr}). At $-$6\,dB, clean-trained models fell to macro-AUROC 0.694--0.781 and \fartau{}
-0.715--0.958, whereas noise-aware models kept macro-AUROC 0.840--0.881 and \fartau{} 0.568--0.686.
-
 AUROC and \fartau{} ranked the noise-aware models differently. Noise-aware TCN had the highest $-$6\,dB
 macro-AUROC (0.881) but a higher $-$6\,dB \fartau{} (0.654) than ResNet18-1D (0.568), and BiMamba-2 had the
 same rounded AUROC as ResNet18-1D (0.872) but the highest \fartau{} (0.686) and the largest seed spread (SD 0.099
@@ -556,9 +535,42 @@ Electrode motion was the hardest single artifact for every noise-aware model (Fi
 artifact (exploratory: bw +0.0665, ma +0.1568, em +0.0952; Holm $p = 0.003$ within family). Because em was part
 of every training mix, this is not an unseen-noise test.
 
+\begin{figure}[!tbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig3_single_noise_and_calibration.pdf}
+  \caption{(a) Clean-locked \fartau{} under single-artifact NSTDB noise at $-$6\,dB (noise-aware models). (b) ECE and
+  (c) calibration slope across SNR (noise-aware). (d) Mean predicted probability on clean Fold 10 for BCE
+  (filled) and FA-loss (open) models, with the FA calibration intercept $\alpha$.}
+  \label{fig:calib}
+\end{figure}
+
 % ---------------------------------------------------------------------------------------------------------
 \subsection{Mechanism: threshold shift and per-class sensitivity (exploratory)}
 \label{sec:res:mechanism}
+
+To separate ranking quality from operating-point placement, we compared the clean-locked \fartau{} with the
+oracle iso-sensitivity \faroracle{}, which re-locks the 95\%-sensitivity thresholds on the Fold-10 condition
+itself; the oracle is not deployable and serves only as a reference (Fig.~\ref{fig:shift}a;
+Table~\ref{tab:ablations}C). The two answer different questions: the oracle \faroracle{} asks how well a model separates
+the classes at equal sensitivity, whereas \fartau{} asks how many records the fixed thresholds flag falsely
+once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) was close to that
+of ResNet18-1D (0.564; descriptive, no test). The shift error, \fartau{} minus oracle \faroracle{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
++0.015 for the 1D-Transformer, +0.021 for S4D and +0.066 for the Bi-LSTM. The BiMamba-2 deficit in F1 is
+therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data, with little
+difference in ranking. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
+BiMamba-2 flagged MI, STTC and CD with sensitivity 0.978, 0.980 and 0.979, above the 0.95 target, and the
+excess sensitivity was paid for in false alarms. Locking thresholds on mixed-SNR Fold 9 instead of clean
+Fold 9 reduced the BiMamba-2 $-$6\,dB false-alarm rate (mixed-SNR-locked FAR) only to 0.647.
+
+\begin{figure}[!tbp]
+  \centering
+  \includegraphics[width=1.0\textwidth]{fig2_threshold_shift_and_sensitivity.pdf}
+  \caption{Exploratory threshold-shift decomposition at $-$6\,dB on Fold 10. (a) Clean-locked \fartau{}
+  (thresholds frozen on clean Fold 9, filled) versus the oracle iso-sensitivity \faroracle{} (thresholds
+  re-locked to 95\% sensitivity on the Fold-10 condition; in-sample, not deployable; open). (b) Realised per-class
+  sensitivity at the frozen thresholds (target 0.95).}
+  \label{fig:shift}
+\end{figure}
 
 % table tab3_ablations_and_oracle: synced from manuscript/tables/tab3_ablations_and_oracle.tex (cell contents untouched)
 \begin{table}[!tbp]
@@ -600,19 +612,14 @@ BiMamba-2 & macro FAR & 0.686\,$\pm$\,0.099 & 0.647\,$\pm$\,0.064 & 0.566\,$\pm$
 \end{table}
 
 
-To separate ranking quality from operating-point placement, we compared the clean-locked \fartau{} with the
-oracle iso-sensitivity \faroracle{}, which re-locks the 95\%-sensitivity thresholds on the Fold-10 condition
-itself; the oracle is not deployable and serves only as a reference (Fig.~\ref{fig:shift}a;
-Table~\ref{tab:ablations}C). The two answer different questions: the oracle \faroracle{} asks how well a model separates
-the classes at equal sensitivity, whereas \fartau{} asks how many records the fixed thresholds flag falsely
-once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) was close to that
-of ResNet18-1D (0.564; descriptive, no test). The shift error, \fartau{} minus oracle \faroracle{}, was +0.120 for BiMamba-2 and +0.127 for TCN, against +0.004 for ResNet18-1D,
-+0.015 for the 1D-Transformer, +0.021 for S4D and +0.066 for the Bi-LSTM. The BiMamba-2 deficit in F1 is
-therefore mostly a displacement of its noisy scores relative to thresholds locked on clean data, with little
-difference in ranking. Per-class sensitivity confirms the direction (Fig.~\ref{fig:shift}b): at $-$6\,dB, noise-aware
-BiMamba-2 flagged MI, STTC and CD with sensitivity 0.978, 0.980 and 0.979, above the 0.95 target, and the
-excess sensitivity was paid for in false alarms. Locking thresholds on mixed-SNR Fold 9 instead of clean
-Fold 9 reduced the BiMamba-2 $-$6\,dB false-alarm rate (mixed-SNR-locked FAR) only to 0.647.
+A post-hoc check tested whether the shift can be corrected out of sample (Table~\ref{tab:posthoc}A). Per-class
+95\%-sensitivity thresholds were fitted on Fold 9 at $-$6\,dB and applied unchanged to Fold 10 at $-$6\,dB,
+where both patients and noise segments are new. For BiMamba-2, the false-alarm rate fell from 0.686
+(\fartau{}) to 0.554 (Fold-9 SNR-matched FAR) and the seed
+SD from 0.099 to 0.010; for TCN it fell from 0.654 to 0.500. The BiMamba-2 minus ResNet18-1D difference shrank
+from +0.1179 (F1.1) to +0.030 (seed means, no interval). The price was a small loss of sensitivity: pathology-macro
+sensitivity under these thresholds was 0.939--0.949, below the 0.95 target, for all six models. This analysis
+assumes that the noise level is known at run time and does not alter the confirmatory H1 verdict.
 
 % table tab5_posthoc_exploratory: synced from manuscript/tables/tab5_posthoc_exploratory.tex (cell contents untouched)
 \begin{table}[!tbp]
@@ -660,48 +667,6 @@ BiMamba-2 FA & $-$6 dB & Platt & +0.075 & 1.399 & 0.061 & 0.247 \\
 \end{table}
 
 
-% floats for Section IV-E (defined early so they do not drift past the Discussion)
-% table tab4_deployment_profile: synced from manuscript/tables/tab4_deployment_profile.tex (cell contents untouched)
-\begin{table}[!tbp]
-\centering
-\scriptsize
-\caption{Deployment profile (input 12 leads $\times$ 1000 samples, 10 s at 100 Hz). GPU: NVIDIA GeForce RTX 4050 Laptop GPU, bf16 autocast, inference latency per ECG, median [IQR]; peak VRAM = maximum allocated memory during batch-64 inference (weights included). CPU: AMD Ryzen 7 7735HS with Radeon Graphics, fp32, 8 threads, batch 1. Training cost from the deterministic noise-aware finals (median epoch time, peak training VRAM). BiMamba-2 runs the pure-PyTorch SSD scan.}
-\label{tab:deployment}
-\setlength{\tabcolsep}{3pt}
-\begin{adjustbox}{width=\textwidth}
-\begin{tabular}{lrrrrrrrr}
-\toprule
-Model & Params & Ckpt (MB) & GPU b1 (ms/ECG) & GPU b64 (ms/ECG) & GPU b64 VRAM (MB) & CPU b1 (ms/ECG) & Train (s/epoch) & Train VRAM (GB) \\
-\midrule
-ResNet18-1D & 2,466,005 & 9.46 & 5.38 [5.05, 5.96] & 0.080 & 36.5 & 4.03 [3.89, 4.55] & 10.8 & 0.121 \\
-TCN & 1,390,853 & 5.32 & 4.45 [4.06, 5.25] & 0.298 & 76.3 & 10.41 [9.47, 11.23] & 22.5 & 0.356 \\
-1D-Transformer & 2,142,565 & 8.19 & 6.32 [5.90, 7.33] & 0.208 & 67.8 & 5.96 [5.61, 6.28] & 14.1 & 0.367 \\
-Bi-LSTM & 1,512,197 & 5.78 & 10.21 [9.89, 10.80] & 0.262 & 250.4 & 9.91 [9.52, 10.62] & 27.1 & 0.901 \\
-S4D & 1,575,173 & 6.41 & 14.53 [12.77, 17.29] & 0.840 & 173.2 & 243.50 [242.15, 245.23] & 47.0 & 1.215 \\
-BiMamba-2 & 1,621,045 & 6.21 & 31.37 [27.74, 35.99] & 2.739 & 303.5 & 28.56 [27.56, 29.99] & 153.3 & 3.131 \\
-\bottomrule
-\end{tabular}
-\end{adjustbox}
-\end{table}
-
-
-\begin{figure}[!tbp]
-  \centering
-  \includegraphics[width=1.0\textwidth]{fig4_pareto_efficiency.pdf}
-  \caption{Accuracy--latency trade-off: $-$6\,dB clean-locked \fartau{} and macro-AUROC (noise-aware, Fold 10) against
-  GPU batch-1 latency per ECG.}
-  \label{fig:pareto}
-\end{figure}
-
-A post-hoc check tested whether the shift can be corrected out of sample (Table~\ref{tab:posthoc}A). Per-class
-95\%-sensitivity thresholds were fitted on Fold 9 at $-$6\,dB and applied unchanged to Fold 10 at $-$6\,dB,
-where both patients and noise segments are new. For BiMamba-2, the false-alarm rate fell from 0.686
-(\fartau{}) to 0.554 (Fold-9 SNR-matched FAR) and the seed
-SD from 0.099 to 0.010; for TCN it fell from 0.654 to 0.500. The BiMamba-2 minus ResNet18-1D difference shrank
-from +0.1179 (F1.1) to +0.030 (seed means, no interval). The price was a small loss of sensitivity: pathology-macro
-sensitivity under these thresholds was 0.939--0.949, below the 0.95 target, for all six models. This analysis
-assumes that the noise level is known at run time and does not alter the confirmatory H1 verdict.
-
 Clean training produced a different failure. At $-$6\,dB, clean-trained models lost NORM sensitivity
 (0.374--0.549); all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP
 sensitivity in a seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
@@ -748,6 +713,38 @@ cost ranged from 10.8\,s per epoch and 0.121\,GB (ResNet18-1D) to 153.3\,s per e
 The BiMamba-2 figures use a pure-PyTorch scan, because the fused \texttt{mamba-ssm} kernels are Linux-only,
 and likely overstate the cost of an optimised implementation.
 
+% table tab4_deployment_profile: synced from manuscript/tables/tab4_deployment_profile.tex (cell contents untouched)
+\begin{table}[!tbp]
+\centering
+\scriptsize
+\caption{Deployment profile (input 12 leads $\times$ 1000 samples, 10 s at 100 Hz). GPU: NVIDIA GeForce RTX 4050 Laptop GPU, bf16 autocast, inference latency per ECG, median [IQR]; peak VRAM = maximum allocated memory during batch-64 inference (weights included). CPU: AMD Ryzen 7 7735HS with Radeon Graphics, fp32, 8 threads, batch 1. Training cost from the deterministic noise-aware finals (median epoch time, peak training VRAM). BiMamba-2 runs the pure-PyTorch SSD scan.}
+\label{tab:deployment}
+\setlength{\tabcolsep}{3pt}
+\begin{adjustbox}{width=\textwidth}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Model & Params & Ckpt (MB) & GPU b1 (ms/ECG) & GPU b64 (ms/ECG) & GPU b64 VRAM (MB) & CPU b1 (ms/ECG) & Train (s/epoch) & Train VRAM (GB) \\
+\midrule
+ResNet18-1D & 2,466,005 & 9.46 & 5.38 [5.05, 5.96] & 0.080 & 36.5 & 4.03 [3.89, 4.55] & 10.8 & 0.121 \\
+TCN & 1,390,853 & 5.32 & 4.45 [4.06, 5.25] & 0.298 & 76.3 & 10.41 [9.47, 11.23] & 22.5 & 0.356 \\
+1D-Transformer & 2,142,565 & 8.19 & 6.32 [5.90, 7.33] & 0.208 & 67.8 & 5.96 [5.61, 6.28] & 14.1 & 0.367 \\
+Bi-LSTM & 1,512,197 & 5.78 & 10.21 [9.89, 10.80] & 0.262 & 250.4 & 9.91 [9.52, 10.62] & 27.1 & 0.901 \\
+S4D & 1,575,173 & 6.41 & 14.53 [12.77, 17.29] & 0.840 & 173.2 & 243.50 [242.15, 245.23] & 47.0 & 1.215 \\
+BiMamba-2 & 1,621,045 & 6.21 & 31.37 [27.74, 35.99] & 2.739 & 303.5 & 28.56 [27.56, 29.99] & 153.3 & 3.131 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+
+\begin{figure}[!tbp]
+  \centering
+  \includegraphics[width=1.0\textwidth]{fig4_pareto_efficiency.pdf}
+  \caption{Accuracy--latency trade-off: $-$6\,dB clean-locked \fartau{} and macro-AUROC (noise-aware, Fold 10) against
+  GPU batch-1 latency per ECG.}
+  \label{fig:pareto}
+\end{figure}
+
 Two protocol checks used Fold 9 only (Supplementary Material, Appendix~S2). Extending the 1D-Transformer warmup from 3 to
 5 or 8 epochs gave no consistent change ($-$6\,dB \fartau{} 0.627, 0.603 and 0.665), so the shared warmup cap
 did not disadvantage it. A 500\,Hz probe showed that BiMamba-2 at 5,000 samples per lead does not fit at
@@ -758,6 +755,23 @@ batch size 64 on the 6\,GB GPU, so a 500\,Hz arm could not be run under equal tr
 \label{sec:res:georgia}
 
 % Georgia floats: a separate cohort, kept apart from the Fold-10 tables and figures above
+
+The results in this subsection come from another hospital and another label vocabulary, so they are reported
+separately from the Fold-10 results. Of the 10,344 Georgia recordings, 46 were shorter than
+10\,s and 1,650 had no code in the crosswalk, which left 8,064 records for the primary analysis (8,648 under the
+broad-STTC map). Prevalence differed from PTB-XL: STTC 0.503, CD 0.276, HYP 0.266, NORM 0.215 and MI 0.001. The
+MI value rests on 7 positive records. One missed MI changes a seed's MI sensitivity by 0.143, and 6 detections
+out of 7 have an exact 95\% Clopper--Pearson interval of 0.421 to 0.996 (post hoc, Supplementary Table~S5),
+so Georgia MI sensitivity, and the macro sensitivity that includes it, is unreliable. The
+audited run of 36 checkpoints under three conditions took 1126.5\,s, with at most 1879\,MiB of GPU memory in use.
+
+\textit{Domain shift.} On as-recorded Georgia ECGs, macro-AUROC ranged from 0.781 to 0.808 across the twelve
+architecture--regime combinations (Table~\ref{tab:georgia}), against 0.894 to 0.909 on clean Fold 10. The
+clean-locked thresholds no longer delivered their intended sensitivity: realised pathology sensitivity was 0.885
+to 0.910, and \fartau{} was 0.549 to 0.606, compared with 0.382 to 0.442 on clean Fold 10. The blind estimator
+placed as-recorded Georgia ECGs at a mean of 19.1\,dB, well below the 30\,dB clean sentinel, so it treated real
+recordings from this hospital as mildly noisy.
+
 % table tab6_external_georgia: synced from manuscript/tables/tab6_external_georgia.tex (cell contents untouched)
 \begin{sidewaystable}
 \centering
@@ -791,6 +805,11 @@ BiMamba-2 & NA & 0.802\,$\pm$\,0.003 & 0.765\,$\pm$\,0.000 & 0.558\,$\pm$\,0.009
 \end{sidewaystable}
 
 
+\textit{E1 was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \fartau{} by between
+0.047 (S4D) and 0.210 (TCN), with Holm $p = 0.003$ in every case (Fig.~\ref{fig:georgia}). Clean-trained models
+flagged most records at $-$6\,dB (\fartau{} 0.743 to 0.965). Clean-trained S4D had the lowest of these values
+because its sensitivity also dropped, to 0.831, the same silent-miss pattern seen on Fold 10.
+
 \begin{figure}[!tbp]
   \centering
   \includegraphics[width=1.0\textwidth]{fig6_external_georgia.pdf}
@@ -802,27 +821,6 @@ BiMamba-2 & NA & 0.802\,$\pm$\,0.003 & 0.765\,$\pm$\,0.000 & 0.558\,$\pm$\,0.009
   non-inferiority margin.}
   \label{fig:georgia}
 \end{figure}
-
-The results in this subsection come from another hospital and another label vocabulary, so they are reported
-separately from the Fold-10 results. Of the 10,344 Georgia recordings, 46 were shorter than
-10\,s and 1,650 had no code in the crosswalk, which left 8,064 records for the primary analysis (8,648 under the
-broad-STTC map). Prevalence differed from PTB-XL: STTC 0.503, CD 0.276, HYP 0.266, NORM 0.215 and MI 0.001. The
-MI value rests on 7 positive records. One missed MI changes a seed's MI sensitivity by 0.143, and 6 detections
-out of 7 have an exact 95\% Clopper--Pearson interval of 0.421 to 0.996 (post hoc, Supplementary Table~S5),
-so Georgia MI sensitivity, and the macro sensitivity that includes it, is unreliable. The
-audited run of 36 checkpoints under three conditions took 1126.5\,s, with at most 1879\,MiB of GPU memory in use.
-
-\textit{Domain shift.} On as-recorded Georgia ECGs, macro-AUROC ranged from 0.781 to 0.808 across the twelve
-architecture--regime combinations (Table~\ref{tab:georgia}), against 0.894 to 0.909 on clean Fold 10. The
-clean-locked thresholds no longer delivered their intended sensitivity: realised pathology sensitivity was 0.885
-to 0.910, and \fartau{} was 0.549 to 0.606, compared with 0.382 to 0.442 on clean Fold 10. The blind estimator
-placed as-recorded Georgia ECGs at a mean of 19.1\,dB, well below the 30\,dB clean sentinel, so it treated real
-recordings from this hospital as mildly noisy.
-
-\textit{E1 was supported for all six architectures.} Noise-aware training lowered $-$6\,dB \fartau{} by between
-0.047 (S4D) and 0.210 (TCN), with Holm $p = 0.003$ in every case (Fig.~\ref{fig:georgia}). Clean-trained models
-flagged most records at $-$6\,dB (\fartau{} 0.743 to 0.965). Clean-trained S4D had the lowest of these values
-because its sensitivity also dropped, to 0.831, the same silent-miss pattern seen on Fold 10.
 
 \textit{E2 replicated the Fold-10 architecture result.} At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D did
 not differ significantly in macro-AUROC (0.765 vs 0.765; Holm $p = 0.998$), while BiMamba-2 had the higher
@@ -1011,7 +1009,7 @@ recordings of the MIT-BIH Noise Stress Test Database were used. The Georgia reco
 identifier, and no attempt was made to re-identify any individual. All data were used under their licences,
 listed in the Acknowledgments.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 We used Claude while doing the research and writing the manuscript. It helped us brainstorm and refine ideas,
 think through methods, tighten technical explanations, and clean up the language. We checked everything it gave
 us and rewrote it where needed. The methodology, experimental design, implementation, results, and

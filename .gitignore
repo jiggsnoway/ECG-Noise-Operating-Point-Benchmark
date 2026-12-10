@@ -65,3 +65,5 @@ submission_bspc/*.zip
 submission_bspc/*.tiff
 submission_bspc/*.png
 submission_bspc/*.docx
+submission_anonymized/*.pdf
+submission_anonymized/*.zip

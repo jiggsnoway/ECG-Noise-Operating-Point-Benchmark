@@ -159,7 +159,7 @@ recordings of the MIT-BIH Noise Stress Test Database were used. The Georgia reco
 identifier, and no attempt was made to re-identify any individual. All data were used under their licences,
 listed in the Acknowledgments.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
 We used Claude while doing the research and writing the manuscript. It helped us brainstorm and refine ideas,
 think through methods, tighten technical explanations, and clean up the language. We checked everything it gave
 us and rewrote it where needed. The methodology, experimental design, implementation, results, and

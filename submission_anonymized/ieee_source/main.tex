@@ -1,0 +1,95 @@
+% Phase 8 manuscript draft (IEEE JBHI / arXiv). Overleaf: upload the zipped manuscript/ folder, compiler pdfLaTeX,
+% main document main.tex. Every number is taken from docs/MANUSCRIPT_NUMBERS.md or results/tables/*.csv and is
+% checked by scripts/audit_manuscript_numbers.py. Figures/tables under figures/ and tables/ are synced copies of
+% generated artifacts (scripts/sync_manuscript_assets.py); do not edit them here.
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{adjustbox}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+% ---- float placement: many two-column floats; let up to three stack at a page top so they stay near the text
+\setcounter{dbltopnumber}{3}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+
+% ---- notation -----------------------------------------------------------------------------------------------
+% D-63: clean-locked FAR = false-alarm rate at per-class thresholds frozen at 95% sensitivity on clean Fold 9;
+% "oracle FAR@95%" (iso-sensitivity) is reserved for the in-sample Fold-10 oracle that re-locks thresholds.
+\newcommand{\fartau}{\ensuremath{\mathrm{FAR}_{\tau_{95}}}}
+\newcommand{\faroracle}{\ensuremath{\mathrm{FAR}@95\%}}
+\newcommand{\NA}{NA}
+\newcommand{\dB}{\,dB}
+\newcommand{\mdb}[1]{$-$#1\,dB}
+
+\hyphenation{Bi-Mamba Res-Net Trans-former PTB-XL}
+
+\begin{document}
+
+\title{Noise Moves the Operating Point: A Pre-Specified Benchmark of State-Space Models for High-Sensitivity 12-Lead ECG Classification}
+
+% ---- AUTHOR METADATA ----------------------------------------------------------------------------------------
+% Author block under the title: name / institutional e-mail / department / city (one centred column).
+% Funding and code availability stay as first-page footnotes (\thanks).
+% Received date: the journal adds it on acceptance, e.g. \thanks{Manuscript received ...; revised ...}.
+\author{Anonymous Author(s)%
+\thanks{This work received no external funding.}%
+\thanks{Code, configurations and result tables will be made public on acceptance; the repository link is
+withheld during anonymized review.}%
+}
+
+\markboth{IEEE Journal of Biomedical and Health Informatics (draft)}%
+{Noise Moves the Operating Point: Pre-Specified ECG Benchmark}
+
+\maketitle
+
+\input{sections/00_abstract}
+
+\input{sections/01_introduction}
+\input{sections/02_related_work}
+\input{sections/03_methods}
+\input{sections/04_results}
+\input{sections/05_discussion}
+\input{sections/06_conclusion}
+
+\appendices
+\input{sections/07_appendix}
+
+\clearpage
+\section*{Ethics and Data Use}
+This study is a secondary analysis of publicly available, de-identified ECG data hosted on PhysioNet; no new
+data were collected and no ethics approval was required for this analysis. PTB-XL was released with the approval
+of the Institutional Ethics Committee (PTB-2020-1), with pseudonymised patient information and shifted recording
+dates~\cite{wagner2020ptbxl}. Only the three noise recordings of the MIT-BIH Noise Stress Test Database were
+used. The Georgia recordings come from the public PhysioNet/CinC Challenge 2021 release; their headers carry no
+patient identifier, and no attempt was made to re-identify any individual. All data were used under their
+licences: PTB-XL (CC BY 4.0)~\cite{ptbxl_physionet}, the MIT-BIH Noise Stress Test Database
+(ODC-By 1.0)~\cite{nstdb_physionet} and the PhysioNet/CinC Challenge 2021 data (CC BY 4.0)~\cite{challenge2021_physionet}.
+
+\section*{Acknowledgment}
+The authors thank PhysioNet and the creators of the PTB-XL, MIT-BIH Noise Stress Test and Georgia 12-lead ECG
+Challenge databases for making these datasets publicly available.
+
+We used Claude while doing the research and writing the manuscript. It helped us brainstorm and refine ideas,
+think through methods, tighten technical explanations, and clean up the language. We checked everything it gave
+us and rewrote it where needed. The methodology, experimental design, implementation, results, and
+interpretations are ours, and so is responsibility for the final manuscript. We did not use AI to produce any of
+the experimental results reported here.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

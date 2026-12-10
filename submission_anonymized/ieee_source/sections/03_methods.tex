@@ -1,0 +1,183 @@
+\section{Methods}
+\label{sec:methods}
+
+\subsection{Data and splits}
+PTB-XL v1.0.3~\cite{wagner2020ptbxl,ptbxl_physionet} contains 21,799 10-s 12-lead records from 18,869
+patients. Diagnostic SCP statements were mapped to the five superclasses NORM, MI, STTC, CD and HYP as
+multi-label targets; the 411 records without a superclass were removed, leaving 21,388 labelled records. We
+used the official patient-respecting folds: Folds 1--8 for training (17,084 records), Fold 9 for early
+stopping, model selection and threshold locking (2,146 records, 1,917 patients) and Fold 10 as the sealed
+test set (2,158 records, 1,877 patients). Patient overlap between any two of the three partitions was zero.
+Fold 10 contains 513 records that PTB-XL annotates with a signal-quality flag; this native-noisy subset was
+analysed separately. All models used the 100\,Hz version of the full 10-s window (1,000 samples per lead) in
+a single pass, without cropping, and a per-record, per-lead z-score applied after noise mixing.
+
+\subsection{Noise model}
+Noise came from the MIT-BIH Noise Stress Test Database (NSTDB)~\cite{moody1984nst,nstdb_physionet}: two-channel
+recordings of baseline wander, muscle artifact and electrode motion, each 650,000 samples at 360\,Hz. Before
+resampling, each record was split in time into a training segment [0, 455,000), a validation segment
+[465,800, 552,500) and a test segment [563,300, 650,000) (240.8\,s per channel), with 30-s (10,800-sample)
+guard gaps between them. Each segment was resampled to 100\,Hz independently. Training records drew noise
+only from the training segment, Fold 9 only from the validation segment and Fold 10 only from the test
+segment, so no noise sample was shared between training, threshold locking and testing. The partitions are
+disjoint in time but not independent in source: NSTDB holds a single half-hour recording of each artifact type,
+so training and test noise come from different stretches of the same three recordings. A model may therefore
+have learned recording-specific features of these artifacts, and the test measures robustness to unseen
+stretches of known noise sources rather than to new sources.
+
+To obtain 12-lead noise with realistic inter-lead structure, nine electrode noise sources (RA, LA, LL,
+V1--V6), each scaled to unit standard deviation, were projected to the 12 leads through the Einthoven,
+Goldberger and Wilson-central-terminal relations. The SNR was defined at record level as the ratio of total
+12-lead signal power to total 12-lead noise power, with one gain per record so that the inter-lead noise
+geometry was preserved. The \emph{mixed} condition combines bw, ma and em at equal power. Test conditions were
+clean, mixed noise at 24, 18, 12, 6, 0 and $-$6\,dB, single-artifact noise (bw, ma, em) at $-$6\,dB, the
+same conditions after 0.5--40\,Hz zero-phase Butterworth band-pass filtering, and the native-noisy subset.
+
+\subsection{Training regimes and architectures}
+In the \emph{clean} regime, models were trained on unmodified records and selected on clean Fold 9. In the
+\emph{noise-aware} (NA) regime, each training record was corrupted with probability 0.8 by bw, ma, em or mixed
+noise at an SNR drawn uniformly from [$-$6, 24]\,dB, and models were selected on a mixed-SNR version of Fold 9
+in which the SNR cycles through the six grid levels.
+
+Six architectures were compared: ResNet18-1D~\cite{he2016resnet}, a TCN~\cite{bai2018tcn}, a patch-based
+1D-Transformer~\cite{vaswani2017attention}, a Bi-LSTM~\cite{hochreiter1997lstm,schuster1997bidirectional}
+(stacked single-layer LSTMs with explicit dropout), S4D~\cite{gu2022s4d} with a fused bidirectional FFT
+convolution, and BiMamba-2, a bidirectional Mamba-2 network~\cite{dao2024mamba2} using a pure-PyTorch
+implementation of the state-space-duality scan (the fused CUDA kernels of the reference \texttt{mamba-ssm}
+package are not available on Windows). Model sizes ranged from 1,390,853 (TCN) to 2,466,005
+(ResNet18-1D) parameters (Section~\ref{sec:res:deploy}).
+
+\subsection{Equal-budget tuning and final training}
+All architectures shared one hyperparameter space (learning rate, weight decay, dropout, warmup epochs and
+minimum learning-rate ratio) and one budget: 10 Optuna trials in the noise-aware regime followed by 4 trials
+in the clean regime that re-tuned only weight decay and dropout. Trials ran for 15 epochs with a cosine
+schedule and median pruning, and were scored by Fold-9 macro-AUROC on the regime's selection set. Final models
+were trained with AdamW, bf16 autocast, batch size 64, linear warmup followed by ReduceLROnPlateau (factor 0.5,
+patience 3, minimum learning rate $10^{-6}$) and early stopping with patience 9, for at most 50 epochs (40 for
+ResNet18-1D, TCN and 1D-Transformer, all of which stopped early). Every final run used deterministic cuDNN
+kernels and one of the seeds 42, 123 and 456, and was launched from a committed, unmodified code version. All
+training and inference ran on one NVIDIA RTX 4050 Laptop GPU (6\,GB).
+
+Two ablations used the same tuned configuration with a single change. The false-alarm-asymmetric (FA) loss,
+an asymmetric focal-type loss~\cite{ridnik2021asl} with $\gamma_{+}=0$, $\gamma_{-}=2$ and margin 0.05, replaced
+binary cross-entropy (BCE) for noise-aware ResNet18-1D, TCN and BiMamba-2; its parameters were fixed in
+advance and not tuned. Band-pass training applied the 0.5--40\,Hz filter to the
+training inputs of clean-trained ResNet18-1D and TCN, to test whether the effect of inference-time filtering is
+a train--test mismatch. In total, 51 frozen runs were evaluated on Fold 10: 36 core runs (6 architectures
+$\times$ 2 regimes $\times$ 3 seeds) and 15 ablation runs.
+
+\subsection{Operating points and metrics}
+For each class, the operating threshold $\tau_{95}$ was the largest threshold that gave at least 95\%
+sensitivity on clean Fold 9; a secondary policy locked thresholds on mixed-SNR Fold 9. Thresholds were never
+re-fitted on Fold 10. For a class $c$, the false-alarm rate is $\mathrm{FP}_c/(\mathrm{FP}_c+\mathrm{TN}_c)$,
+the fraction of records without label $c$ that the model flags for $c$. It is a record-level false-positive rate
+on 10-s ECGs, not a count of alarms per hour of monitoring. The primary endpoint is the
+\emph{clean-locked false-alarm rate}, \fartau{}: this rate at per-class thresholds frozen to achieve 95\%
+sensitivity on clean Fold 9, macro-averaged over the four pathology classes MI, STTC, CD and HYP, and
+interpreted jointly with the realised test sensitivity. The same quantity at the secondary thresholds is the
+\emph{mixed-SNR-locked FAR}, and at thresholds fitted on Fold 9 at the test SNR (an exploratory analysis) the
+\emph{Fold-9 SNR-matched FAR}. Because the thresholds are frozen, realised sensitivity on Fold 10 can drift away
+from 95\%, so, as pre-specified, per-class sensitivity (including NORM) is reported alongside every \fartau{}
+value: a low false-alarm rate obtained by losing sensitivity is not an improvement.
+
+We reserve \emph{oracle iso-sensitivity} \faroracle{} for an in-sample reference that re-locks the thresholds to
+exactly 95\% sensitivity on each Fold-10 condition. It is used only in the exploratory threshold-shift analysis.
+The distinction matters under noise: a deployed system runs at thresholds fixed in advance, so \fartau{} with
+its realised sensitivity describes how those fixed thresholds behave on the test records, whereas the oracle
+\faroracle{} compares models at equal sensitivity and therefore measures only how well their scores rank
+records. Two models can share an oracle \faroracle{} and still differ widely in \fartau{} when noise moves their
+scores relative to the frozen thresholds. We also report
+macro-AUROC, expected calibration error (ECE), and the calibration intercept $\alpha$ and slope $\beta$
+(macro over the five classes).
+
+\subsection{Pre-specification and statistics}
+The confirmatory analysis was internally pre-specified prior to test unlock: hypotheses, comparators, endpoints,
+bootstrap procedure and multiplicity control were written as code, committed to the project's version-control
+repository and approved before Fold 10 was opened. The plan was not deposited in an external,
+timestamped registry (Section~\ref{sec:limitations}); the later Georgia protocol was
+(Section~\ref{sec:methods:external}). It comprises
+17 tests in four families: F1 (H1, m = 4), noise-aware BiMamba-2 versus the best noise-aware baseline on Fold 9
+(ResNet18-1D) for $-$6\,dB \fartau{}, $-$6\,dB macro-AUROC, native-noisy \fartau{} and clean \fartau{}; F2 (H2,
+m = 1), clean macro-AUROC non-inferiority of noise-aware BiMamba-2 versus the best clean-trained baseline on
+Fold 9 (TCN) with margin 0.01; F3 (H4, m = 6), noise-aware versus clean training for each architecture on
+$-$6\,dB \fartau{} at clean-locked thresholds; and F4 (H5, m = 6), FA loss versus BCE on $-$6\,dB \fartau{} and
+on clean macro-AUROC non-inferiority. H3 (unseen noise type) could not be evaluated because no arm was trained
+with a noise type held out. Everything else, including the SNR-grid and single-artifact contrasts, the
+band-pass comparison, oracle thresholds, SNR-matched thresholds and recalibration, is exploratory, and so is
+every analysis added after the unlock.
+
+Point estimates are means over the three seeds of single models (no ensembling). Confidence intervals come
+from a paired patient-level bootstrap with $B = 2000$ replicates~\cite{efron1993bootstrap}. In each replicate,
+the per-seed metric is computed on the same resampled patients for every run, averaged over seeds and then
+differenced. For threshold-dependent metrics, Fold-9 and Fold-10 patients are resampled jointly and the
+95\%-sensitivity thresholds are re-locked on the resampled Fold 9 inside each replicate, so the intervals include
+threshold-locking uncertainty; threshold-free metrics resample Fold-10 patients only. Two-sided percentile
+intervals are reported, with one-sided lower bounds for non-inferiority, and $p$-values are adjusted with the
+Holm--Bonferroni procedure within each family at $\alpha = 0.05$~\cite{holm1979}.
+
+Fold 10 was evaluated in a single audited session over all 51 frozen runs. The unlock is recorded as one
+entry in an audit log whose hash is checked by the test suite; all later analyses read only the stored
+predictions (Appendix~\ref{app:audit}).
+
+\subsection{External validation and blind SQI threshold routing}
+\label{sec:methods:external}
+
+\textit{Blind SNR estimator.} The SNR-matched thresholds of the exploratory Fold-10 analysis
+(Section~\ref{sec:res:mechanism}) require the true noise level, which a deployed system does not have. We
+therefore trained a reference-free estimator of record-level SNR. For each lead we computed 18 signal-quality
+features: log power fractions in six frequency bands, spectral entropy, the ratio of high-frequency to QRS-band
+power, first- and second-derivative energy, line length, the median absolute first difference, kurtosis,
+skewness, peak-to-peak amplitude, the maximum autocorrelation at lags of 0.3 to 2\,s, and the fractions of flat
+and saturated samples. Each feature was summarised across the 12 leads by its median, interquartile range,
+minimum and maximum, which gave 72 features that do not depend on signal scale. A gradient-boosted regression
+tree (scikit-learn \texttt{HistGradientBoostingRegressor}) was fitted to 68,336 examples drawn from the 17,084
+records of Folds 1--8, with noise taken only from the NSTDB training segment and clean records labelled with a
+30\,dB sentinel. On Fold 9, with noise from the validation segment, the mean absolute error was 2.22\,dB
+($R^2$ 0.928) over the clean condition and the six mixed levels, and one estimate took 19.70\,ms at batch size 1
+on the CPU.
+
+\textit{Routing policy and Fold-9 gate.} For every noise-aware run, per-class 95\%-sensitivity thresholds were
+fitted on Fold 9 at $-$6, 0, 6, 12, 18 and 24\,dB and on clean records (30\,dB). At run time the estimated SNR of
+each ECG, clamped to [$-$6, 30]\,dB, selects its thresholds by linear interpolation between neighbouring levels.
+Before any external data were used, the policy had to pass a gate with criteria fixed in code, evaluated by
+five-fold patient-grouped cross-validation inside Fold 9: routing could not raise clean FAR by more than 0.01 in
+any architecture, macro pathology sensitivity had to stay at or above 0.93, and the $-$6\,dB FAR of noise-aware
+BiMamba-2 had to fall without a larger seed spread. All criteria were met; for BiMamba-2 the $-$6\,dB FAR fell
+from 0.662 to 0.544 with sensitivity 0.953. The full-Fold-9 threshold table and the estimator were then frozen
+and their SHA-256 digests committed.
+
+\textit{Georgia cohort and label crosswalk.} The external cohort is the training portion of the Georgia 12-lead
+ECG Challenge database (G12EC) from the PhysioNet/Computing in Cardiology Challenge
+2021~\cite{reyna2021cinc,challenge2021_physionet}: 10,344 12-lead recordings of 5 to 10\,s at 500\,Hz from a
+population in the southeastern United States, labelled with SNOMED-CT codes. G12EC labels were mapped to the PTB-XL superclasses through a
+crosswalk of 35 codes (MI 4, STTC 9, CD 15, HYP 7) built from the official CinC 2020 mapping tables, whose
+SHA-256 digests were locked before the download and re-verified, entry by entry, before evaluation
+(Table~\ref{tab:crosswalk}). A code was mapped only if it matched a PTB-XL diagnostic statement, or if it was an
+unspecified parent code (e.g., myocardial infarction, AV block) whose PTB-XL diagnostic children all fall in one
+superclass. Complete and unspecified right bundle branch block were merged, as in the Challenge scoring, and
+atrial enlargement codes were mapped to HYP, as in PTB-XL. The two vocabularies do not match one to one: ST
+depression, ST elevation, T-wave inversion and other ST/T form codes have no diagnostic PTB-XL statement and
+were left unmapped, as were rhythm, ectopy and axis codes. G12EC has no normal-ECG code, so a record whose only
+code was sinus rhythm served as the NORM proxy. Records with no mapped code were excluded, and a broader STTC map
+that adds six ST/T form codes was fixed in advance as a secondary sensitivity analysis. Records shorter than 10\,s were excluded;
+longer records would have been cut to their first 10\,s. Signals were resampled to 100\,Hz, reordered to the
+PTB-XL lead order and z-scored per record and lead after noise mixing. Noise came from the NSTDB test segment
+with the same projection and SNR definition as for Fold 10, at three conditions: as recorded, 0\,dB and
+$-$6\,dB.
+
+\textit{Protocol, single run and statistics.} The crosswalk, the frozen artifacts, the evaluation harness and the
+analysis script were approved, committed (\texttt{a9d802c}) and published as the tagged release
+\texttt{d64-protocol-lock}\footnote{Link withheld for anonymized review; it is given on the separate title page.}
+before
+any Georgia recording was downloaded. The 36 core checkpoints were then evaluated zero-shot, with their stored
+Fold-9 thresholds and no adaptation, in one audited session that refuses to start on a modified working tree and
+writes one line to a separate external audit log. The protocol specifies 17 confirmatory tests in four Holm
+families: E1 (m = 6), noise-aware minus clean-trained $-$6\,dB \fartau{} for each architecture, one-sided; E2
+(m = 2), noise-aware BiMamba-2 minus ResNet18-1D at $-$6\,dB on \fartau{} and on macro-AUROC, two-sided; E3
+(m = 3), blind-routed minus clean-locked $-$6\,dB FAR for noise-aware BiMamba-2, TCN and ResNet18-1D, two-sided
+and reported with the realised sensitivity of both policies; and E4 (m = 6), non-inferiority of blind-routed
+versus clean-locked FAR on as-recorded ECGs with margin +0.02, one-sided. G12EC headers carry no patient
+identifier, so patient-clustered intervals could not be computed and the 2000 bootstrap replicates resample
+records. If a patient contributed several recordings, those records are correlated, and record-level intervals
+are then too narrow. The Georgia oracle
+\faroracle{}, which re-locks the thresholds on Georgia itself, is a descriptive in-sample reference.
