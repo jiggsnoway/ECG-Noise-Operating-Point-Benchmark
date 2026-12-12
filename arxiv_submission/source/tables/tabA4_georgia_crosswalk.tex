@@ -1,0 +1,59 @@
+\begin{table*}[!t]
+\centering
+\scriptsize
+\caption{Georgia G12EC label crosswalk, fixed before the download. SNOMED-CT codes, abbreviations and names are those of the official PhysioNet/CinC 2020 mapping tables; the PTB-XL statement and superclass come from the PTB-XL statement table. Exact = the code matches a PTB-XL diagnostic statement; parent = an unspecified parent code whose PTB-XL diagnostic children all lie in one superclass. NORM proxy = sinus rhythm (426783006) as the only code. The ST/T form codes in the last block have no diagnostic PTB-XL statement and are unmapped in the primary analysis; the pre-specified broad-STTC analysis adds them to STTC. Rhythm, ectopy, axis and other form codes are unmapped, and records with no mapped code are excluded.}
+\label{tab:crosswalk}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllll}
+\toprule
+Superclass & SNOMED-CT & Abbr. & Name & PTB-XL & Level \\
+\midrule
+MI & 164865005 & MI & myocardial infarction & --- & parent \\
+MI & 54329005 & AnMI & anterior myocardial infarction & AMI & exact \\
+MI & 57054005 & AMI & acute myocardial infarction & --- & parent \\
+MI & 164867002 & OldMI & old myocardial infarction & --- & parent \\
+\midrule
+STTC & 426434006 & AnMIs & anterior ischemia & ISCAN & exact \\
+STTC & 425419005 & IIs & inferior ischaemia & ISCIN & exact \\
+STTC & 425623009 & LIs & lateral ischaemia & ISCLA & exact \\
+STTC & 164861001 & MIs & myocardial ischemia & ISC\_ & exact \\
+STTC & 413444003 & AMIs & acute myocardial ischemia & ISC\_ & exact \\
+STTC & 413844008 & CMI & chronic myocardial ischemia & ISC\_ & exact \\
+STTC & 428750005 & NSSTTA & nonspecific st t abnormality & NST\_ & exact \\
+STTC & 55930002 & STC & s t changes & NST\_ & exact \\
+STTC & 111975006 & LQT & prolonged qt interval & LNGQT & exact \\
+\midrule
+CD & 270492004 & IAVB & 1st degree av block & 1AVB & exact \\
+CD & 195042002 & IIAVB & 2nd degree av block & 2AVB & exact \\
+CD & 54016002 & MoI & mobitz type i wenckebach atrioventricular block & 2AVB & exact \\
+CD & 27885002 & CHB & complete heart block & 3AVB & exact \\
+CD & 233917008 & AVB & av block & --- & parent \\
+CD & 713427006 & CRBBB & complete right bundle branch block & CRBBB & exact \\
+CD & 59118001 & RBBB & right bundle branch block & CRBBB & exact \\
+CD & 713426002 & IRBBB & incomplete right bundle branch block & IRBBB & exact \\
+CD & 164909002 & LBBB & left bundle branch block & CLBBB & exact \\
+CD & 251120003 & ILBBB & incomplete left bundle branch block & ILBBB & exact \\
+CD & 6374002 & BBB & bundle branch block & --- & parent \\
+CD & 445118002 & LAnFB & left anterior fascicular block & LAFB & exact \\
+CD & 445211001 & LPFB & left posterior fascicular block & LPFB & exact \\
+CD & 698252002 & NSIVCB & nonspecific intraventricular conduction disorder & IVCD & exact \\
+CD & 74390002 & WPW & wolff parkinson white pattern & WPW & exact \\
+\midrule
+HYP & 164873001 & LVH & left ventricular hypertrophy & LVH & exact \\
+HYP & 89792004 & RVH & right ventricular hypertrophy & RVH & exact \\
+HYP & 266249003 & VH & ventricular hypertrophy & --- & parent \\
+HYP & 67741000119109 & LAE & left atrial enlargement & LAO/LAE & exact \\
+HYP & 446813000 & LAH & left atrial hypertrophy & LAO/LAE & exact \\
+HYP & 253352002 & LAA & left atrial abnormality & LAO/LAE & exact \\
+HYP & 446358003 & RAH & right atrial hypertrophy & RAO/RAE & exact \\
+\midrule
+STTC (broad only) & 429622005 & STD & st depression & STD\_ & form \\
+STTC (broad only) & 164931005 & STE & st elevation & STE\_ & form \\
+STTC (broad only) & 164930006 & STIAb & st interval abnormal & --- & form \\
+STTC (broad only) & 704997005 & ISTD & inferior ST segment depression & STD\_ & form \\
+STTC (broad only) & 164934002 & TAb & t wave abnormal & TAB\_ & form \\
+STTC (broad only) & 59931005 & TInv & t wave inversion & INVT & form \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

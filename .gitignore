@@ -67,3 +67,6 @@ submission_bspc/*.png
 submission_bspc/*.docx
 submission_anonymized/*.pdf
 submission_anonymized/*.zip
+# arXiv package: upload zip and preview are generated (scripts/build_arxiv_package.py); source/ is tracked
+arxiv_submission/*.zip
+arxiv_submission/*.pdf

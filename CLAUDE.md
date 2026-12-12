@@ -76,6 +76,7 @@ Read `PROJECT_STATUS.md` first for the current state, the next phase and headlin
 .\.venv\Scripts\python.exe scripts\audit_bspc_package.py                 # must print BSPC AUDIT PASSED
 .\.venv\Scripts\python.exe -m experiments.phase10_mi_posthoc                  # POST HOC (D-66): Georgia MI CIs, MI-excluded sens (stored preds only)
 .\.venv\Scripts\python.exe scripts\build_anonymized_package.py            # double-anonymized copies -> submission_anonymized/ (must print ANONYMIZED PACKAGE PASSED)
+.\.venv\Scripts\python.exe scripts\build_arxiv_package.py                 # arXiv: plain article class -> arxiv_submission/ (must print ARXIV PACKAGE PASSED)
 
 # aggregate (val, train, per-class sensitivity tables)
 .\.venv\Scripts\python.exe -m experiments.aggregate_val --model tcn --tag phase3a2

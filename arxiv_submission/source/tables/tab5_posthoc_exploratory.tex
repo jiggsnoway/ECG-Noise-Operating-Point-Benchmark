@@ -1,0 +1,43 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{EXPLORATORY post-hoc mechanism check (not pre-specified; does not alter Table~\ref{tab:confirmatory}). Read-only over stored Fold-9 and Fold-10 predictions; mean $\pm$ SD over seeds. (A) Fold-9 SNR-matched FAR: per-class 95\%-sensitivity thresholds fitted on Fold 9 at $-$6 dB and applied unchanged to Fold 10 at $-$6 dB (new patients, disjoint NSTDB noise), against the clean-locked ($\mathrm{FAR}_{\tau_{95}}$) and mixed-SNR-locked policies and the in-sample Fold-10 Oracle FAR@95\% (iso-sensitivity, not deployable); sens.\ = pathology-macro sensitivity (MI/STTC/CD/HYP); gap = FAR $-$ oracle FAR. (B) Temperature and Platt scaling per class; prevalence 0.259. Monotone recalibration leaves the clean-locked and mixed-SNR-locked FAR unchanged (thresholds re-locked on the recalibrated Fold-9 scores; maximum absolute change 0 over all arms, seeds and settings).}
+\label{tab:posthoc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{\textit{(A) Threshold policies at $-$6 dB on Fold 10 (noise-aware models); macro false-alarm rate}} \\
+Model & clean-locked $\mathrm{FAR}_{\tau_{95}}$ & mixed-SNR-locked & Fold-9 SNR-matched & Oracle FAR@95\% & sens.\ (SNR-matched) & gap (SNR-matched) \\
+\midrule
+ResNet18-1D & 0.568\,$\pm$\,0.030 & 0.573\,$\pm$\,0.028 & 0.524\,$\pm$\,0.024 & 0.564\,$\pm$\,0.012 & 0.939\,$\pm$\,0.006 & $-$0.040 \\
+TCN & 0.654\,$\pm$\,0.047 & 0.586\,$\pm$\,0.038 & 0.500\,$\pm$\,0.008 & 0.527\,$\pm$\,0.017 & 0.942\,$\pm$\,0.002 & $-$0.027 \\
+1D-Transformer & 0.650\,$\pm$\,0.014 & 0.674\,$\pm$\,0.016 & 0.632\,$\pm$\,0.001 & 0.635\,$\pm$\,0.018 & 0.949\,$\pm$\,0.004 & $-$0.003 \\
+Bi-LSTM & 0.604\,$\pm$\,0.032 & 0.583\,$\pm$\,0.013 & 0.506\,$\pm$\,0.017 & 0.538\,$\pm$\,0.013 & 0.940\,$\pm$\,0.004 & $-$0.032 \\
+S4D & 0.580\,$\pm$\,0.066 & 0.573\,$\pm$\,0.052 & 0.534\,$\pm$\,0.022 & 0.558\,$\pm$\,0.008 & 0.941\,$\pm$\,0.007 & $-$0.024 \\
+BiMamba-2 & 0.686\,$\pm$\,0.099 & 0.647\,$\pm$\,0.064 & 0.554\,$\pm$\,0.010 & 0.566\,$\pm$\,0.009 & 0.947\,$\pm$\,0.004 & $-$0.012 \\
+\midrule
+\multicolumn{7}{l}{\textit{(B) Post-hoc recalibration of the FA-loss models (fitted per class on Fold-9 clean)}} \\
+Model & Fold-10 condition & Method & $\alpha$ & $\beta$ & ECE & mean $P$ \\
+\midrule
+ResNet18-1D FA & clean & uncalibrated & $-$1.145 & 1.283 & 0.156 & 0.414 \\
+ResNet18-1D FA & clean & temperature & $-$1.081 & 0.871 & 0.112 & 0.370 \\
+ResNet18-1D FA & clean & Platt & +0.010 & 1.015 & 0.033 & 0.258 \\
+ResNet18-1D FA & $-$6 dB & uncalibrated & $-$1.038 & 1.886 & 0.178 & 0.432 \\
+ResNet18-1D FA & $-$6 dB & temperature & $-$0.878 & 1.259 & 0.126 & 0.384 \\
+ResNet18-1D FA & $-$6 dB & Platt & +0.155 & 1.478 & 0.058 & 0.241 \\
+TCN FA & clean & uncalibrated & $-$1.125 & 1.176 & 0.138 & 0.394 \\
+TCN FA & clean & temperature & $-$0.950 & 0.875 & 0.096 & 0.353 \\
+TCN FA & clean & Platt & +0.005 & 1.007 & 0.036 & 0.258 \\
+TCN FA & $-$6 dB & uncalibrated & $-$1.013 & 2.044 & 0.176 & 0.427 \\
+TCN FA & $-$6 dB & temperature & $-$0.803 & 1.540 & 0.128 & 0.380 \\
+TCN FA & $-$6 dB & Platt & +0.110 & 1.774 & 0.077 & 0.244 \\
+BiMamba-2 FA & clean & uncalibrated & $-$1.096 & 1.181 & 0.134 & 0.392 \\
+BiMamba-2 FA & clean & temperature & $-$0.946 & 0.883 & 0.096 & 0.353 \\
+BiMamba-2 FA & clean & Platt & +0.015 & 1.010 & 0.034 & 0.257 \\
+BiMamba-2 FA & $-$6 dB & uncalibrated & $-$1.024 & 1.646 & 0.167 & 0.423 \\
+BiMamba-2 FA & $-$6 dB & temperature & $-$0.893 & 1.224 & 0.131 & 0.385 \\
+BiMamba-2 FA & $-$6 dB & Platt & +0.075 & 1.399 & 0.061 & 0.247 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

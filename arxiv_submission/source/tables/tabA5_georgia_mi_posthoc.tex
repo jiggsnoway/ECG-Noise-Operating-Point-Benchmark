@@ -1,0 +1,43 @@
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Post hoc, exploratory analysis of the stored Georgia G12EC predictions (noise-aware models; not part of the pre-specified protocol). Only 7 records are MI-positive. MI TP = MI true positives per seed (42/123/456) out of 7; MI 95\% CI = range of the exact Clopper--Pearson intervals over the three seeds. Pathology-macro sensitivity is shown with MI (MI, STTC, CD, HYP; the pre-specified definition) and without MI (STTC, CD, HYP), mean over seeds. As rec. = as recorded.}
+\label{tab:mi_posthoc}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllcccc}
+\toprule
+Model & Condition & Thresholds & MI TP & MI 95\% CI & Sens. with MI & Sens. without MI \\
+\midrule
+ResNet18-1D & as rec. & clean-locked & 6/6/6 & [0.421, 0.996] & 0.894 & 0.907 \\
+ & as rec. & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.898 & 0.911 \\
+ & $-$6\,dB & clean-locked & 6/6/7 & [0.421, 1.000] & 0.931 & 0.940 \\
+ & $-$6\,dB & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.906 & 0.922 \\
+\midrule
+TCN & as rec. & clean-locked & 7/6/6 & [0.421, 1.000] & 0.908 & 0.910 \\
+ & as rec. & SQI-routed & 7/6/6 & [0.421, 1.000] & 0.906 & 0.906 \\
+ & $-$6\,dB & clean-locked & 7/7/7 & [0.590, 1.000] & 0.973 & 0.964 \\
+ & $-$6\,dB & SQI-routed & 7/7/7 & [0.590, 1.000] & 0.937 & 0.916 \\
+\midrule
+1D-Transformer & as rec. & clean-locked & 7/6/6 & [0.421, 1.000] & 0.905 & 0.904 \\
+ & as rec. & SQI-routed & 7/6/6 & [0.421, 1.000] & 0.904 & 0.904 \\
+ & $-$6\,dB & clean-locked & 5/7/6 & [0.290, 1.000] & 0.919 & 0.939 \\
+ & $-$6\,dB & SQI-routed & 5/7/5 & [0.290, 1.000] & 0.900 & 0.930 \\
+\midrule
+Bi-LSTM & as rec. & clean-locked & 6/7/6 & [0.421, 1.000] & 0.905 & 0.905 \\
+ & as rec. & SQI-routed & 6/7/6 & [0.421, 1.000] & 0.907 & 0.908 \\
+ & $-$6\,dB & clean-locked & 5/7/7 & [0.290, 1.000] & 0.940 & 0.951 \\
+ & $-$6\,dB & SQI-routed & 5/5/6 & [0.290, 0.996] & 0.880 & 0.920 \\
+\midrule
+S4D & as rec. & clean-locked & 6/6/7 & [0.421, 1.000] & 0.906 & 0.907 \\
+ & as rec. & SQI-routed & 6/6/7 & [0.421, 1.000] & 0.908 & 0.909 \\
+ & $-$6\,dB & clean-locked & 7/7/7 & [0.590, 1.000] & 0.952 & 0.936 \\
+ & $-$6\,dB & SQI-routed & 7/7/7 & [0.590, 1.000] & 0.940 & 0.920 \\
+\midrule
+BiMamba-2 & as rec. & clean-locked & 6/6/7 & [0.421, 1.000] & 0.904 & 0.904 \\
+ & as rec. & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.891 & 0.903 \\
+ & $-$6\,dB & clean-locked & 7/6/7 & [0.421, 1.000] & 0.956 & 0.957 \\
+ & $-$6\,dB & SQI-routed & 6/6/6 & [0.421, 0.996] & 0.911 & 0.929 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

@@ -1,0 +1,17 @@
+\begin{table*}[!t]
+\centering
+\footnotesize
+\caption{Warmup check on Fold 9 only (1D-Transformer, noise-aware, seeds 42/123/456; warmup 3 = frozen final runs). Mean $\pm$ SD; \fartau{} = FAR at thresholds frozen at 95\% sensitivity on clean Fold 9.}
+\label{tab:warmup}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lcccccc}
+\toprule
+Warmup & clean AUROC & $-$6\,dB AUROC & clean \fartau{} & $-$6\,dB \fartau{} & $-$6\,dB ECE & best epoch \\
+\midrule
+3 & 0.904\,$\pm$\,0.003 & 0.850\,$\pm$\,0.003 & 0.414\,$\pm$\,0.006 & 0.627\,$\pm$\,0.015 & 0.035\,$\pm$\,0.001 & 23.3\,$\pm$\,5.7 \\
+5 & 0.902\,$\pm$\,0.001 & 0.856\,$\pm$\,0.003 & 0.433\,$\pm$\,0.008 & 0.603\,$\pm$\,0.055 & 0.040\,$\pm$\,0.019 & 17.7\,$\pm$\,3.1 \\
+8 & 0.903\,$\pm$\,0.001 & 0.853\,$\pm$\,0.006 & 0.437\,$\pm$\,0.005 & 0.665\,$\pm$\,0.005 & 0.033\,$\pm$\,0.011 & 20.0\,$\pm$\,2.6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table*}

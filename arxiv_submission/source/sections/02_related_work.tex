@@ -1,0 +1,34 @@
+\section{Related Work}
+\label{sec:related}
+
+\textit{PTB-XL benchmarking.} PTB-XL~\cite{wagner2020ptbxl,ptbxl_physionet} provides patient-respecting
+stratified folds and recommends Folds 1--8 for training, Fold 9 for validation and Fold 10 for testing.
+Strodthoff et al.~\cite{strodthoff2021benchmark} benchmarked CNN and recurrent models on this split, with
+superdiagnostic macro-AUROC up to 0.930 using 2.5-s crops and multi-crop test-time aggregation; those
+numbers are not directly comparable with our single-pass 10-s protocol. Recent comparisons on the official
+folds include Mamba-type models among their candidates~\cite{mert2026ptbxl}, and a large foundation-model
+reality check found supervised S4 to be a strong baseline~\cite{almasud2025fm}. These benchmarks are
+evaluated on clean data with threshold-free metrics.
+
+\textit{Noise robustness and NSTDB.} The MIT-BIH Noise Stress Test Database~\cite{moody1984nst,nstdb_physionet}
+supplies recordings of baseline wander, muscle artifact and electrode motion and remains the standard source
+for ECG noise stress testing. It has been combined with PTB-XL for anomaly-detection
+filters~\cite{ibrahim2025uad} and super-resolution~\cite{lin2024msecg}. The closest methodological precedent is
+a single-lead wearable stress test that uses a power-based SNR grid from $-$6 to 24\,dB and a temporal split of
+each NSTDB record~\cite{menneni_wearable_nst}. None of these studies evaluates multi-label 12-lead diagnosis at
+a fixed sensitivity, and the NSTDB segment split is often not described.
+
+\textit{State-space models for physiological signals.} S4-type models have advanced ECG statement
+classification~\cite{mehari2022s4ecg} and long-window arrhythmia analysis with fixed-sensitivity
+reporting~\cite{wang2026s4ecg}. Bidirectional Mamba variants have been proposed for PTB-XL superclass and
+challenge data~\cite{qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026msca}; reported clean gains over tuned
+convolutional or recurrent baselines are small or absent~\cite{cetintas2026msca}. Selective SSMs have shown
+advantages for ECG denoising at low SNR~\cite{morel2026drnet}, which motivates, but does not establish, a
+robustness benefit for end-to-end classification.
+
+\textit{Operating points, calibration and false-alarm control.} Clinical alarm research favours asymmetric
+costs in which missed events are penalised more than false alarms~\cite{clifford2015challenge}. Fixed-sensitivity
+specificity has been reported for SSM rhythm classifiers~\cite{wang2026s4ecg}. Post-hoc calibration by Platt
+scaling~\cite{platt1999} or temperature scaling~\cite{guo2017calibration} adjusts probability estimates, and
+asymmetric losses~\cite{ridnik2021asl} change the training objective. How noise moves a locked operating point,
+and whether these tools counter that movement, has not been studied for multi-label 12-lead ECG.
