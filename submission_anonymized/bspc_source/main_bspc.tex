@@ -964,6 +964,17 @@ of the scores and so preserves the 95\%-sensitivity operating point on the data 
         effective SNR differ between limb and precordial leads.
 \end{enumerate}
 
+\subsection{Future work}
+\label{sec:future}
+The limitations above set the next experiments. A cohort with patient identifiers and naturally recorded
+artifacts, for example from ambulatory or wearable monitors, would allow patient-clustered intervals and would
+test robustness to noise beyond the three NSTDB recordings. Holding one artifact type out of training would make
+H3 evaluable. Counting alarms over continuous recordings, as alarms per hour reviewed by clinicians, would show
+whether a lower record-level FAR reduces alarm burden. The same frozen-threshold protocol can be applied to
+500\,Hz input and to pretrained or foundation models. At a new hospital, a signal-quality estimator trained on
+real artifacts and a small local calibration set could be tested as ways to restore the 95\% sensitivity target
+that neither the clean-locked nor the routed thresholds kept on Georgia.
+
 \section{Conclusion}
 \label{sec:conclusion}
 

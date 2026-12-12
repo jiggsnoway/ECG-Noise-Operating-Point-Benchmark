@@ -1,6 +1,7 @@
 % references.bib - IEEE JBHI manuscript (Phase 8C).
 % Sources: docs/literature_review.md, the PI-verified lists of Phase 8B (21 entries) and Phase 8C (7 entries),
-% and the Zenodo record for menneni_wearable_nst. Nothing was filled in from memory. All 34 entries are verified;
+% and the Zenodo record for menneni_wearable_nst. Nothing was filled in from memory. All 36 entries were re-checked on
+% 2026-12-13 against Crossref, DataCite, arXiv, PMLR, NeurIPS proceedings and the PhysioNet pages;
 % scripts/audit_manuscript_numbers.py fails if an unverified-entry marker reappears or a \cite key does not resolve.
 
 % ============================ Datasets ========================================================================
@@ -52,10 +53,10 @@
 }
 
 @misc{nstdb_physionet,
-  author       = {Moody, G. B. and Mark, R. G.},
-  title        = {{MIT-BIH} Noise Stress Test Database (version 1.0.0)},
+  author       = {Moody, G. B. and Muldrow, W. E. and Mark, R. G.},
+  title        = {The {MIT-BIH} Noise Stress Test Database (version 1.0.0)},
   howpublished = {PhysioNet},
-  year         = {1999},
+  year         = {1992},
   doi          = {10.13026/C2HS3T}
 }
 
@@ -140,10 +141,11 @@
 }
 
 @inproceedings{gu2022s4d,
-  author    = {Gu, A. and Gupta, A. and Goel, K. and R{\'e}, C.},
+  author    = {Gu, A. and Goel, K. and Gupta, A. and R{\'e}, C.},
   title     = {On the Parameterization and Initialization of Diagonal State Space Models},
   booktitle = {Adv. Neural Inf. Process. Syst. (NeurIPS)},
-  pages     = {35971--35985},
+  volume    = {35},
+  pages     = {35971--35983},
   year      = {2022}
 }
 
@@ -263,17 +265,20 @@
   author    = {Lin, T.-Y. and Goyal, P. and Girshick, R. and He, K. and Doll{\'a}r, P.},
   title     = {Focal Loss for Dense Object Detection},
   booktitle = {Proc. IEEE Int. Conf. Comput. Vis. (ICCV)},
-  pages     = {2980--2988},
-  year      = {2017}
+  pages     = {2999--3007},
+  year      = {2017},
+  doi       = {10.1109/ICCV.2017.324}
 }
 
 @incollection{platt1999,
   author    = {Platt, J. C.},
   title     = {Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods},
   booktitle = {Advances in Large Margin Classifiers},
+  editor    = {Smola, A. J. and Bartlett, P. and Sch{\"o}lkopf, B. and Schuurmans, D.},
   publisher = {MIT Press},
+  address   = {Cambridge, MA},
   pages     = {61--74},
-  year      = {1999}
+  year      = {2000}
 }
 
 @inproceedings{guo2017calibration,
@@ -291,6 +296,7 @@
   title   = {A Simple Sequentially Rejective Multiple Test Procedure},
   journal = {Scandinavian Journal of Statistics},
   volume  = {6},
+  number  = {2},
   pages   = {65--70},
   year    = {1979}
 }
@@ -331,5 +337,6 @@
   volume  = {37},
   number  = {8},
   pages   = {E5--E23},
-  year    = {2016}
+  year    = {2016},
+  doi     = {10.1088/0967-3334/37/8/E5}
 }

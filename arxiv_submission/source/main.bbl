@@ -42,7 +42,7 @@ P.~Wagner, N.~Strodthoff, R.-D. Bousseljot, D.~Kreiseler, F.~I. Lunze, W.~Samek,
 T.~Ridnik, E.~Ben-Baruch, N.~Zamir, A.~Noy, I.~Friedman, M.~Protter, and L.~Zelnik-Manor, ``Asymmetric loss for multi-label classification,'' in \emph{Proc. IEEE/CVF Int. Conf. Comput. Vis. (ICCV)}, 2021, pp. 82--91.
 
 \bibitem{lin2017focal}
-T.-Y. Lin, P.~Goyal, R.~Girshick, K.~He, and P.~Doll{\'a}r, ``Focal loss for dense object detection,'' in \emph{Proc. IEEE Int. Conf. Comput. Vis. (ICCV)}, 2017, pp. 2980--2988.
+T.-Y. Lin, P.~Goyal, R.~Girshick, K.~He, and P.~Doll{\'a}r, ``Focal loss for dense object detection,'' in \emph{Proc. IEEE Int. Conf. Comput. Vis. (ICCV)}, 2017, pp. 2999--3007.
 
 \bibitem{he2016resnet}
 K.~He, X.~Zhang, S.~Ren, and J.~Sun, ``Deep residual learning for image recognition,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2016, pp. 770--778.
@@ -63,7 +63,7 @@ A.~Vaswani, N.~Shazeer, N.~Parmar, J.~Uszkoreit, L.~Jones, A.~N. Gomez, {\L}.~Ka
 A.~Gu, K.~Goel, and C.~R{\'e}, ``Efficiently modeling long sequences with structured state spaces,'' in \emph{Proc. Int. Conf. Learn. Represent. (ICLR)}, 2022, arXiv:2111.00396.
 
 \bibitem{gu2022s4d}
-A.~Gu, A.~Gupta, K.~Goel, and C.~R{\'e}, ``On the parameterization and initialization of diagonal state space models,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2022, pp. 35\,971--35\,985.
+A.~Gu, K.~Goel, A.~Gupta, and C.~R{\'e}, ``On the parameterization and initialization of diagonal state space models,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol.~35, 2022, pp. 35\,971--35\,983.
 
 \bibitem{gu2023mamba}
 A.~Gu and T.~Dao, ``Mamba: Linear-time sequence modeling with selective state spaces,'' arXiv preprint arXiv:2312.00752, 2023.
@@ -99,7 +99,7 @@ Y.~E. Mert, E.~Akdo{\u{g}}an, and H.~{\"U}vet, ``Multi-label 12-lead {ECG} class
 M.~A. Al-Masud, J.~M. {Lopez Alcaraz}, and N.~Strodthoff, ``Benchmarking {ECG} {FMs}: A reality check across clinical tasks,'' Accepted at ICLR 2026; arXiv preprint arXiv:2509.25095, 2026.
 
 \bibitem{nstdb_physionet}
-G.~B. Moody and R.~G. Mark, ``{MIT-BIH} noise stress test database (version 1.0.0),'' PhysioNet, 1999.
+G.~B. Moody, W.~E. Muldrow, and R.~G. Mark, ``The {MIT-BIH} noise stress test database (version 1.0.0),'' PhysioNet, 1992.
 
 \bibitem{ibrahim2025uad}
 M.~F.~R. Ibrahim, M.~Meijer, A.~Schlaefer, and P.~Stelldinger, ``Enhancing {ECG} classification robustness with lightweight unsupervised anomaly detection filters,'' PeRConAI 2026; arXiv preprint arXiv:2510.26501, 2026.
@@ -117,7 +117,7 @@ T.~Wang, W.~Haverkamp, and N.~Strodthoff, ``Multi-window temporal analysis for e
 B.~Morel, S.~Ruiperez-Campillo, A.~P. Streich, J.~E. Vogt, and T.~Hofmann, ``{DR-net-Mamba}: Selective state-space modeling for long-range {ECG} time-series denoising,'' arXiv preprint arXiv:2609.35634, 2026.
 
 \bibitem{platt1999}
-J.~C. Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \emph{Advances in Large Margin Classifiers}.\hskip 1em plus 0.5em minus 0.4em\relax MIT Press, 1999, pp. 61--74.
+J.~C. Platt, ``Probabilistic outputs for support vector machines and comparisons to regularized likelihood methods,'' in \emph{Advances in Large Margin Classifiers}, A.~J. Smola, P.~Bartlett, B.~Sch{\"o}lkopf, and D.~Schuurmans, Eds.\hskip 1em plus 0.5em minus 0.4em\relax Cambridge, MA: MIT Press, 2000, pp. 61--74.
 
 \bibitem{guo2017calibration}
 C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. 34th Int. Conf. Mach. Learn. (ICML)}, ser. PMLR, vol.~70, 2017, pp. 1321--1330.
@@ -126,6 +126,6 @@ C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q. Weinberger, ``On calibration of modern neur
 B.~Efron and R.~Tibshirani, \emph{An Introduction to the Bootstrap}.\hskip 1em plus 0.5em minus 0.4em\relax Chapman \& Hall, 1993.
 
 \bibitem{holm1979}
-S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scandinavian Journal of Statistics}, vol.~6, pp. 65--70, 1979.
+S.~Holm, ``A simple sequentially rejective multiple test procedure,'' \emph{Scandinavian Journal of Statistics}, vol.~6, no.~2, pp. 65--70, 1979.
 
 \end{thebibliography}
