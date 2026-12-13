@@ -94,7 +94,7 @@ of every training mix, this is not an unseen-noise test.
 
 To separate ranking quality from operating-point placement, we compared the clean-locked \fartau{} with the
 oracle iso-sensitivity \faroracle{}, which re-locks the 95\%-sensitivity thresholds on the Fold-10 condition
-itself; the oracle is not deployable and serves only as a reference (Fig.~\ref{fig:shift}a;
+itself; the oracle is not deployable and is used only as a reference (Fig.~\ref{fig:shift}a;
 Table~\ref{tab:ablations}C). The two answer different questions: the oracle \faroracle{} asks how well a model separates
 the classes at equal sensitivity, whereas \fartau{} asks how many records the fixed thresholds flag falsely
 once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) was close to that
@@ -132,9 +132,8 @@ assumes that the noise level is known at run time and does not alter the confirm
 Clean training produced a different failure. At $-$6\,dB, clean-trained models lost NORM sensitivity
 (0.374--0.549); all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP
 sensitivity in a seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
-\fartau{} of the clean-trained models (0.715), but only because it also missed disease: STTC 0.873, CD 0.893 and
-HYP 0.567. Its low false-alarm rate reflects missed disease, which is why sensitivity must be read with every
-\fartau{} value.
+\fartau{} of the clean-trained models (0.715) only because it also missed disease: STTC 0.873, CD 0.893 and
+HYP 0.567.
 
 Band-pass filtering did not substitute for noise-aware training. Training clean models on band-passed
 inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory:

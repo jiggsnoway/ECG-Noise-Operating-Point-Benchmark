@@ -37,7 +37,7 @@ TITLE = ("Noise Moves the Operating Point: A Pre-Specified Benchmark of State-Sp
 REPO_URL = "https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark"
 # strings that must be present, proving the package carries the current (post-Georgia, D-66) manuscript
 LANDSCAPE = {"tab2_fold10_6models.tex", "tab6_external_georgia.tex"}  # same two wide tables as the BSPC build
-REQUIRED = ["Georgia", "Clopper", "tab:crosswalk", "tab:mi_posthoc", "Ethics and Data Use",
+REQUIRED = ["Georgia", "Clopper", "tab:crosswalk", "tab:mi_posthoc", "Ethics and data use",
             "We used Claude while doing the research"]
 
 PREAMBLE = r"""\documentclass[11pt]{article}

@@ -49,12 +49,12 @@ accuracy~\cite{mehari2022s4ecg,qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026m
 of Mamba-type ECG models has been noted without quantitative testing~\cite{jiang2025ecgmamba}.
 
 \subsection{Why a pre-specified, equal-budget, sealed-test design}
-Testing whether a selective SSM actually reduces clinical false alarms, rather than winning on clean AUROC
-under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
+A fair test of whether a selective SSM reduces clinical false alarms, one that a model cannot pass by winning
+on clean AUROC under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
 splits, noise partitions that never overlap between training and test, thresholds frozen on validation data,
 and a test set that is opened once under an analysis plan fixed in advance. We built such a benchmark and
 pre-specified its confirmatory analysis internally, in version-controlled code, before the test set was unlocked. Its outcome was
-not the one the SSM hypothesis predicted. Noise-aware training mattered more than architecture, and
+not the one the SSM hypothesis predicted. Noise-aware training had a larger effect than architecture, and
 BiMamba-2's higher false-alarm rate under heavy noise came mainly from a noise-induced shift of its scores
 relative to the frozen thresholds. At equal sensitivity its false-positive rate was close to ResNet18-1D's.
 

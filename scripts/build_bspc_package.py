@@ -69,8 +69,8 @@ architecture, by 0.1349 to 0.3041. A second 17-test protocol, which adds a refer
 threshold router, was published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot.
 There, noise-aware training again helped all six models, and BiMamba-2 again had more false alarms than
 ResNet18-1D at similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR
-by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Thresholds
-therefore need checking at each new site."""
+by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Neither
+threshold policy kept 95\% sensitivity at the new hospital."""
 
 KEYWORDS = ["Electrocardiogram", "Noise robustness", "State-space models", "False-alarm rate",
             "Operating-point calibration", "External validation"]
@@ -356,7 +356,7 @@ COVER_LETTER = [
     "",
     "At -6 dB, BiMamba-2 and ResNet18-1D did not differ significantly in macro-AUROC, yet BiMamba-2 "
     "produced significantly more false alarms at the frozen thresholds, because noise shifted its scores. "
-    "Noise-aware training reduced heavy-noise false alarms in every architecture and mattered more than the "
+    "Noise-aware training reduced heavy-noise false alarms in every architecture and had a larger effect than the "
     "choice of model. We then built a reference-free signal-quality estimator that selects noise-matched "
     "thresholds without knowing the true noise level, and published a second confirmatory protocol as a "
     "GitHub release before downloading any external data. On 8,064 Georgia G12EC recordings, evaluated "

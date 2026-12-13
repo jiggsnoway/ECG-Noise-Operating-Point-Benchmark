@@ -22,8 +22,8 @@ only from the training segment, Fold 9 only from the validation segment and Fold
 segment, so no noise sample was shared between training, threshold locking and testing. The partitions are
 disjoint in time but not independent in source: NSTDB holds a single half-hour recording of each artifact type,
 so training and test noise come from different stretches of the same three recordings. A model may therefore
-have learned recording-specific features of these artifacts, and the test measures robustness to unseen
-stretches of known noise sources rather than to new sources.
+have learned recording-specific features of these artifacts. The test measures robustness to unseen stretches
+of known noise sources; robustness to new sources was not tested.
 
 To obtain 12-lead noise with realistic inter-lead structure, nine electrode noise sources (RA, LA, LL,
 V1--V6), each scaled to unit standard deviation, were projected to the 12 leads through the Einthoven,
@@ -82,7 +82,7 @@ value: a low false-alarm rate obtained by losing sensitivity is not an improveme
 
 We reserve \emph{oracle iso-sensitivity} \faroracle{} for an in-sample reference that re-locks the thresholds to
 exactly 95\% sensitivity on each Fold-10 condition. It is used only in the exploratory threshold-shift analysis.
-The distinction matters under noise: a deployed system runs at thresholds fixed in advance, so \fartau{} with
+Under noise the two measures can disagree. A deployed system runs at thresholds fixed in advance, so \fartau{} with
 its realised sensitivity describes how those fixed thresholds behave on the test records, whereas the oracle
 \faroracle{} compares models at equal sensitivity and therefore measures only how well their scores rank
 records. Two models can share an oracle \faroracle{} and still differ widely in \fartau{} when noise moves their

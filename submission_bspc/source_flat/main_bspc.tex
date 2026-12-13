@@ -63,8 +63,8 @@ architecture, by 0.1349 to 0.3041. A second 17-test protocol, which adds a refer
 threshold router, was published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot.
 There, noise-aware training again helped all six models, and BiMamba-2 again had more false alarms than
 ResNet18-1D at similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR
-by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Thresholds
-therefore need checking at each new site.
+by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Neither
+threshold policy kept 95\% sensitivity at the new hospital.
 \end{abstract}
 
 \begin{keyword}
@@ -126,12 +126,12 @@ accuracy~\cite{mehari2022s4ecg,qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026m
 of Mamba-type ECG models has been noted without quantitative testing~\cite{jiang2025ecgmamba}.
 
 \subsection{Why a pre-specified, equal-budget, sealed-test design}
-Testing whether a selective SSM actually reduces clinical false alarms, rather than winning on clean AUROC
-under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
+A fair test of whether a selective SSM reduces clinical false alarms, one that a model cannot pass by winning
+on clean AUROC under unequal tuning, requires matched hyperparameter budgets, identical precision and hardware, patient-disjoint
 splits, noise partitions that never overlap between training and test, thresholds frozen on validation data,
 and a test set that is opened once under an analysis plan fixed in advance. We built such a benchmark and
 pre-specified its confirmatory analysis internally, in version-controlled code, before the test set was unlocked. Its outcome was
-not the one the SSM hypothesis predicted. Noise-aware training mattered more than architecture, and
+not the one the SSM hypothesis predicted. Noise-aware training had a larger effect than architecture, and
 BiMamba-2's higher false-alarm rate under heavy noise came mainly from a noise-induced shift of its scores
 relative to the frozen thresholds. At equal sensitivity its false-positive rate was close to ResNet18-1D's.
 
@@ -168,7 +168,7 @@ checkpoints were then evaluated on Georgia once, without adaptation.
         not hold sensitivity at the 95\% target.
 \end{itemize}
 
-\section{Related Work}
+\section{Related work}
 \label{sec:related}
 
 \textit{PTB-XL benchmarking.} PTB-XL~\cite{wagner2020ptbxl,ptbxl_physionet} provides patient-respecting
@@ -193,8 +193,8 @@ classification~\cite{mehari2022s4ecg} and long-window arrhythmia analysis with f
 reporting~\cite{wang2026s4ecg}. Bidirectional Mamba variants have been proposed for PTB-XL superclass and
 challenge data~\cite{qiang2024ecgmamba,jiang2025ecgmamba,cetintas2026msca}; reported clean gains over tuned
 convolutional or recurrent baselines are small or absent~\cite{cetintas2026msca}. Selective SSMs have shown
-advantages for ECG denoising at low SNR~\cite{morel2026drnet}, which motivates, but does not establish, a
-robustness benefit for end-to-end classification.
+advantages for ECG denoising at low SNR~\cite{morel2026drnet}, which suggested a robustness benefit for
+end-to-end classification that had not been tested.
 
 \textit{Operating points, calibration and false-alarm control.} Clinical alarm research favours asymmetric
 costs in which missed events are penalised more than false alarms~\cite{clifford2015challenge}. Fixed-sensitivity
@@ -227,8 +227,8 @@ only from the training segment, Fold 9 only from the validation segment and Fold
 segment, so no noise sample was shared between training, threshold locking and testing. The partitions are
 disjoint in time but not independent in source: NSTDB holds a single half-hour recording of each artifact type,
 so training and test noise come from different stretches of the same three recordings. A model may therefore
-have learned recording-specific features of these artifacts, and the test measures robustness to unseen
-stretches of known noise sources rather than to new sources.
+have learned recording-specific features of these artifacts. The test measures robustness to unseen stretches
+of known noise sources; robustness to new sources was not tested.
 
 To obtain 12-lead noise with realistic inter-lead structure, nine electrode noise sources (RA, LA, LL,
 V1--V6), each scaled to unit standard deviation, were projected to the 12 leads through the Einthoven,
@@ -287,7 +287,7 @@ value: a low false-alarm rate obtained by losing sensitivity is not an improveme
 
 We reserve \emph{oracle iso-sensitivity} \faroracle{} for an in-sample reference that re-locks the thresholds to
 exactly 95\% sensitivity on each Fold-10 condition. It is used only in the exploratory threshold-shift analysis.
-The distinction matters under noise: a deployed system runs at thresholds fixed in advance, so \fartau{} with
+Under noise the two measures can disagree. A deployed system runs at thresholds fixed in advance, so \fartau{} with
 its realised sensitivity describes how those fixed thresholds behave on the test records, whereas the oracle
 \faroracle{} compares models at equal sensitivity and therefore measures only how well their scores rank
 records. Two models can share an oracle \faroracle{} and still differ widely in \fartau{} when noise moves their
@@ -550,7 +550,7 @@ of every training mix, this is not an unseen-noise test.
 
 To separate ranking quality from operating-point placement, we compared the clean-locked \fartau{} with the
 oracle iso-sensitivity \faroracle{}, which re-locks the 95\%-sensitivity thresholds on the Fold-10 condition
-itself; the oracle is not deployable and serves only as a reference (Fig.~\ref{fig:shift}a;
+itself; the oracle is not deployable and is used only as a reference (Fig.~\ref{fig:shift}a;
 Table~\ref{tab:ablations}C). The two answer different questions: the oracle \faroracle{} asks how well a model separates
 the classes at equal sensitivity, whereas \fartau{} asks how many records the fixed thresholds flag falsely
 once noise has moved the scores. At $-$6\,dB, the oracle \faroracle{} of BiMamba-2 (0.566) was close to that
@@ -670,9 +670,8 @@ BiMamba-2 FA & $-$6 dB & Platt & +0.075 & 1.399 & 0.061 & 0.247 \\
 Clean training produced a different failure. At $-$6\,dB, clean-trained models lost NORM sensitivity
 (0.374--0.549); all except S4D flagged MI, STTC and CD almost always, and ResNet18-1D also lost HYP
 sensitivity in a seed-dependent way (0.721 $\pm$ 0.318) (Table~\ref{tab:fold10}). Clean-trained S4D had the lowest $-$6\,dB
-\fartau{} of the clean-trained models (0.715), but only because it also missed disease: STTC 0.873, CD 0.893 and
-HYP 0.567. Its low false-alarm rate reflects missed disease, which is why sensitivity must be read with every
-\fartau{} value.
+\fartau{} of the clean-trained models (0.715) only because it also missed disease: STTC 0.873, CD 0.893 and
+HYP 0.567.
 
 Band-pass filtering did not substitute for noise-aware training. Training clean models on band-passed
 inputs lowered $-$6\,dB band-passed macro-AUROC compared with filtering only at inference (exploratory:
@@ -858,7 +857,7 @@ produced more false alarms at its clean-locked thresholds than noise-aware ResNe
 did not differ significantly. Two confirmatory results were positive and larger than any architecture effect: noise-aware
 training lowered $-$6\,dB \fartau{} by between 0.1349 and 0.3041 in every architecture, and BiMamba-2 remained
 non-inferior on clean AUROC. A loss function that penalises false positives did not lower false alarms at its
-locked parameters. In this benchmark the training regime and the placement of the operating point mattered more
+locked parameters. In this benchmark the training regime and the placement of the operating point had larger effects
 than the choice of sequence model. The prospective Georgia evaluation, run under a protocol published before the
 download, reproduced the two main findings at another hospital: noise-aware training lowered heavy-noise false
 alarms in all six architectures, and BiMamba-2 again raised more false alarms than ResNet18-1D at similar AUROC.
@@ -871,7 +870,7 @@ noise moved BiMamba-2's and TCN's scores relative to their clean-locked threshol
 moved (+0.004). Model selection by clean or noisy AUROC, or by an iso-sensitivity \faroracle{} that re-tunes
 thresholds on the evaluation data, would have missed this. The seed spread points the same way: BiMamba-2's
 $-$6\,dB \fartau{} varied far more across seeds (SD 0.099) than its AUROC did (SD 0.002), so a single-seed
-evaluation could have produced either conclusion. Georgia showed the same pattern, with equal $-$6\,dB AUROC, a
+evaluation could have produced either conclusion. Georgia showed the same pattern, with similar $-$6\,dB AUROC, a
 higher false-alarm rate and the largest seed spread for BiMamba-2. Benchmarks meant to inform deployment
 should report operating-point metrics at thresholds frozen on separate data, with per-class
 sensitivity, across graded noise levels and several seeds.
@@ -892,15 +891,15 @@ architecture or training regime.
 The exploratory Fold-10 analysis lowered BiMamba-2's $-$6\,dB false-alarm rate from 0.686 (\fartau{}) to 0.554
 (Fold-9 SNR-matched FAR) using the true SNR, with pathology-macro sensitivity of 0.939--0.949. The blind estimator
 removes the need for the true SNR. Within PTB-XL it reproduced most of that gain and kept sensitivity at the
-target. On Georgia, routing again lowered heavy-noise false alarms by 0.040 to 0.112 and steadied BiMamba-2
-across seeds, but part of the reduction came from lower sensitivity (0.906 to 0.937 after routing). Routing
+target. On Georgia, routing again lowered heavy-noise false alarms by 0.040 to 0.112 and reduced BiMamba-2's
+seed spread, but part of the reduction came from lower sensitivity (0.906 to 0.937 after routing). Routing
 corrects for how noise moves the scores. It cannot correct a site-level shift that moves the scores of clean
 recordings as well, and the estimator itself read as-recorded Georgia ECGs as about 19\,dB, which suggests
-recording characteristics outside its training distribution. Routing is therefore a trade-off. On as-recorded
+recording characteristics outside its training distribution. Routing is therefore a trade-off: on as-recorded
 data it changed FAR by $-$0.004 to +0.006, within the +0.02 margin; under heavy noise it lowered FAR and
 sensitivity together, and by itself it does not keep the operating point at the target at a new site.
 
-\subsection{Practical implications}
+\subsection{Implications for developers}
 For developers of high-sensitivity ECG classifiers, the results suggest four points. They come from
 retrospective, record-level analyses; alarm burden and patient outcomes in clinical use were not measured.
 First, exposing a model to realistic noise during training was the most effective lever we tested, at both
@@ -913,7 +912,7 @@ sensitivity. Fourth, thresholds must be
 re-checked at each deployment site, because neither clean-locked nor routed thresholds held 95\% sensitivity on
 Georgia.
 
-Recalibration is no substitute. Platt scaling repaired the FA loss's probability offset on clean data, but
+Recalibration did not move the operating point either. Platt scaling repaired the FA loss's probability offset on clean data, but
 neither Platt nor temperature scaling changed the clean-locked FAR: a monotone per-class map preserves the order
 of the scores and so preserves the 95\%-sensitivity operating point on the data it was locked on.
 
@@ -931,8 +930,7 @@ of the scores and so preserves the 95\%-sensitivity operating point on the data 
   \item \textit{Record-level bootstrap on Georgia.} G12EC headers carry no patient identifier, so
         patient-clustered intervals could not be computed and the Georgia intervals resample records. Records
         from the same patient are not independent; if some patients contributed several recordings, the
-        Georgia CIs are too narrow and their Holm $p$-values too small, and the very small Georgia CIs should be
-        read with this in mind.
+        Georgia CIs are too narrow and their Holm $p$-values too small.
   \item \textit{Label crosswalk and prevalence.} Georgia labels are SNOMED-CT codes mapped to SCP-ECG
         superclasses. The crosswalk was fixed before the download, but the two vocabularies do not match one to
         one: ST/T form codes and rhythm codes have no diagnostic PTB-XL counterpart, 1,650 records had no mapped
@@ -942,8 +940,7 @@ of the scores and so preserves the 95\%-sensitivity operating point on the data 
         changed no conclusion, but other crosswalk choices could change absolute values.
   \item \textit{Synthetic and low-diversity noise.} At both sites, the noise conditions were built from NSTDB
         recordings mixed into the ECGs. NSTDB has one recording per artifact type, so the train, validation
-        and test noise partitions are time-disjoint stretches of the same three recordings, not independent
-        noise sources; robustness to artifacts from other subjects, electrodes or devices was not tested.
+        and test noise partitions are time-disjoint stretches of the same three recordings; robustness to artifacts from other subjects, electrodes or devices was not tested.
         PTB-XL's own quality-flagged records were only mildly harder than clean records, and no wearable cohort
         with naturally recorded artifacts was tested.
   \item \textit{Record-level false-positive rate.} FAR here is the fraction of negative 10-s records flagged
@@ -972,7 +969,7 @@ of the scores and so preserves the 95\%-sensitivity operating point on the data 
 
 \subsection{Future work}
 \label{sec:future}
-The limitations above set the next experiments. A cohort with patient identifiers and naturally recorded
+A cohort with patient identifiers and naturally recorded
 artifacts, for example from ambulatory or wearable monitors, would allow patient-clustered intervals and would
 test robustness to noise beyond the three NSTDB recordings. Holding one artifact type out of training would make
 H3 evaluable. Counting alarms over continuous recordings, as alarms per hour reviewed by clinicians, would show
