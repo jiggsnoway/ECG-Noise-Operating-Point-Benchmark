@@ -187,6 +187,10 @@ Test Database (ODC-By 1.0) and the PhysioNet/CinC Challenge 2021 data (CC BY 4.0
 """
 
 SUPP_PREAMBLE = r"""\documentclass[12pt]{article}
+%% float placement: no float page for a single small table (avoids half-empty pages)
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
