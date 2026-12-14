@@ -75,11 +75,11 @@ PREAMBLE = r"""\documentclass[11pt]{article}
 \begin{document}
 
 \title{""" + TITLE + r"""}
-\author{Jigyashman Hazarika\thanks{Code, configurations, result tables and the full commit history:
+\author{Jigyashman Hazarika, Prince Kumar and Nyasha Chauhan\thanks{Code, configurations, result tables and the full commit history:
 \url{""" + REPO_URL + r"""}. This work received no external funding.}\\[4pt]
 {\normalsize Department of Artificial Intelligence and Machine Learning}\\
 {\normalsize BMS Institute of Technology and Management, Bengaluru, India}\\
-{\normalsize\texttt{24ug1byai019@bmsit.in}}}
+{\normalsize\texttt{24ug1byai019@bmsit.in}, \texttt{24ug1byai065@bmsit.in}, \texttt{24ug1byai247@bmsit.in}}}
 \date{}
 \maketitle
 """

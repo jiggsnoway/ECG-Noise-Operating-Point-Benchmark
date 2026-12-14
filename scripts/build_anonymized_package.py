@@ -5,7 +5,7 @@ included, use single-anonymous review). It exists for a venue that asks for doub
 Works on the generated sources only (manuscript/ and submission_bspc/), never edits them, and rewrites a copy:
   * author names, e-mails and affiliation removed; the CRediT statement moves to the title page;
   * repository and release URLs replaced by a withheld-for-review note (the links go on the title page);
-  * "The author ... he" wording made neutral.
+  * author-specific wording already plural (three authors), so no rewording is needed.
 Then it compiles every PDF, scans PDF text, PDF metadata and the LaTeX sources for identifying strings,
 and writes a separate title page with the author details.
 
@@ -39,7 +39,7 @@ TP_SRC = OUT / "title_page_source"
 REPO_URL = bspc.REPO_URL
 RELEASE_URL = bspc.RELEASE_URL
 IEEE_EMAIL = "24ug1byai019@bmsit.in"
-FORBIDDEN = [bspc.AUTHOR, "Hazarika", "Jigyashman", "jiggsnoway", bspc.EMAIL, IEEE_EMAIL, "bmsit", "BMSIT",
+FORBIDDEN = [bspc.AUTHOR, "Hazarika", "Jigyashman", "jiggsnoway", "Prince Kumar", "Nyasha", "Chauhan", "24ug1byai", bspc.EMAIL, IEEE_EMAIL, "bmsit", "BMSIT",
              "BMS Institute", "Bengaluru", "Bangalore", "Karnataka", "AIML",
              "Artificial Intelligence and Machine Learning"]
 
@@ -86,7 +86,6 @@ def anonymize_ieee(dst: Path) -> None:
     main = dst / "main.tex"
     t = main.read_text(encoding="utf-8")
     t = sub_once(IEEE_AUTHOR, IEEE_AUTHOR_NEW, t, "IEEE author block")
-    t = t.replace("The author thanks PhysioNet", "The authors thank PhysioNet")
     main.write_text(t, encoding="utf-8", newline="\n")
     for f in sorted((dst / "sections").glob("*.tex")):
         s = f.read_text(encoding="utf-8")
@@ -112,8 +111,6 @@ def anonymize_bspc(dst: Path) -> None:
     t = main.read_text(encoding="utf-8")
     t = sub_once(BSPC_AUTHOR, "", t, "BSPC author block")
     t = sub_once(CREDIT, "", t, "CRediT statement")
-    t = sub_once(r"The author declares that he has", "The authors declare that they have", t, "competing interest")
-    t = sub_once(r"The author thanks PhysioNet", "The authors thank PhysioNet", t, "acknowledgment")
     t, n = DATA_AVAIL.subn(lambda m: m.group(1) + DATA_AVAIL_NEW, t, count=1)
     if n != 1:
         raise SystemExit("anonymization rule did not match (data availability)")
@@ -121,7 +118,7 @@ def anonymize_bspc(dst: Path) -> None:
     main.write_text(t, encoding="utf-8", newline="\n")
 
 
-SUPP_AUTHOR = re.compile(r"\\vspace\{10pt\}\n" + re.escape(bspc.AUTHOR) + r"\\\\\[2pt\]\n.*?\n.*?\n(?=\\end\{center\})")
+SUPP_AUTHOR = re.compile(r"\\vspace\{10pt\}\n" + re.escape(bspc.AUTHORS_LINE) + r"\\\\\[2pt\]\n.*?\n.*?\n(?=\\end\{center\})")
 
 
 def anonymize_supp(dst: Path) -> None:
@@ -151,20 +148,22 @@ def title_page(dst: Path) -> None:
 {{\large Title page with author details (not for reviewers)\par}}
 \end{{center}}
 \vspace{{10pt}}
-\noindent\textbf{{Author.}} {bspc.AUTHOR}\\
+\noindent\textbf{{Authors.}} {bspc.AUTHORS_LINE} (first author: {bspc.AUTHOR})\\
 {bspc.DEPT},\\
 {bspc.INST}, Bengaluru, Karnataka, India.\\
-Corresponding author e-mail: \texttt{{{bspc.EMAIL}}}\\
-Institutional e-mail: \texttt{{{IEEE_EMAIL}}}
+Corresponding author: {bspc.AUTHOR}, \texttt{{{bspc.EMAIL}}} (institutional e-mail \texttt{{{IEEE_EMAIL}}})\\
+Prince Kumar: \texttt{{24ug1byai065@bmsit.in}}\\
+Nyasha Chauhan: \texttt{{24ug1byai247@bmsit.in}}
 
 \medskip\noindent\textbf{{CRediT authorship contribution statement.}} {bspc.AUTHOR}: Conceptualization,
 Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing (original draft),
-Writing (review and editing), Visualization.
+Writing (review and editing), Visualization. Prince Kumar: Validation, Writing (review and editing). Nyasha
+Chauhan: Visualization, Writing (review and editing).
 
 \medskip\noindent\textbf{{Funding.}} This research did not receive any specific grant from funding agencies in the
 public, commercial, or not-for-profit sectors.
 
-\medskip\noindent\textbf{{Declaration of competing interest.}} The author declares no known competing financial
+\medskip\noindent\textbf{{Declaration of competing interest.}} The authors declare no known competing financial
 interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \medskip\noindent\textbf{{Links withheld from the anonymized manuscript.}} Code, configurations, result tables and

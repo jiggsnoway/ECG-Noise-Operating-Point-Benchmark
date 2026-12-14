@@ -8,13 +8,15 @@ At -6 dB, BiMamba-2 and ResNet18-1D did not differ significantly in macro-AUROC,
 
 All code, configurations, result tables and the full commit history are public at https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark, and the external protocol lock is the release https://github.com/jiggsnoway/ECG-Noise-Operating-Point-Benchmark/releases/tag/d64-protocol-lock. The datasets are open PhysioNet resources.
 
-This manuscript is original, has not been published previously, and is not under consideration by any other journal. The author has no competing interests to declare, and the work received no specific funding. Highlights, a graphical abstract and a Supplementary Material file are included. We select the traditional subscription publishing option.
+This manuscript is original, has not been published previously, and is not under consideration by any other journal. The authors have no competing interests to declare, and the work received no specific funding. Highlights, a graphical abstract and a Supplementary Material file are included. We select the traditional subscription publishing option.
 
 Thank you for considering this submission.
 
 Sincerely,
 
-Jigyashman Hazarika
+Jigyashman Hazarika (corresponding author)
 Department of Artificial Intelligence and Machine Learning
 BMS Institute of Technology and Management, Bengaluru, Karnataka, India
 E-mail: jiggsnoway18@gmail.com
+
+Co-authors: Prince Kumar (24ug1byai065@bmsit.in) and Nyasha Chauhan (24ug1byai247@bmsit.in), same department and institute
