@@ -152,6 +152,7 @@ BACKMATTER = r"""
 Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
 \textbf{Prince Kumar:} Validation, Writing -- review \& editing.
 \textbf{Nyasha Chauhan:} Visualization, Writing -- review \& editing.
+All authors read and approved the final manuscript and agree to be accountable for all aspects of the work.
 
 \section*{Declaration of competing interest}
 The authors declare that they have no known competing financial interests or personal relationships that could have
