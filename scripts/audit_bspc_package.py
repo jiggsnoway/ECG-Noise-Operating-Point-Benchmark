@@ -203,6 +203,7 @@ def check_numbers() -> tuple[list[str], dict]:
         t = re.sub(r"\\begin\{(table|sidewaystable)\}.*?\\end\{\1\}", " ", t, flags=re.S)
         t = re.sub(r"\\begin\{verbatim\}.*?\\end\{verbatim\}", " ", t, flags=re.S)
         t = re.sub(r"\\(journal|url|cortext)\{[^}]*\}", " ", t)
+        t = re.sub(r"\\affiliation\[[^\]]*\]\{.*?\}\s*\n\s*\n", " ", t, flags=re.S)   # postal address, not a result
         for tok in ms_audit.prose_numbers(t):
             if any(ms_audit.contains_number(corpora[s], tok) for s in sources):
                 traced += 1

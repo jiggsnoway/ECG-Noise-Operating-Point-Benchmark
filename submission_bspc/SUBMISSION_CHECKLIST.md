@@ -27,6 +27,18 @@ Rebuild everything from the repository root:
 so Editorial Manager's flattening does not break any `\includegraphics` or `\bibliography` path. The
 compiler is pdfLaTeX with `elsarticle` and `elsarticle-num`.
 
+## Review model and which manuscript to upload
+
+BSPC uses **single-anonymized** review (Guide for Authors, checked 2026-12-14): reviewers see the author names.
+Upload the named `BSPC_Manuscript.pdf` and `source_flat/`. Do **not** upload anything from
+`submission_anonymized/`; that folder is for double-anonymized venues only.
+
+## Declaration of interest form (generate during submission)
+
+The guide says "The declarations tool should always be completed." Use Elsevier's declarations tool, select
+"I have nothing to declare", download the Word file it produces (.docx) and upload it at the attach-files
+step as "Declaration of Interest Statement". This file comes from Elsevier's tool and is not part of this package.
+
 ## Questions in the submission form
 
 - Declarations (CRediT, competing interest, funding, ethics, generative AI, data and code availability) are

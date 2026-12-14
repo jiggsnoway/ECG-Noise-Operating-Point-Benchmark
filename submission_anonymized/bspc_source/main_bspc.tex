@@ -43,8 +43,8 @@
 
 
 \begin{abstract}
-High-sensitivity ECG classifiers run at fixed decision thresholds, yet they are usually ranked by
-AUROC on clean data. We tested whether AUROC predicts false-positive rates when 12-lead ECGs are noisy, whether
+High-sensitivity ECG classifiers run at fixed decision thresholds but are usually ranked by
+clean-data AUROC. We tested whether AUROC predicts false-positive rates when 12-lead ECGs are noisy, whether
 selective state-space models (SSMs) lower those rates, and whether the findings hold at another hospital. Six
 architectures (ResNet18-1D, TCN, 1D-Transformer, Bi-LSTM, S4D, BiMamba-2) were trained on PTB-XL superclasses,
 clean or with noise, under equal tuning budgets and three seeds, and tested with time-disjoint MIT-BIH NSTDB noise
@@ -53,11 +53,11 @@ at per-class thresholds frozen for 95\% sensitivity on clean validation data. An
 applied once to PTB-XL Fold 10. At $-$6\,dB, noise-aware BiMamba-2 and ResNet18-1D had similar macro-AUROC
 (0.8716 vs 0.8718), but BiMamba-2 had a higher \fartau{} (0.6858 vs 0.5680; $\Delta$ +0.1179, 95\% CI [+0.0646, +0.1433], Holm
 $p=0.004$), so the SSM hypothesis was not supported. Noise-aware training lowered $-$6\,dB \fartau{} in every
-architecture, by 0.1349 to 0.3041. A second 17-test protocol, which adds a reference-free signal-quality (SQI)
-threshold router, was published before 8,064 Georgia G12EC records were downloaded and evaluated zero-shot.
-There, noise-aware training again helped all six models, and BiMamba-2 again had more false alarms than
-ResNet18-1D at similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR
-by 0.040 to 0.112 but lowered sensitivity to 0.906--0.937; it did not raise FAR on as-recorded ECGs. Neither
+architecture, by 0.1349 to 0.3041. A second 17-test protocol, adding a reference-free signal-quality (SQI)
+threshold router, was published before 8,064 Georgia G12EC records were downloaded and tested zero-shot.
+There, noise-aware training again helped all six models, and BiMamba-2 again exceeded
+ResNet18-1D in false alarms at similar AUROC ($\Delta$ +0.073). In three pre-specified contrasts, SQI routing lowered $-$6\,dB FAR
+by 0.040 to 0.112 but sensitivity fell to 0.906--0.937; FAR on as-recorded ECGs did not rise. Neither
 threshold policy kept 95\% sensitivity at the new hospital.
 \end{abstract}
 
